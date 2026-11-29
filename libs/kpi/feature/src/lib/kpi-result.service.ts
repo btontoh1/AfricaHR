@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { KpiScorecardLine } from '@prisma/client';
-import { getWeekStart, isSubmissionLate } from '@africahr/kpi-domain';
+import { KpiResultLine, KpiScorecardLine } from '@prisma/client';
+import { computeWeightedScore, getWeekStart, isSubmissionLate } from '@africahr/kpi-domain';
 import {
   KpiEligibleEmployee,
   KpiEmployeeRepository,
@@ -20,6 +20,7 @@ import { KpiResultFormResponseDto } from './dto/kpi-result-form-response.dto';
 import { KpiResultLineResponseDto } from './dto/kpi-result-line-response.dto';
 import { KpiWeeklySubmissionResponseDto } from './dto/kpi-weekly-submission-response.dto';
 import { KpiResultCommentResponseDto } from './dto/kpi-result-comment-response.dto';
+import { KpiDashboardEntryDto } from './dto/kpi-dashboard-response.dto';
 
 @Injectable()
 export class KpiResultService {
@@ -127,13 +128,15 @@ export class KpiResultService {
       resourceId: submission.id,
     });
 
-    return this.toDto(submission);
+    const weights = await this.weightsForSubmissions(tenantId, [submission]);
+    return this.toDto(submission, weights);
   }
 
   async listForSelf(tenantId: string, userId: string): Promise<KpiWeeklySubmissionResponseDto[]> {
     const employee = await this.requireEmployee(tenantId, userId);
     const submissions = await this.submissions.listForEmployee(tenantId, employee.id);
-    return submissions.map((submission) => this.toDto(submission));
+    const weights = await this.weightsForSubmissions(tenantId, submissions);
+    return submissions.map((submission) => this.toDto(submission, weights));
   }
 
   /**
@@ -156,21 +159,80 @@ export class KpiResultService {
         throw new ForbiddenException("Cannot view another department's KPI submissions");
       }
       const submissions = await this.submissions.listForOrganizationUnit(tenantId, ownUnitId, weekStart);
-      return submissions.map((submission) => this.toDto(submission, submission.employee));
+      const weights = await this.weightsForSubmissions(tenantId, submissions);
+      return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
     }
 
     if (organizationUnitId) {
       const submissions = await this.submissions.listForOrganizationUnit(tenantId, organizationUnitId, weekStart);
-      return submissions.map((submission) => this.toDto(submission, submission.employee));
+      const weights = await this.weightsForSubmissions(tenantId, submissions);
+      return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
     }
 
     const submissions = await this.submissions.listForTenant(tenantId, weekStart);
-    return submissions.map((submission) => this.toDto(submission, submission.employee));
+    const weights = await this.weightsForSubmissions(tenantId, submissions);
+    return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
   }
 
   async getById(tenantId: string, actor: RequestUser, id: string): Promise<KpiWeeklySubmissionResponseDto> {
     const submission = await this.requireSubmissionWithAccess(tenantId, actor, id);
-    return this.toDto(submission, submission.employee);
+    const weights = await this.weightsForSubmissions(tenantId, [submission]);
+    return this.toDto(submission, weights, submission.employee);
+  }
+
+  /**
+   * Per-employee weighted-score trend over the last `weeks` weeks - the
+   * data behind the KPI dashboard. Same access split as listForReview.
+   */
+  async getDashboard(
+    tenantId: string,
+    actor: RequestUser,
+    organizationUnitId: string | undefined,
+    weeks: number,
+  ): Promise<KpiDashboardEntryDto[]> {
+    let submissions: KpiWeeklySubmissionWithLinesAndEmployee[];
+
+    if (actor.role === SystemRole.UNIT_ADMIN) {
+      const ownUnitId = actor.organizationUnitId ?? '';
+      if (organizationUnitId && organizationUnitId !== ownUnitId) {
+        throw new ForbiddenException("Cannot view another department's KPI dashboard");
+      }
+      submissions = await this.submissions.listForOrganizationUnit(tenantId, ownUnitId);
+    } else if (organizationUnitId) {
+      submissions = await this.submissions.listForOrganizationUnit(tenantId, organizationUnitId);
+    } else {
+      submissions = await this.submissions.listForTenant(tenantId);
+    }
+
+    const weights = await this.weightsForSubmissions(tenantId, submissions);
+
+    const byEmployee = new Map<string, KpiWeeklySubmissionWithLinesAndEmployee[]>();
+    for (const submission of submissions) {
+      const forEmployee = byEmployee.get(submission.employeeId) ?? [];
+      forEmployee.push(submission);
+      byEmployee.set(submission.employeeId, forEmployee);
+    }
+
+    const entries: KpiDashboardEntryDto[] = [];
+    for (const employeeSubmissions of byEmployee.values()) {
+      const sorted = [...employeeSubmissions].sort((a, b) => a.weekStart.getTime() - b.weekStart.getTime());
+      const recent = sorted.slice(-weeks);
+      const weeklyScores = recent.map((submission) => ({
+        weekStart: submission.weekStart.toISOString().slice(0, 10),
+        score: this.scoreForResults(submission.results, weights),
+      }));
+      const employee = employeeSubmissions[0].employee;
+      entries.push({
+        employeeId: employeeSubmissions[0].employeeId,
+        employeeName: `${employee.firstName} ${employee.lastName}`,
+        organizationUnitId: employee.organizationUnitId,
+        currentScore: weeklyScores.length > 0 ? weeklyScores[weeklyScores.length - 1].score : null,
+        weeklyScores,
+      });
+    }
+
+    entries.sort((a, b) => a.employeeName.localeCompare(b.employeeName));
+    return entries;
   }
 
   async addComment(tenantId: string, actor: RequestUser, id: string, body: string): Promise<KpiResultCommentResponseDto> {
@@ -222,8 +284,31 @@ export class KpiResultService {
     return employee ? `${employee.firstName} ${employee.lastName}` : 'Admin';
   }
 
+  /** Batches the assignment-weight lookup across every result line in a set of submissions, to avoid one query per submission. */
+  private async weightsForSubmissions(
+    tenantId: string,
+    submissions: KpiWeeklySubmissionWithLines[],
+  ): Promise<Map<string, number>> {
+    const assignmentIds = Array.from(
+      new Set(submissions.flatMap((submission) => submission.results.map((line) => line.assignmentId))),
+    );
+    return this.assignments.findWeightsByIds(tenantId, assignmentIds);
+  }
+
+  /** See kpi-domain's computeWeightedScore - combines each line's own weight with its assignment's weight into one effective weight. */
+  private scoreForResults(results: KpiResultLine[], assignmentWeights: Map<string, number>): number | null {
+    return computeWeightedScore(
+      results.map((line) => ({
+        effectiveWeight: (line.weight.toNumber() * (assignmentWeights.get(line.assignmentId) ?? 0)) / 100,
+        achievementPercent: line.achievementPercent != null ? line.achievementPercent.toNumber() : undefined,
+        countsTowardScore: line.countsTowardScore,
+      })),
+    );
+  }
+
   private toDto(
     submission: KpiWeeklySubmissionWithLines,
+    assignmentWeights: Map<string, number>,
     employee?: KpiWeeklySubmissionEmployee,
   ): KpiWeeklySubmissionResponseDto {
     return {
@@ -235,6 +320,7 @@ export class KpiResultService {
       submittedAt: submission.submittedAt ? submission.submittedAt.toISOString() : null,
       isLate: isSubmissionLate(submission.weekStart, submission.submittedAt, new Date()),
       createdAt: submission.createdAt.toISOString(),
+      score: this.scoreForResults(submission.results, assignmentWeights),
       results: submission.results.map((line) => ({
         assignmentId: line.assignmentId,
         scorecardLineId: line.scorecardLineId,

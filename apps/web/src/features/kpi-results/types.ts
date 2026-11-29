@@ -6,3 +6,5 @@ export type KpiWeeklySubmission = components['schemas']['KpiWeeklySubmissionResp
 export type SubmitKpiResultLineInput = components['schemas']['SubmitKpiResultLineDto'];
 export type SubmitKpiResultsInput = components['schemas']['SubmitKpiResultsDto'];
 export type KpiResultComment = components['schemas']['KpiResultCommentResponseDto'];
+export type KpiDashboardEntry = components['schemas']['KpiDashboardEntryDto'];
+export type KpiDashboardWeek = components['schemas']['KpiDashboardWeekDto'];

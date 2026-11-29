@@ -16,6 +16,7 @@ import { KpiResultService } from './kpi-result.service';
 import { AddKpiResultCommentDto } from './dto/add-kpi-result-comment.dto';
 import { KpiWeeklySubmissionResponseDto } from './dto/kpi-weekly-submission-response.dto';
 import { KpiResultCommentResponseDto } from './dto/kpi-result-comment-response.dto';
+import { KpiDashboardEntryDto } from './dto/kpi-dashboard-response.dto';
 
 /**
  * Reviewing submitted KPI results and commenting on them - same
@@ -35,6 +36,22 @@ import { KpiResultCommentResponseDto } from './dto/kpi-result-comment-response.d
 @Controller('tenants/:tenantId/kpi-results')
 export class KpiResultController {
   constructor(private readonly results: KpiResultService) {}
+
+  // Declared before the dynamic ":id" route below so this literal segment
+  // is matched first - same ordering reason as MyKpiResultController's "/me".
+  @Get('dashboard')
+  @ApiQuery({ name: 'organizationUnitId', required: false })
+  @ApiQuery({ name: 'weeks', required: false, description: 'How many recent weeks of trend to include - defaults to 8.' })
+  @ApiOkResponse({ type: KpiDashboardEntryDto, isArray: true })
+  getDashboard(
+    @Param('tenantId') tenantId: string,
+    @CurrentUser() actor: RequestUser,
+    @Query('organizationUnitId') organizationUnitId?: string,
+    @Query('weeks') weeks?: string,
+  ) {
+    assertTenantScope(actor, tenantId);
+    return this.results.getDashboard(tenantId, actor, organizationUnitId, weeks ? Number(weeks) : 8);
+  }
 
   @Get()
   @ApiQuery({ name: 'organizationUnitId', required: false })

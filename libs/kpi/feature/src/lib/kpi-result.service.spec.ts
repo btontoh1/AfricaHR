@@ -109,6 +109,7 @@ describe('KpiResultService', () => {
 
     assignments = {
       listActiveForEmployeeWithLines: jest.fn(),
+      findWeightsByIds: jest.fn().mockResolvedValue(new Map([['assignment-1', 100]])),
     } as unknown as jest.Mocked<KpiScorecardAssignmentRepository>;
 
     comments = {
@@ -230,7 +231,77 @@ describe('KpiResultService', () => {
         }),
       );
       expect(result.results[0].kpiName).toBe('Sales target achievement');
+      expect(result.score).toBe(92);
       expect(audit.record).toHaveBeenCalled();
+    });
+  });
+
+  describe('getDashboard', () => {
+    function makeResult(overrides: { achievementPercent?: Prisma.Decimal } = {}) {
+      return {
+        id: 'result-1',
+        tenantId: 'tenant-1',
+        submissionId: 'submission-1',
+        assignmentId: 'assignment-1',
+        scorecardLineId: 'line-1',
+        kpiName: 'Sales target achievement',
+        measurementMethod: 'x',
+        targetDescription: 'x',
+        weight: new Prisma.Decimal(100),
+        evidenceRequired: true,
+        countsTowardScore: true,
+        actualResult: '92%',
+        achievementPercent: new Prisma.Decimal(92),
+        evidence: 'report.pdf',
+        explanation: null,
+        nextAction: null,
+        nextActionDueDate: null,
+        createdAt: new Date(),
+        ...overrides,
+      };
+    }
+
+    function makeSubmission(weekStart: string, score: number) {
+      return {
+        id: `submission-${weekStart}`,
+        tenantId: 'tenant-1',
+        employeeId: 'employee-1',
+        weekStart: new Date(weekStart),
+        submittedAt: new Date(weekStart),
+        createdAt: new Date(weekStart),
+        updatedAt: new Date(weekStart),
+        deletedAt: null,
+        createdBy: null,
+        updatedBy: null,
+        employee: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu', organizationUnitId: 'unit-1' },
+        results: [makeResult({ achievementPercent: new Prisma.Decimal(score) })],
+      };
+    }
+
+    it('returns the employee\'s most recent score and an oldest-to-newest trend', async () => {
+      submissions.listForTenant.mockResolvedValue([
+        makeSubmission('2026-11-09', 80),
+        makeSubmission('2026-11-23', 95),
+        makeSubmission('2026-11-16', 88),
+      ] as unknown as KpiWeeklySubmissionWithLinesAndEmployee[]);
+
+      const entries = await service.getDashboard('tenant-1', makeActor(), undefined, 8);
+
+      expect(entries).toHaveLength(1);
+      expect(entries[0].employeeName).toBe('Ama Owusu');
+      expect(entries[0].currentScore).toBe(95);
+      expect(entries[0].weeklyScores.map((w) => w.weekStart)).toEqual(['2026-11-09', '2026-11-16', '2026-11-23']);
+    });
+
+    it('rejects a UNIT_ADMIN requesting another department', async () => {
+      await expect(
+        service.getDashboard(
+          'tenant-1',
+          makeActor({ role: SystemRole.UNIT_ADMIN, organizationUnitId: 'unit-1' }),
+          'unit-2',
+          8,
+        ),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 

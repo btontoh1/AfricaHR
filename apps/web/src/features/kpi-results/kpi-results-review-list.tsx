@@ -5,6 +5,7 @@ import { Gauge } from 'lucide-react';
 import { useSession } from '@/app/(app)/session-provider';
 import { useKpiResultSubmissions } from './queries';
 import { KpiResultDetailDialog } from './kpi-result-detail-dialog';
+import { KpiScoreBadge } from './kpi-score-badge';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -75,6 +76,7 @@ export function KpiResultsReviewList({ tenantId }: { tenantId: string }) {
                 <TableHead>Employee</TableHead>
                 <TableHead>Week</TableHead>
                 <TableHead>KPIs reported</TableHead>
+                <TableHead>Score</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead />
               </TableRow>
@@ -87,6 +89,9 @@ export function KpiResultsReviewList({ tenantId }: { tenantId: string }) {
                     {new Date(submission.weekStart).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{submission.results.length}</TableCell>
+                  <TableCell>
+                    <KpiScoreBadge score={submission.score} />
+                  </TableCell>
                   <TableCell>
                     {submission.isLate ? <Badge variant="destructive">Late</Badge> : <Badge variant="secondary">Submitted</Badge>}
                   </TableCell>

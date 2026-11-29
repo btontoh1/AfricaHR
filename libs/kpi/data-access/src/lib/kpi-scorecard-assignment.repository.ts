@@ -20,6 +20,28 @@ export interface KpiScorecardAssignmentWithTemplateLines extends KpiScorecardAss
 export class KpiScorecardAssignmentRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Weights by assignment id, for combining a result line's own weight
+   * (within its scorecard) with its assignment's weight (across the
+   * employee's scorecards) into one effective weight when computing a
+   * weighted score (see kpi-domain's computeWeightedScore). Safe to look up
+   * live rather than snapshotting at result-submission time: an
+   * assignment's weight is never edited in place once created -
+   * setForEmployee only ever ends old rows and inserts new ones.
+   */
+  async findWeightsByIds(tenantId: string, ids: string[]): Promise<Map<string, number>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const assignments = await this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.kpiScorecardAssignment.findMany({
+        where: { tenantId, id: { in: ids } },
+        select: { id: true, weight: true },
+      }),
+    );
+    return new Map(assignments.map((assignment) => [assignment.id, assignment.weight.toNumber()]));
+  }
+
   listActiveForEmployee(tenantId: string, employeeId: string): Promise<KpiScorecardAssignmentWithTemplate[]> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
       tx.kpiScorecardAssignment.findMany({

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useKpiResultComments, useAddKpiResultComment } from './queries';
+import { KpiScoreBadge } from './kpi-score-badge';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -46,6 +47,7 @@ export function KpiResultDetailDialog({
           <DialogTitle className="flex items-center gap-2">
             {submission.employeeName} — week of {new Date(submission.weekStart).toLocaleDateString()}
             {submission.isLate && <Badge variant="destructive">Late</Badge>}
+            <KpiScoreBadge score={submission.score} />
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">

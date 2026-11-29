@@ -5075,6 +5075,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/kpi-results/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/kpi-results": {
         parameters: {
             query?: never;
@@ -8588,6 +8604,8 @@ export interface components {
             submittedAt?: string | null;
             isLate: boolean;
             createdAt: string;
+            /** @description Weighted average achievement across all countable, answered result lines - null until at least one line with an achievement percentage is submitted. */
+            score?: number | null;
             results: components["schemas"]["KpiResultLineResponseDto"][];
         };
         SubmitKpiResultLineDto: {
@@ -8615,6 +8633,19 @@ export interface components {
              */
             weekStart: string;
             results: components["schemas"]["SubmitKpiResultLineDto"][];
+        };
+        KpiDashboardWeekDto: {
+            weekStart: string;
+            score?: number | null;
+        };
+        KpiDashboardEntryDto: {
+            employeeId: string;
+            employeeName: string;
+            organizationUnitId?: string | null;
+            /** @description The most recent week's score. */
+            currentScore?: number | null;
+            /** @description Oldest to newest, up to the requested number of weeks. */
+            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
         };
         KpiResultCommentResponseDto: {
             id: string;
@@ -18526,6 +18557,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultController_getDashboard: {
+        parameters: {
+            query?: {
+                organizationUnitId?: string;
+                /** @description How many recent weeks of trend to include - defaults to 8. */
+                weeks?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDashboardEntryDto"][];
                 };
             };
         };

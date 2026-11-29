@@ -431,6 +431,9 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
             ...(hasKpiResultReviewAccess
               ? [{ label: 'KPI Results', href: '/performance/kpi-results', icon: ListChecks }]
               : []),
+            ...(hasKpiResultReviewAccess
+              ? [{ label: 'KPI Dashboard', href: '/performance/kpi-dashboard', icon: TrendingUp }]
+              : []),
           ],
     },
     {

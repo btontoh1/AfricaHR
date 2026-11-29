@@ -4995,6 +4995,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/kpi-scorecard-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardTemplateController_list"];
+        put?: never;
+        post: operations["KpiScorecardTemplateController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-scorecard-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardTemplateController_findById"];
+        put?: never;
+        post?: never;
+        delete: operations["KpiScorecardTemplateController_softDelete"];
+        options?: never;
+        head?: never;
+        patch: operations["KpiScorecardTemplateController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/employees/{employeeId}/kpi-scorecard-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardAssignmentController_list"];
+        put: operations["KpiScorecardAssignmentController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8355,6 +8403,77 @@ export interface components {
         AddWeeklyReportCommentDto: {
             /** @example Great progress this week - keep it up. */
             body: string;
+        };
+        KpiScorecardLineDto: {
+            /** @example Sales target achievement */
+            name: string;
+            /** @example Actual booking value ÷ assigned target */
+            measurementMethod: string;
+            /** @example At least 100% */
+            targetDescription: string;
+            /**
+             * @description Percentage weight within this scorecard - all lines' weights must sum to 100
+             * @example 25
+             */
+            weight: number;
+            /** @default true */
+            evidenceRequired: boolean;
+            /**
+             * @description Whether a result against this line counts toward the officer's score by default - set false for lines routinely affected by causes outside their control (e.g. embassy decisions, airline-controlled delays)
+             * @default true
+             */
+            attributableToStaffByDefault: boolean;
+        };
+        CreateKpiScorecardTemplateDto: {
+            organizationId: string;
+            /** @example Sales Officer */
+            name: string;
+            description?: string;
+            lines: components["schemas"]["KpiScorecardLineDto"][];
+        };
+        KpiScorecardLineResponseDto: {
+            id: string;
+            sortOrder: number;
+            name: string;
+            measurementMethod: string;
+            targetDescription: string;
+            weight: number;
+            evidenceRequired: boolean;
+            attributableToStaffByDefault?: boolean;
+        };
+        KpiScorecardTemplateResponseDto: {
+            id: string;
+            organizationId: string;
+            name: string;
+            description?: string;
+            lines: components["schemas"]["KpiScorecardLineResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateKpiScorecardTemplateDto: {
+            name?: string;
+            description?: string;
+            /** @description When provided, replaces the whole line set - omit to leave the existing lines unchanged */
+            lines?: components["schemas"]["KpiScorecardLineDto"][];
+        };
+        KpiScorecardAssignmentResponseDto: {
+            id: string;
+            templateId: string;
+            templateName: string;
+            weight: number;
+            effectiveFrom: string;
+            effectiveTo?: string;
+        };
+        KpiScorecardAssignmentInputDto: {
+            templateId: string;
+            /**
+             * @description This scorecard's share of the employee's overall appraisal score - every assignment's weight must sum to 100 (e.g. 60/40 for a combined role)
+             * @example 100
+             */
+            weight: number;
+        };
+        SetKpiScorecardAssignmentsDto: {
+            assignments: components["schemas"]["KpiScorecardAssignmentInputDto"][];
         };
     };
     responses: never;
@@ -18025,6 +18144,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyReportCommentResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_list: {
+        parameters: {
+            query: {
+                organizationId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKpiScorecardTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_softDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KpiScorecardTemplateController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKpiScorecardTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardAssignmentController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiScorecardAssignmentController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetKpiScorecardAssignmentsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
                 };
             };
         };

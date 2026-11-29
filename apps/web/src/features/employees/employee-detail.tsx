@@ -9,6 +9,8 @@ import { StatusChangeControl } from './status-change-control';
 import { UpdateEmployeeForm } from './update-employee-form';
 import { AdjustLeaveBalanceControl } from '@/features/leave/adjust-leave-balance-control';
 import { SetKioskPinControl } from '@/features/attendance/set-kiosk-pin-control';
+import { KpiScorecardAssignmentDialog } from '@/features/kpi-scorecards/kpi-scorecard-assignment-dialog';
+import { useKpiScorecardAssignments } from '@/features/kpi-scorecards/queries';
 import { useSession } from '@/app/(app)/session-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/format-currency';
@@ -24,6 +26,29 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="text-sm">{value ?? '—'}</div>
     </div>
+  );
+}
+
+function KpiScorecardAssignmentsSummary({ tenantId, employeeId }: { tenantId: string; employeeId: string }) {
+  const { data: assignments, isLoading } = useKpiScorecardAssignments(tenantId, employeeId);
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
+  }
+
+  if (!assignments || assignments.length === 0) {
+    return <p className="text-sm text-muted-foreground">No scorecards assigned yet.</p>;
+  }
+
+  return (
+    <ul className="space-y-1 text-sm">
+      {assignments.map((assignment) => (
+        <li key={assignment.id} className="flex justify-between">
+          <span>{assignment.templateName}</span>
+          <span className="text-muted-foreground">{assignment.weight}%</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -44,6 +69,9 @@ export function EmployeeDetail({ tenantId, employeeId }: { tenantId: string; emp
   // can actually load in the first place.
   const hasEmployeeManageAccess =
     session.role === 'TENANT_ADMIN' || session.role === 'HR_MANAGER' || session.role === 'ORG_ADMIN';
+  // Mirrors KPI_SCORECARD_MANAGE in system-role.ts - UNIT_ADMIN holds the
+  // permission but is blocked at the service layer, so it's excluded here too.
+  const hasPerformanceAdminAccess = session.role === 'TENANT_ADMIN' || session.role === 'HR_MANAGER';
   const { data: employee, isLoading, isError, error } = useEmployee(tenantId, employeeId);
   // Employee only carries organizationId/organizationUnitId/managerId -
   // resolve them to display names here rather than showing raw UUIDs in the
@@ -149,6 +177,24 @@ export function EmployeeDetail({ tenantId, employeeId }: { tenantId: string; emp
           </CardHeader>
           <CardContent>
             <SetKioskPinControl tenantId={tenantId} employeeId={employee.id} />
+          </CardContent>
+        </Card>
+      )}
+
+      {hasPerformanceAdminAccess && (
+        <Card className="print:hidden">
+          <CardHeader>
+            <CardTitle>KPI scorecards</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <KpiScorecardAssignmentsSummary tenantId={tenantId} employeeId={employee.id} />
+            <div className="mt-3">
+              <KpiScorecardAssignmentDialog
+                tenantId={tenantId}
+                employeeId={employee.id}
+                organizationId={employee.organizationId}
+              />
+            </div>
           </CardContent>
         </Card>
       )}

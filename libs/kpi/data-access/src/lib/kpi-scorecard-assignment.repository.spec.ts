@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 import { KpiScorecardAssignmentRepository } from './kpi-scorecard-assignment.repository';
 
@@ -30,6 +31,27 @@ describe('KpiScorecardAssignmentRepository', () => {
         },
         include: { template: true },
       });
+    });
+  });
+
+  describe('findWeightsByIds', () => {
+    it('returns an empty map without querying when given no ids', async () => {
+      const result = await repository.findWeightsByIds('tenant-1', []);
+
+      expect(result.size).toBe(0);
+      expect(assignmentDelegate.findMany).not.toHaveBeenCalled();
+    });
+
+    it('maps assignment id to its weight as a number', async () => {
+      assignmentDelegate.findMany.mockResolvedValue([
+        { id: 'assignment-1', weight: new Prisma.Decimal(60) },
+        { id: 'assignment-2', weight: new Prisma.Decimal(40) },
+      ]);
+
+      const result = await repository.findWeightsByIds('tenant-1', ['assignment-1', 'assignment-2']);
+
+      expect(result.get('assignment-1')).toBe(60);
+      expect(result.get('assignment-2')).toBe(40);
     });
   });
 

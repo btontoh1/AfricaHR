@@ -11,6 +11,7 @@ export * from './lib/dto/kpi-result-form-response.dto';
 export * from './lib/dto/kpi-weekly-submission-response.dto';
 export * from './lib/dto/add-kpi-result-comment.dto';
 export * from './lib/dto/kpi-result-comment-response.dto';
+export * from './lib/dto/kpi-dashboard-response.dto';
 export * from './lib/kpi-scorecard-template.service';
 export * from './lib/kpi-scorecard-assignment.service';
 export * from './lib/kpi-result.service';

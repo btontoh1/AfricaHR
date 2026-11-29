@@ -20,6 +20,10 @@ function submissionCommentsKey(tenantId: string, id: string) {
   return ['kpi-result-comments', tenantId, id] as const;
 }
 
+function dashboardKey(tenantId: string, organizationUnitId?: string, weeks?: number) {
+  return ['kpi-results-dashboard', tenantId, organizationUnitId ?? null, weeks ?? null] as const;
+}
+
 export function useMyKpiCurrentWeekForm(tenantId: string) {
   return useQuery({
     queryKey: myCurrentWeekFormKey(tenantId),
@@ -88,6 +92,19 @@ export function useKpiResultComments(tenantId: string, submissionId: string | nu
       return data;
     },
     enabled: Boolean(submissionId),
+  });
+}
+
+export function useKpiResultsDashboard(tenantId: string, organizationUnitId?: string, weeks?: number) {
+  return useQuery({
+    queryKey: dashboardKey(tenantId, organizationUnitId, weeks),
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/kpi-results/dashboard', {
+        params: { path: { tenantId }, query: { organizationUnitId, weeks: weeks ? String(weeks) : undefined } },
+      });
+      if (error) throw error;
+      return data;
+    },
   });
 }
 

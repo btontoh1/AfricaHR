@@ -11,5 +11,11 @@ export class KpiWeeklySubmissionResponseDto {
   @ApiPropertyOptional({ nullable: true }) submittedAt?: string | null;
   @ApiProperty() isLate!: boolean;
   @ApiProperty() createdAt!: string;
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      'Weighted average achievement across all countable, answered result lines - null until at least one line with an achievement percentage is submitted.',
+  })
+  score?: number | null;
   @ApiProperty({ type: KpiResultLineResponseDto, isArray: true }) results!: KpiResultLineResponseDto[];
 }

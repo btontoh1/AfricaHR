@@ -1,0 +1,19 @@
+{
+  "name": "kpi-domain",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/kpi/domain/src",
+  "projectType": "library",
+  "tags": ["scope:kpi", "type:domain"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/kpi/domain",
+        "main": "libs/kpi/domain/src/index.ts",
+        "tsConfig": "libs/kpi/domain/tsconfig.lib.json",
+        "assets": ["libs/kpi/domain/*.md"]
+      }
+    }
+  }
+}

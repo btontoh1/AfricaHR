@@ -1,0 +1,19 @@
+{
+  "name": "kpi-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/kpi/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:kpi", "type:data-access"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/kpi/data-access",
+        "main": "libs/kpi/data-access/src/index.ts",
+        "tsConfig": "libs/kpi/data-access/tsconfig.lib.json",
+        "assets": ["libs/kpi/data-access/*.md"]
+      }
+    }
+  }
+}

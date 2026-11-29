@@ -522,6 +522,9 @@ model Organization {
   /// Announcements with audienceScope ORGANIZATION or ORGANIZATION_UNIT
   /// scoped to this company - see Announcement.organizationId.
   announcements           Announcement[]
+  /// KPI scorecard templates defined for roles within this company - see
+  /// KpiScorecardTemplate.organizationId.
+  kpiScorecardTemplates   KpiScorecardTemplate[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -929,6 +932,7 @@ model Employee {
   weeklyReports                 WeeklyReport[]
   assignedCompanyAssets         CompanyAsset[]
   companyAssetAssignments       CompanyAssetAssignment[]
+  kpiScorecardAssignments       KpiScorecardAssignment[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -3612,4 +3616,111 @@ model WeeklyReportComment {
   @@index([tenantId])
   @@index([weeklyReportId])
   @@map("weekly_report_comments")
+}
+
+/// One per role within an Organization (e.g. "Sales Officer", "Travel
+/// Operations", "School Director") - defines the weighted set of KPI lines
+/// that role is assessed against. Group/HR-managed (KpiScorecardService),
+/// not something a department head edits - same restriction and reasoning
+/// as WeeklyReportTemplateService blocking UNIT_ADMIN from the question
+/// form despite holding WEEKLY_REPORT_MANAGE-equivalent permissions.
+model KpiScorecardTemplate {
+  id             String  @id @default(uuid())
+  tenantId       String  @map("tenant_id")
+  organizationId String  @map("organization_id")
+  name           String
+  description    String?
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  organization Organization             @relation(fields: [organizationId], references: [id])
+  lines        KpiScorecardLine[]
+  assignments  KpiScorecardAssignment[]
+
+  @@unique([organizationId, name])
+  @@index([tenantId])
+  @@map("kpi_scorecard_templates")
+}
+
+/// One weighted KPI within a template (e.g. "Sales target achievement",
+/// 25%). Weights across a template's lines must sum to 100 - enforced in
+/// KpiScorecardService.setLines, not at the database level (same posture
+/// as WeeklyReportTemplate.questions' array-length validation: a
+/// service-layer business rule, not a column constraint). measurementMethod
+/// and targetDescription are free text (e.g. "Actual booking value ÷
+/// assigned target" / "At least 100%") rather than a structured formula -
+/// Josh Group's proposed targets mix percentages, fixed thresholds ("Zero
+/// preventable losses") and per-officer agreed figures that don't reduce to
+/// one formula shape; KpiResult (a later phase) records the actual
+/// measured outcome against this free-text description.
+model KpiScorecardLine {
+  id                           String  @id @default(uuid())
+  tenantId                     String  @map("tenant_id")
+  templateId                   String  @map("template_id")
+  sortOrder                    Int     @map("sort_order")
+  name                         String
+  measurementMethod            String  @map("measurement_method")
+  targetDescription            String  @map("target_description")
+  /// Percentage weight (0-100) within this template's lines - see the
+  /// model's own doc comment on the sum-to-100 rule.
+  weight                       Decimal @map("weight")
+  /// Whether an officer must attach evidence when logging a result against
+  /// this line (e.g. a reconciliation file, a client feedback score) - see
+  /// Josh Group's "supporting evidence" requirement on every scorecard line.
+  evidenceRequired             Boolean @default(true) @map("evidence_required")
+  /// Default for KpiResult.attributableToStaff on this line - some lines
+  /// are routinely affected by causes outside the officer's control (e.g.
+  /// embassy decisions, airline-controlled refund delays) and should start
+  /// excluded from the officer's score unless a specific result overrides
+  /// it; most lines default to true.
+  attributableToStaffByDefault Boolean @default(true) @map("attributable_to_staff_by_default")
+
+  // No updatedAt/deletedAt/createdBy - a line is never individually edited
+  // or soft-deleted, only replaced wholesale as part of its template's
+  // whole set (KpiScorecardTemplateRepository.setLines), same convention
+  // as CustomerInvoiceLineItem/VendorBillLineItem.
+  createdAt DateTime @default(now()) @map("created_at")
+
+  template KpiScorecardTemplate @relation(fields: [templateId], references: [id])
+
+  @@index([tenantId])
+  @@index([templateId])
+  @@map("kpi_scorecard_lines")
+}
+
+/// Assigns a KpiScorecardTemplate to an Employee, with the weight that
+/// scorecard contributes to this employee's overall appraisal score - most
+/// employees hold exactly one assignment at weight 100, but a combined
+/// role (e.g. "HR and Administration, one officer") holds two, e.g. 60/40,
+/// per Josh Group's own proposal. The full set of an employee's active
+/// assignments (effectiveTo null or in the future) must sum to 100 -
+/// enforced in KpiScorecardAssignmentService.setForEmployee, which replaces
+/// the whole set at once (same "replaced wholesale" convention as
+/// EmployeeFamilyMember) rather than diffing individual rows.
+model KpiScorecardAssignment {
+  id            String    @id @default(uuid())
+  tenantId      String    @map("tenant_id")
+  employeeId    String    @map("employee_id")
+  templateId    String    @map("template_id")
+  weight        Decimal   @map("weight")
+  effectiveFrom DateTime  @map("effective_from")
+  effectiveTo   DateTime? @map("effective_to")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  employee Employee             @relation(fields: [employeeId], references: [id])
+  template KpiScorecardTemplate @relation(fields: [templateId], references: [id])
+
+  @@index([tenantId])
+  @@index([employeeId])
+  @@index([templateId])
+  @@map("kpi_scorecard_assignments")
 }

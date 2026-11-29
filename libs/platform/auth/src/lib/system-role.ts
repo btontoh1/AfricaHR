@@ -96,6 +96,13 @@ export const Permission = {
   // editing) - deleting a goal permanently erases performance history, so
   // only TENANT_ADMIN/PLATFORM_ADMIN get it.
   PERFORMANCE_GOAL_DELETE: 'performance:goal:delete',
+  // Weighted KPI scorecard templates and employee assignments (Josh Group
+  // Connect) - its own permission rather than reusing PERFORMANCE_MANAGE
+  // since template editing is further restricted at the service layer to
+  // exclude UNIT_ADMIN even where it's granted this, same split as
+  // WEEKLY_REPORT_MANAGE/WeeklyReportTemplateService.
+  KPI_SCORECARD_MANAGE: 'kpi:scorecard:manage',
+  KPI_SCORECARD_READ: 'kpi:scorecard:read',
   RECRUITMENT_MANAGE: 'recruitment:manage',
   RECRUITMENT_READ: 'recruitment:read',
   // Read-only — reports are computed on demand, never created/edited, so
@@ -261,6 +268,8 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.INTRANET_POLICY_MANAGE,
     Permission.ANNOUNCEMENT_MANAGE,
     Permission.WEEKLY_REPORT_MANAGE,
+    Permission.KPI_SCORECARD_MANAGE,
+    Permission.KPI_SCORECARD_READ,
   ],
   [SystemRole.TENANT_ADMIN]: [
     Permission.TENANT_BRANDING_MANAGE,
@@ -301,6 +310,8 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.INTRANET_POLICY_MANAGE,
     Permission.ANNOUNCEMENT_MANAGE,
     Permission.WEEKLY_REPORT_MANAGE,
+    Permission.KPI_SCORECARD_MANAGE,
+    Permission.KPI_SCORECARD_READ,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -328,6 +339,8 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.INTRANET_POLICY_MANAGE,
     Permission.ANNOUNCEMENT_MANAGE,
     Permission.WEEKLY_REPORT_MANAGE,
+    Permission.KPI_SCORECARD_MANAGE,
+    Permission.KPI_SCORECARD_READ,
   ],
   [SystemRole.PAYROLL_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -382,6 +395,8 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.ANNOUNCEMENT_MANAGE,
     Permission.ORGANIZATION_READ,
     Permission.WEEKLY_REPORT_MANAGE,
+    Permission.KPI_SCORECARD_MANAGE,
+    Permission.KPI_SCORECARD_READ,
   ],
   [SystemRole.EMPLOYEE]: [],
   // Read-only Finance access and nothing else - see the role's own comment

@@ -1,0 +1,76 @@
+import { Injectable } from '@nestjs/common';
+import { KpiScorecardAssignment, KpiScorecardTemplate, Prisma } from '@prisma/client';
+import { PrismaService } from '@africahr/platform-database';
+
+export interface KpiScorecardAssignmentInput {
+  templateId: string;
+  weight: number;
+}
+
+export interface KpiScorecardAssignmentWithTemplate extends KpiScorecardAssignment {
+  template: KpiScorecardTemplate;
+}
+
+@Injectable()
+export class KpiScorecardAssignmentRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  listActiveForEmployee(tenantId: string, employeeId: string): Promise<KpiScorecardAssignmentWithTemplate[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.kpiScorecardAssignment.findMany({
+        where: {
+          tenantId,
+          employeeId,
+          deletedAt: null,
+          OR: [{ effectiveTo: null }, { effectiveTo: { gt: new Date() } }],
+        },
+        include: { template: true },
+      }),
+    );
+  }
+
+  /**
+   * Replaces an employee's whole set of active assignments in one
+   * transaction: the currently-active rows are ended (effectiveTo = now,
+   * soft-deleted) rather than hard-deleted, and a fresh row is inserted per
+   * incoming assignment - unlike KpiScorecardLine's lines, assignment
+   * history (who held which scorecard, and when) is worth keeping, since it
+   * is what an appraisal looks back on.
+   */
+  async setForEmployee(
+    tenantId: string,
+    employeeId: string,
+    assignments: KpiScorecardAssignmentInput[],
+    actorId?: string,
+  ): Promise<KpiScorecardAssignmentWithTemplate[]> {
+    return this.prisma.withTenantContext(tenantId, async (tx) => {
+      const now = new Date();
+      await tx.kpiScorecardAssignment.updateMany({
+        where: {
+          tenantId,
+          employeeId,
+          deletedAt: null,
+          OR: [{ effectiveTo: null }, { effectiveTo: { gt: now } }],
+        },
+        data: { effectiveTo: now, deletedAt: now, updatedBy: actorId },
+      });
+
+      await tx.kpiScorecardAssignment.createMany({
+        data: assignments.map((assignment) => ({
+          tenantId,
+          employeeId,
+          templateId: assignment.templateId,
+          weight: new Prisma.Decimal(assignment.weight),
+          effectiveFrom: now,
+          createdBy: actorId,
+          updatedBy: actorId,
+        })),
+      });
+
+      return tx.kpiScorecardAssignment.findMany({
+        where: { tenantId, employeeId, effectiveFrom: now, deletedAt: null },
+        include: { template: true },
+      });
+    });
+  }
+}

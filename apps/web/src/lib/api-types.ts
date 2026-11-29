@@ -5043,6 +5043,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/kpi-results/me/current-week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyKpiResultController_getCurrentWeekForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyKpiResultController_list"];
+        put?: never;
+        post: operations["MyKpiResultController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_listComments"];
+        put?: never;
+        post: operations["KpiResultController_addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8474,6 +8554,77 @@ export interface components {
         };
         SetKpiScorecardAssignmentsDto: {
             assignments: components["schemas"]["KpiScorecardAssignmentInputDto"][];
+        };
+        KpiResultLineResponseDto: {
+            /** @description Present on the current-week form - groups lines by which scorecard they belong to. */
+            templateName?: string;
+            assignmentId: string;
+            /** @description Best-effort reference to the live KpiScorecardLine - absent if the template has since changed. */
+            scorecardLineId?: string | null;
+            kpiName: string;
+            measurementMethod: string;
+            targetDescription: string;
+            weight: number;
+            evidenceRequired: boolean;
+            countsTowardScore: boolean;
+            /** @description Empty on the blank current-week form; filled once a result is submitted. */
+            actualResult?: string;
+            achievementPercent?: number;
+            evidence?: string;
+            explanation?: string;
+            nextAction?: string;
+            nextActionDueDate?: string;
+        };
+        KpiResultFormResponseDto: {
+            weekStart: string;
+            lines: components["schemas"]["KpiResultLineResponseDto"][];
+        };
+        KpiWeeklySubmissionResponseDto: {
+            id: string;
+            employeeId: string;
+            employeeName?: string;
+            organizationUnitId?: string | null;
+            weekStart: string;
+            submittedAt?: string | null;
+            isLate: boolean;
+            createdAt: string;
+            results: components["schemas"]["KpiResultLineResponseDto"][];
+        };
+        SubmitKpiResultLineDto: {
+            /** @description The live KpiScorecardLine id this result measures - looked up and snapshotted server-side. */
+            scorecardLineId: string;
+            /** @example 92% of monthly target */
+            actualResult: string;
+            /**
+             * @description Self-assessed achievement percentage - may exceed 100 for over-achievement.
+             * @example 92
+             */
+            achievementPercent?: number;
+            /** @description Required when the KPI line has evidenceRequired set. */
+            evidence?: string;
+            explanation?: string;
+            nextAction?: string;
+            nextActionDueDate?: string;
+            /** @description Overrides the line's attributableToStaffByDefault for this specific week - set false when this result was genuinely outside the officer's control (e.g. an embassy decision). */
+            countsTowardScore?: boolean;
+        };
+        SubmitKpiResultsDto: {
+            /**
+             * @description Any date within the current week - must be this week's.
+             * @example 2026-11-23
+             */
+            weekStart: string;
+            results: components["schemas"]["SubmitKpiResultLineDto"][];
+        };
+        KpiResultCommentResponseDto: {
+            id: string;
+            authorName: string;
+            body: string;
+            createdAt: string;
+        };
+        AddKpiResultCommentDto: {
+            /** @example Great improvement on collections this week - keep it up. */
+            body: string;
         };
     };
     responses: never;
@@ -18308,6 +18459,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
+                };
+            };
+        };
+    };
+    MyKpiResultController_getCurrentWeekForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultFormResponseDto"];
+                };
+            };
+        };
+    };
+    MyKpiResultController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
+                };
+            };
+        };
+    };
+    MyKpiResultController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitKpiResultsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultController_list: {
+        parameters: {
+            query?: {
+                organizationUnitId?: string;
+                /** @description Any date within the week - omit for every week. */
+                weekStart?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiResultController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultController_listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultCommentResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiResultController_addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddKpiResultCommentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultCommentResponseDto"];
                 };
             };
         };

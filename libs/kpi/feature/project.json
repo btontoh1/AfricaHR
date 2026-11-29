@@ -1,0 +1,19 @@
+{
+  "name": "kpi-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/kpi/feature/src",
+  "projectType": "library",
+  "tags": ["scope:kpi", "type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/kpi/feature",
+        "main": "libs/kpi/feature/src/index.ts",
+        "tsConfig": "libs/kpi/feature/tsconfig.lib.json",
+        "assets": ["libs/kpi/feature/*.md"]
+      }
+    }
+  }
+}

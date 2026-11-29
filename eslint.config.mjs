@@ -49,6 +49,7 @@ export default [
                         { sourceTag: "scope:ap", onlyDependOnLibsWithTags: ["scope:ap", "scope:platform"] },
                         { sourceTag: "scope:inventory", onlyDependOnLibsWithTags: ["scope:inventory", "scope:platform"] },
                         { sourceTag: "scope:intranet", onlyDependOnLibsWithTags: ["scope:intranet", "scope:platform"] },
+                        { sourceTag: "scope:kpi", onlyDependOnLibsWithTags: ["scope:kpi", "scope:platform"] },
 
                         { sourceTag: "type:app", onlyDependOnLibsWithTags: ["*"] },
                         { sourceTag: "type:e2e", onlyDependOnLibsWithTags: ["*"] },

@@ -25,7 +25,9 @@
       "@africahr/tenancy-feature": ["./libs/tenancy/feature/src/index.ts"],
       "@africahr/platform-auth": ["./libs/platform/auth/src/index.ts"],
       "@africahr/platform-audit": ["./libs/platform/audit/src/index.ts"],
-      "@africahr/platform-messaging": ["./libs/platform/messaging/src/index.ts"],
+      "@africahr/platform-messaging": [
+        "./libs/platform/messaging/src/index.ts"
+      ],
       "@africahr/iam-domain": ["./libs/iam/domain/src/index.ts"],
       "@africahr/iam-data-access": ["./libs/iam/data-access/src/index.ts"],
       "@africahr/iam-feature": ["./libs/iam/feature/src/index.ts"],
@@ -117,7 +119,10 @@
       "@africahr/intranet-data-access": [
         "./libs/intranet/data-access/src/index.ts"
       ],
-      "@africahr/intranet-feature": ["./libs/intranet/feature/src/index.ts"]
+      "@africahr/intranet-feature": ["./libs/intranet/feature/src/index.ts"],
+      "@africahr/kpi-domain": ["./libs/kpi/domain/src/index.ts"],
+      "@africahr/kpi-data-access": ["./libs/kpi/data-access/src/index.ts"],
+      "@africahr/kpi-feature": ["./libs/kpi/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

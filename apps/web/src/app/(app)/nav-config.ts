@@ -132,6 +132,12 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
     isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER');
   const hasPerformanceAdminAccess =
     isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER');
+  // Matches Permission.KPI_SCORECARD_MANAGE - a UNIT_ADMIN holds it too
+  // (scoped to their own department in KpiResultService), same split as
+  // hasWeeklyReportAdminAccess, unlike hasPerformanceAdminAccess above which
+  // gates template/assignment editing (UNIT_ADMIN is blocked from that).
+  const hasKpiResultReviewAccess =
+    isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER' || user.role === 'UNIT_ADMIN');
   const hasRecruitmentAdminAccess =
     isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER');
   const hasNotificationsAdminAccess =
@@ -418,6 +424,12 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
               : []),
             ...(hasPerformanceAdminAccess
               ? [{ label: 'KPI Scorecards', href: '/performance/kpi-scorecards', icon: Gauge }]
+              : []),
+            ...(isEmployeeSelfService
+              ? [{ label: 'My KPI Results', href: '/performance/my-kpi-results', icon: ClipboardCheck }]
+              : []),
+            ...(hasKpiResultReviewAccess
+              ? [{ label: 'KPI Results', href: '/performance/kpi-results', icon: ListChecks }]
               : []),
           ],
     },

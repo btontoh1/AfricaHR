@@ -33,6 +33,24 @@ describe('KpiScorecardAssignmentRepository', () => {
     });
   });
 
+  describe('listActiveForEmployeeWithLines', () => {
+    it('includes each template with its ordered lines', async () => {
+      assignmentDelegate.findMany.mockResolvedValue([]);
+
+      await repository.listActiveForEmployeeWithLines('tenant-1', 'employee-1');
+
+      expect(assignmentDelegate.findMany).toHaveBeenCalledWith({
+        where: {
+          tenantId: 'tenant-1',
+          employeeId: 'employee-1',
+          deletedAt: null,
+          OR: [{ effectiveTo: null }, { effectiveTo: { gt: expect.any(Date) } }],
+        },
+        include: { template: { include: { lines: { orderBy: { sortOrder: 'asc' } } } } },
+      });
+    });
+  });
+
   describe('setForEmployee', () => {
     it('ends the existing active assignments before inserting the new set', async () => {
       assignmentDelegate.findMany.mockResolvedValue([]);

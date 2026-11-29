@@ -1,0 +1,8 @@
+import type { components } from '@/lib/api-types';
+
+export type KpiResultLine = components['schemas']['KpiResultLineResponseDto'];
+export type KpiResultForm = components['schemas']['KpiResultFormResponseDto'];
+export type KpiWeeklySubmission = components['schemas']['KpiWeeklySubmissionResponseDto'];
+export type SubmitKpiResultLineInput = components['schemas']['SubmitKpiResultLineDto'];
+export type SubmitKpiResultsInput = components['schemas']['SubmitKpiResultsDto'];
+export type KpiResultComment = components['schemas']['KpiResultCommentResponseDto'];

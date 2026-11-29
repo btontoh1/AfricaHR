@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { KpiScorecardAssignment, KpiScorecardTemplate, Prisma } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
+import { KpiScorecardTemplateWithLines } from './kpi-scorecard-template.repository';
 
 export interface KpiScorecardAssignmentInput {
   templateId: string;
@@ -9,6 +10,10 @@ export interface KpiScorecardAssignmentInput {
 
 export interface KpiScorecardAssignmentWithTemplate extends KpiScorecardAssignment {
   template: KpiScorecardTemplate;
+}
+
+export interface KpiScorecardAssignmentWithTemplateLines extends KpiScorecardAssignment {
+  template: KpiScorecardTemplateWithLines;
 }
 
 @Injectable()
@@ -25,6 +30,24 @@ export class KpiScorecardAssignmentRepository {
           OR: [{ effectiveTo: null }, { effectiveTo: { gt: new Date() } }],
         },
         include: { template: true },
+      }),
+    );
+  }
+
+  /** Same as listActiveForEmployee, but also loads each template's lines - for assembling a KPI result submission form. */
+  listActiveForEmployeeWithLines(
+    tenantId: string,
+    employeeId: string,
+  ): Promise<KpiScorecardAssignmentWithTemplateLines[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.kpiScorecardAssignment.findMany({
+        where: {
+          tenantId,
+          employeeId,
+          deletedAt: null,
+          OR: [{ effectiveTo: null }, { effectiveTo: { gt: new Date() } }],
+        },
+        include: { template: { include: { lines: { orderBy: { sortOrder: 'asc' } } } } },
       }),
     );
   }

@@ -933,6 +933,7 @@ model Employee {
   assignedCompanyAssets         CompanyAsset[]
   companyAssetAssignments       CompanyAssetAssignment[]
   kpiScorecardAssignments       KpiScorecardAssignment[]
+  kpiWeeklySubmissions          KpiWeeklySubmission[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -3723,4 +3724,93 @@ model KpiScorecardAssignment {
   @@index([employeeId])
   @@index([templateId])
   @@map("kpi_scorecard_assignments")
+}
+
+/// One per (employee, weekStart) - an officer's weekly KPI results across
+/// every line of every active KpiScorecardAssignment they hold. Same shape
+/// as WeeklyReport: a single header row the officer submits/resubmits for
+/// the current week (KpiResultLine holds the per-KPI detail).
+model KpiWeeklySubmission {
+  id          String    @id @default(uuid())
+  tenantId    String    @map("tenant_id")
+  employeeId  String    @map("employee_id")
+  /// Monday 00:00 of the reporting week (see kpi-domain's getWeekStart).
+  weekStart   DateTime  @map("week_start") @db.Date
+  submittedAt DateTime? @map("submitted_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  employee Employee           @relation(fields: [employeeId], references: [id])
+  results  KpiResultLine[]
+  comments KpiResultComment[]
+
+  @@unique([employeeId, weekStart])
+  @@index([tenantId])
+  @@index([weekStart])
+  @@map("kpi_weekly_submissions")
+}
+
+/// One officer's result for one KPI line in one week. Denormalizes the
+/// KPI's name/measurement method/target/weight at submission time rather
+/// than referencing KpiScorecardLine directly, since lines are replaced
+/// wholesale on every template edit (KpiScorecardTemplateRepository.setLines)
+/// - a later wording or weight change must never rewrite already-submitted
+/// history. scorecardLineId is kept only as a best-effort hint for
+/// pre-filling a resubmission's form (KpiResultService) - it carries no
+/// foreign key, since the line it names may no longer exist.
+model KpiResultLine {
+  id                String  @id @default(uuid())
+  tenantId          String  @map("tenant_id")
+  submissionId      String  @map("submission_id")
+  assignmentId      String  @map("assignment_id")
+  scorecardLineId   String? @map("scorecard_line_id")
+  kpiName           String  @map("kpi_name")
+  measurementMethod String  @map("measurement_method")
+  targetDescription String  @map("target_description")
+  weight            Decimal @map("weight")
+  evidenceRequired  Boolean @map("evidence_required")
+  /// Snapshot of KpiScorecardLine.attributableToStaffByDefault, overridable
+  /// per result when a specific week's outcome was genuinely outside the
+  /// officer's control (e.g. an embassy decision, an airline-controlled
+  /// refund delay) - see Josh Group's appraisal fairness requirement.
+  countsTowardScore Boolean @default(true) @map("counts_toward_score")
+
+  actualResult       String    @map("actual_result")
+  achievementPercent Decimal?  @map("achievement_percent")
+  evidence           String?
+  explanation        String?
+  nextAction         String?   @map("next_action")
+  nextActionDueDate  DateTime? @map("next_action_due_date") @db.Date
+
+  // No updatedAt/deletedAt/createdBy - a result line is never individually
+  // edited, only replaced wholesale with its submission's whole set, same
+  // convention as KpiScorecardLine.
+  createdAt DateTime @default(now()) @map("created_at")
+
+  submission KpiWeeklySubmission @relation(fields: [submissionId], references: [id])
+
+  @@index([tenantId])
+  @@index([submissionId])
+  @@map("kpi_result_lines")
+}
+
+/// A reviewer's feedback on one week's KPI submission - append-only, same
+/// posture as WeeklyReportComment.
+model KpiResultComment {
+  id           String   @id @default(uuid())
+  tenantId     String   @map("tenant_id")
+  submissionId String   @map("submission_id")
+  authorId     String   @map("author_id")
+  body         String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  submission KpiWeeklySubmission @relation(fields: [submissionId], references: [id])
+
+  @@index([tenantId])
+  @@index([submissionId])
+  @@map("kpi_result_comments")
 }

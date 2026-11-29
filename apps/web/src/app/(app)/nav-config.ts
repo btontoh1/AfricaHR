@@ -68,6 +68,7 @@ import {
   Percent,
   ShieldPlus,
   BookOpenCheck,
+  Gauge,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/session';
 
@@ -414,6 +415,9 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
               : []),
             ...(hasPerformanceAdminAccess
               ? [{ label: 'All Reviews', href: '/performance/reviews/all', icon: ClipboardList }]
+              : []),
+            ...(hasPerformanceAdminAccess
+              ? [{ label: 'KPI Scorecards', href: '/performance/kpi-scorecards', icon: Gauge }]
               : []),
           ],
     },

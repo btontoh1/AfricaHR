@@ -52,7 +52,14 @@ describe('KpiScorecardTemplateRepository', () => {
     it('creates a template scoped to the tenant and organization', async () => {
       templateDelegate.create.mockResolvedValue({ id: 'template-1' });
 
-      await repository.create('tenant-1', 'org-1', 'Sales Officer', 'Sales team scorecard', 'actor-1');
+      await repository.create(
+        'tenant-1',
+        'org-1',
+        'Sales Officer',
+        'Sales team scorecard',
+        'Can approve expenses up to GHS 500.',
+        'actor-1',
+      );
 
       expect(withTenantContext).toHaveBeenCalledWith('tenant-1', expect.any(Function));
       expect(templateDelegate.create).toHaveBeenCalledWith({
@@ -61,6 +68,7 @@ describe('KpiScorecardTemplateRepository', () => {
           organizationId: 'org-1',
           name: 'Sales Officer',
           description: 'Sales team scorecard',
+          authorityNotes: 'Can approve expenses up to GHS 500.',
           createdBy: 'actor-1',
           updatedBy: 'actor-1',
         },

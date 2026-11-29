@@ -53,6 +53,7 @@ describe('KpiScorecardAssignmentService', () => {
       organizationId: 'org-1',
       name: 'HR',
       description: null,
+      authorityNotes: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,

@@ -17,6 +17,15 @@ export class UpdateKpiScorecardTemplateDto {
   description?: string;
 
   @ApiPropertyOptional({
+    description:
+      'What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced.',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(0, 2000)
+  authorityNotes?: string;
+
+  @ApiPropertyOptional({
     type: KpiScorecardLineDto,
     isArray: true,
     description: 'When provided, replaces the whole line set - omit to leave the existing lines unchanged',

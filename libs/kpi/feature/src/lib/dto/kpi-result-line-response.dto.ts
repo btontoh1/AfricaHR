@@ -1,8 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class KpiResultLineResponseDto {
-  @ApiPropertyOptional({ description: 'Present on the current-week form - groups lines by which scorecard they belong to.' })
+  @ApiPropertyOptional({ description: 'Which scorecard this line belongs to - looked up live from the assignment.' })
   templateName?: string;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      "The scorecard's current authority & ownership notes (Phase D) - looked up live, so this reflects the officer's delegated authority today, not at submission time.",
+  })
+  authorityNotes?: string | null;
 
   @ApiProperty()
   assignmentId!: string;

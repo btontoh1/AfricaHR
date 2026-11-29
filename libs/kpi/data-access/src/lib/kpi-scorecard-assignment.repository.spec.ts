@@ -55,6 +55,30 @@ describe('KpiScorecardAssignmentRepository', () => {
     });
   });
 
+  describe('findTemplateContextByIds', () => {
+    it('returns an empty map without querying when given no ids', async () => {
+      const result = await repository.findTemplateContextByIds('tenant-1', []);
+
+      expect(result.size).toBe(0);
+      expect(assignmentDelegate.findMany).not.toHaveBeenCalled();
+    });
+
+    it('maps assignment id to its template name and authority notes', async () => {
+      assignmentDelegate.findMany.mockResolvedValue([
+        { id: 'assignment-1', template: { name: 'Sales Officer', authorityNotes: 'Can approve up to GHS 500.' } },
+        { id: 'assignment-2', template: { name: 'Administration', authorityNotes: null } },
+      ]);
+
+      const result = await repository.findTemplateContextByIds('tenant-1', ['assignment-1', 'assignment-2']);
+
+      expect(result.get('assignment-1')).toEqual({
+        templateName: 'Sales Officer',
+        authorityNotes: 'Can approve up to GHS 500.',
+      });
+      expect(result.get('assignment-2')).toEqual({ templateName: 'Administration', authorityNotes: null });
+    });
+  });
+
   describe('listActiveForEmployeeWithLines', () => {
     it('includes each template with its ordered lines', async () => {
       assignmentDelegate.findMany.mockResolvedValue([]);

@@ -17,7 +17,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -28,6 +28,7 @@ function toFormValues(template?: KpiScorecardTemplate): KpiScorecardTemplateForm
       organizationId: '',
       name: '',
       description: '',
+      authorityNotes: '',
       lines: [
         {
           name: '',
@@ -44,6 +45,7 @@ function toFormValues(template?: KpiScorecardTemplate): KpiScorecardTemplateForm
     organizationId: template.organizationId,
     name: template.name,
     description: template.description ?? '',
+    authorityNotes: template.authorityNotes ?? '',
     lines: template.lines.map((line) => ({
       name: line.name,
       measurementMethod: line.measurementMethod,
@@ -97,6 +99,7 @@ export function KpiScorecardTemplateForm({
         await updateTemplate.mutateAsync({
           name: values.name,
           description: values.description || undefined,
+          authorityNotes: values.authorityNotes || undefined,
           lines,
         });
         toast.success('Scorecard template updated');
@@ -106,6 +109,7 @@ export function KpiScorecardTemplateForm({
           organizationId: values.organizationId,
           name: values.name,
           description: values.description || undefined,
+          authorityNotes: values.authorityNotes || undefined,
           lines,
         });
         toast.success('Scorecard template created');
@@ -164,6 +168,26 @@ export function KpiScorecardTemplateForm({
                   <FormControl>
                     <Textarea placeholder="What this scorecard covers" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="authorityNotes"
+              render={({ field }) => (
+                <FormItem className="sm:col-span-2">
+                  <FormLabel>Authority &amp; ownership notes (optional)</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Can approve expenses up to GHS 500. Discounts and payment plans need Director sign-off. Collections target is shared with Accounts."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    What this role can approve on its own, what needs sign-off, and which KPI lines are shared with
+                    another role - shown to reviewers alongside results, never enforced as a blocking rule.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

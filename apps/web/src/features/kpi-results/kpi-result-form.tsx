@@ -120,6 +120,12 @@ export function KpiResultForm({ tenantId }: { tenantId: string }) {
         <Card key={templateName}>
           <CardHeader>
             <CardTitle>{templateName}</CardTitle>
+            {lines[0]?.authorityNotes && (
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">Authority &amp; ownership: </span>
+                {lines[0].authorityNotes}
+              </p>
+            )}
           </CardHeader>
           <CardContent className="space-y-6">
             {lines.map((line) => {

@@ -42,6 +42,33 @@ export class KpiScorecardAssignmentRepository {
     return new Map(assignments.map((assignment) => [assignment.id, assignment.weight.toNumber()]));
   }
 
+  /**
+   * Template name and authority notes by assignment id, for context on a
+   * stored result (Phase D) - looked up live for the same reason as
+   * findWeightsByIds, plus a template's authorityNotes is meant to reflect
+   * the officer's *current* delegated authority, not a historical snapshot.
+   */
+  async findTemplateContextByIds(
+    tenantId: string,
+    ids: string[],
+  ): Promise<Map<string, { templateName: string; authorityNotes: string | null }>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const assignments = await this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.kpiScorecardAssignment.findMany({
+        where: { tenantId, id: { in: ids } },
+        select: { id: true, template: { select: { name: true, authorityNotes: true } } },
+      }),
+    );
+    return new Map(
+      assignments.map((assignment) => [
+        assignment.id,
+        { templateName: assignment.template.name, authorityNotes: assignment.template.authorityNotes },
+      ]),
+    );
+  }
+
   listActiveForEmployee(tenantId: string, employeeId: string): Promise<KpiScorecardAssignmentWithTemplate[]> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
       tx.kpiScorecardAssignment.findMany({

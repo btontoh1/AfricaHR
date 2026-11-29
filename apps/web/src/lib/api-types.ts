@@ -8525,6 +8525,11 @@ export interface components {
             /** @example Sales Officer */
             name: string;
             description?: string;
+            /**
+             * @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced.
+             * @example Can approve expenses up to GHS 500. Discounts and payment plans need Director sign-off.
+             */
+            authorityNotes?: string;
             lines: components["schemas"]["KpiScorecardLineDto"][];
         };
         KpiScorecardLineResponseDto: {
@@ -8542,6 +8547,7 @@ export interface components {
             organizationId: string;
             name: string;
             description?: string;
+            authorityNotes?: string;
             lines: components["schemas"]["KpiScorecardLineResponseDto"][];
             createdAt: string;
             updatedAt: string;
@@ -8549,6 +8555,8 @@ export interface components {
         UpdateKpiScorecardTemplateDto: {
             name?: string;
             description?: string;
+            /** @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced. */
+            authorityNotes?: string;
             /** @description When provided, replaces the whole line set - omit to leave the existing lines unchanged */
             lines?: components["schemas"]["KpiScorecardLineDto"][];
         };
@@ -8572,8 +8580,10 @@ export interface components {
             assignments: components["schemas"]["KpiScorecardAssignmentInputDto"][];
         };
         KpiResultLineResponseDto: {
-            /** @description Present on the current-week form - groups lines by which scorecard they belong to. */
+            /** @description Which scorecard this line belongs to - looked up live from the assignment. */
             templateName?: string;
+            /** @description The scorecard's current authority & ownership notes (Phase D) - looked up live, so this reflects the officer's delegated authority today, not at submission time. */
+            authorityNotes?: string | null;
             assignmentId: string;
             /** @description Best-effort reference to the live KpiScorecardLine - absent if the template has since changed. */
             scorecardLineId?: string | null;

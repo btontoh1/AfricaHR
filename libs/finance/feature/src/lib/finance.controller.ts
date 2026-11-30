@@ -120,6 +120,32 @@ export class FinanceController {
     return this.finance.voidEntry(tenantId, id, actor);
   }
 
+  // No @RequirePermissions - open to any authenticated tenant member. The
+  // service itself enforces who can actually approve (FINANCE_MANAGE, or a
+  // sufficient Delegation of Authority limit) - same open-route-service-
+  // enforces posture as HrCaseRecordController.findById, since most roles
+  // able to approve via DoA hold neither FINANCE_MANAGE nor FINANCE_READ.
+  @Post('journal-entries/:id/approve')
+  @ApiOkResponse({ type: JournalEntryResponseDto })
+  approveJournalEntry(
+    @Param('tenantId') tenantId: string,
+    @Param('id') id: string,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    assertTenantScope(actor, tenantId);
+    return this.finance.approveManualEntry(tenantId, id, actor);
+  }
+
+  // No dynamic ":id" GET route exists on this path today, so there's no
+  // ordering hazard with this literal "pending-for-me" segment - see
+  // FinanceService.listPendingForSelf for why this route exists.
+  @Get('journal-entries/pending-for-me')
+  @ApiOkResponse({ type: JournalEntryResponseDto, isArray: true })
+  listPendingJournalEntriesForSelf(@Param('tenantId') tenantId: string, @CurrentUser() actor: RequestUser) {
+    assertTenantScope(actor, tenantId);
+    return this.finance.listPendingForSelf(tenantId, actor);
+  }
+
   @Get('journal-entries')
   @RequirePermissions(Permission.FINANCE_READ)
   @ApiOkResponse({ type: JournalEntryResponseDto, isArray: true })

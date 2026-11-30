@@ -14,12 +14,14 @@ import { GlDepreciationRunRepository } from './gl-depreciation-run.repository';
 import { ExpenseRepository } from './expense.repository';
 import { GlCostCenterRepository } from './gl-cost-center.repository';
 import { TenantAddOnRepository } from './tenant-add-on.repository';
+import { GlJournalEntryApprovalRepository } from './gl-journal-entry-approval.repository';
 
 @Module({
   imports: [PrismaModule],
   providers: [
     GlAccountRepository,
     GlJournalEntryRepository,
+    GlJournalEntryApprovalRepository,
     GlPeriodCloseRepository,
     GlBudgetRepository,
     BankReconciliationRepository,
@@ -36,6 +38,7 @@ import { TenantAddOnRepository } from './tenant-add-on.repository';
   exports: [
     GlAccountRepository,
     GlJournalEntryRepository,
+    GlJournalEntryApprovalRepository,
     GlPeriodCloseRepository,
     GlBudgetRepository,
     BankReconciliationRepository,

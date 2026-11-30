@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { AddOnModule, BankReconciliationStatus, GlPeriodClose, Prisma } from '@prisma/client';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { AddOnModule, BankReconciliationStatus, GlJournalEntryStatus, GlPeriodClose, Prisma } from '@prisma/client';
 import { AuditService } from '@africahr/platform-audit';
-import { RequestUser } from '@africahr/platform-auth';
+import { hasPermission, Permission, RequestUser } from '@africahr/platform-auth';
 import {
   BankReconciliationRepository,
   ExpenseRepository,
@@ -13,6 +13,7 @@ import {
   GlFixedAssetRepository,
   GlFxRevaluationRepository,
   GlHomeCurrencyRepository,
+  GlJournalEntryApprovalRepository,
   GlJournalEntryRepository,
   GlJournalEntryWithLines,
   GlJournalLineForReconciliation,
@@ -23,6 +24,7 @@ import {
   TenantAddOnRepository,
 } from '@africahr/finance-data-access';
 import {
+  canApproveJournalEntryAmount,
   canExtendPeriodClose,
   computeClearedBalance,
   computeDepreciationForPeriod,
@@ -334,6 +336,7 @@ function toJournalEntryResponseDto(
     sourceId: entry.sourceId,
     voidedAt: entry.voidedAt ? entry.voidedAt.toISOString() : null,
     reversalOfId: entry.reversalOfId,
+    status: entry.status,
     createdAt: entry.createdAt.toISOString(),
     preparedByName: entry.createdBy ? (userNames.get(entry.createdBy) ?? entry.createdBy) : 'System',
     approvedAt: entry.approvedAt ? entry.approvedAt.toISOString() : null,
@@ -401,6 +404,7 @@ export class FinanceService {
   constructor(
     private readonly accounts: GlAccountRepository,
     private readonly journalEntries: GlJournalEntryRepository,
+    private readonly approvals: GlJournalEntryApprovalRepository,
     private readonly periodCloses: GlPeriodCloseRepository,
     private readonly budgets: GlBudgetRepository,
     private readonly bankReconciliations: BankReconciliationRepository,
@@ -573,9 +577,10 @@ export class FinanceService {
   /**
    * Manual journal entry stub - a single debit/credit pair (or more lines),
    * rejected unless it balances. This is deliberately the only way to record
-   * activity outside payroll/invoicing in v1 (no expense categories, no
-   * approval flow) - see ProfitAndLossResponseDto's own caveat about what
-   * the P&L can and can't reflect yet.
+   * activity outside payroll/invoicing in v1 (no expense categories) - see
+   * ProfitAndLossResponseDto's own caveat about what the P&L can and can't
+   * reflect yet. Always created PENDING - see approveManualEntry below for
+   * the real gate on when it starts counting toward reports.
    */
   async createManualEntry(
     tenantId: string,
@@ -616,6 +621,7 @@ export class FinanceService {
         createdBy: actor.sub,
         organizationUnitId: dto.organizationUnitId,
         costCenterId: dto.costCenterId,
+        status: GlJournalEntryStatus.PENDING,
         lines: dto.lines.map((line) => ({
           accountId: accountIds.get(line.accountCode) as string,
           debit: line.debit ?? 0,
@@ -642,6 +648,62 @@ export class FinanceService {
 
     const userNames = await this.journalEntries.resolveUserNames(tenantId, [entry.createdBy]);
     return toJournalEntryResponseDto(entry, userNames);
+  }
+
+  /**
+   * The real gate this whole PENDING status exists for. Two independent
+   * ways to clear it:
+   *  - FINANCE_MANAGE (TENANT_ADMIN/PLATFORM_ADMIN) - the existing admin
+   *    override, same posture as every other module's admin bypass.
+   *  - A Delegation of Authority limit: the approver's own Employee.
+   *    jobTitle (within the entry's own organization) must have a
+   *    DelegationOfAuthorityLimit naming the fixed "Journal entry approval"
+   *    decision type (see finance-domain's
+   *    JOURNAL_ENTRY_APPROVAL_DECISION_TYPE), UNLIMITED or UP_TO_LIMIT with
+   *    a sufficient amount in the entry's own currency. No employee record,
+   *    no delegation for that role, or an insufficient/wrong-currency limit
+   *    all resolve to "cannot approve" - this fails closed, not open, so a
+   *    tenant that hasn't set up any delegation can still only approve via
+   *    FINANCE_MANAGE.
+   * Self-approval is always blocked regardless of path, same
+   * segregation-of-duties rule PayRunService.approve already enforces.
+   */
+  async approveManualEntry(tenantId: string, id: string, actor: RequestUser): Promise<JournalEntryResponseDto> {
+    const entry = await this.journalEntries.findById(tenantId, id);
+    if (!entry) {
+      throw new NotFoundException(`Journal entry "${id}" not found`);
+    }
+    if (entry.status !== GlJournalEntryStatus.PENDING) {
+      throw new ConflictException('This entry is not pending approval');
+    }
+    if (entry.createdBy === actor.sub) {
+      throw new ForbiddenException('Cannot approve your own journal entry');
+    }
+
+    if (!hasPermission(actor.role, Permission.FINANCE_MANAGE)) {
+      const employee = await this.approvals.findApproverEmployee(tenantId, actor.sub);
+      const limit =
+        employee && employee.organizationId === entry.organizationId
+          ? await this.approvals.findApprovalLimit(tenantId, entry.organizationId, employee.jobTitle)
+          : null;
+      const amount = entry.lines.reduce((sum, line) => sum + Number(line.debit), 0);
+      if (!canApproveJournalEntryAmount(limit, amount, entry.currency)) {
+        throw new ForbiddenException('Insufficient delegated authority to approve this amount');
+      }
+    }
+
+    const approved = await this.journalEntries.approve(tenantId, id, actor.sub);
+
+    await this.audit.record({
+      tenantId,
+      actorUserId: actor.sub ?? null,
+      action: 'finance.journal_entry.approved',
+      resourceType: 'GlJournalEntry',
+      resourceId: id,
+    });
+
+    const userNames = await this.journalEntries.resolveUserNames(tenantId, [approved.createdBy, approved.approvedBy]);
+    return toJournalEntryResponseDto(approved, userNames);
   }
 
   /**
@@ -790,6 +852,35 @@ export class FinanceService {
     const userIds = entries.flatMap((entry) => [entry.createdBy, entry.approvedBy]);
     const userNames = await this.journalEntries.resolveUserNames(tenantId, userIds);
     return entries.map((entry) => toJournalEntryResponseDto(entry, userNames));
+  }
+
+  /**
+   * Self-service "pending my approval" queue - without this, a role
+   * delegated journal-entry approval authority via DoA but holding no
+   * FINANCE_READ (most roles don't) would have no way to even discover
+   * what's awaiting them, same reasoning as every other self-service "/me"
+   * route in this app (WeeklyReportService.getMyTemplateQuestions,
+   * DelegationOfAuthorityService.listForSelf, ...). No employee record, or
+   * no delegation that actually covers it, both resolve to an empty list -
+   * this never shows an entry the viewer isn't actually authorized to
+   * approve.
+   */
+  async listPendingForSelf(tenantId: string, actor: RequestUser): Promise<JournalEntryResponseDto[]> {
+    const employee = await this.approvals.findApproverEmployee(tenantId, actor.sub);
+    if (!employee) {
+      return [];
+    }
+
+    const pending = await this.journalEntries.listPending(tenantId, employee.organizationId);
+    const limit = await this.approvals.findApprovalLimit(tenantId, employee.organizationId, employee.jobTitle);
+    const approvable = pending.filter((entry) => {
+      const amount = entry.lines.reduce((sum, line) => sum + Number(line.debit), 0);
+      return canApproveJournalEntryAmount(limit, amount, entry.currency);
+    });
+
+    const userIds = approvable.map((entry) => entry.createdBy);
+    const userNames = await this.journalEntries.resolveUserNames(tenantId, userIds);
+    return approvable.map((entry) => toJournalEntryResponseDto(entry, userNames));
   }
 
   async getPeriodClose(tenantId: string, organizationId: string): Promise<PeriodCloseResponseDto> {

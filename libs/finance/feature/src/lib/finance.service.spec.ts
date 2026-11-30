@@ -12,6 +12,7 @@ import {
   GlFixedAssetRepository,
   GlFxRevaluationRepository,
   GlHomeCurrencyRepository,
+  GlJournalEntryApprovalRepository,
   GlJournalEntryRepository,
   GlPeriodCloseRepository,
   GlRecurringJournalEntryRepository,
@@ -24,6 +25,7 @@ describe('FinanceService', () => {
   let service: FinanceService;
   let accounts: jest.Mocked<GlAccountRepository>;
   let journalEntries: jest.Mocked<GlJournalEntryRepository>;
+  let approvals: jest.Mocked<GlJournalEntryApprovalRepository>;
   let periodCloses: jest.Mocked<GlPeriodCloseRepository>;
   let budgets: jest.Mocked<GlBudgetRepository>;
   let bankReconciliations: jest.Mocked<BankReconciliationRepository>;
@@ -86,7 +88,14 @@ describe('FinanceService', () => {
       releaseClearedLines: jest.fn(),
       listLinesUpTo: jest.fn().mockResolvedValue([]),
       resolveUserNames: jest.fn().mockResolvedValue(new Map()),
+      approve: jest.fn(),
+      listPending: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<GlJournalEntryRepository>;
+
+    approvals = {
+      findApproverEmployee: jest.fn().mockResolvedValue(null),
+      findApprovalLimit: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<GlJournalEntryApprovalRepository>;
 
     periodCloses = {
       findByOrganization: jest.fn().mockResolvedValue(null),
@@ -164,6 +173,7 @@ describe('FinanceService', () => {
     service = new FinanceService(
       accounts,
       journalEntries,
+      approvals,
       periodCloses,
       budgets,
       bankReconciliations,
@@ -2084,6 +2094,161 @@ describe('FinanceService', () => {
         organizationUnitName: null,
         costCenterName: null,
       });
+    });
+  });
+
+  describe('approveManualEntry', () => {
+    const pendingEntry = {
+      id: 'entry-1',
+      organizationId: 'org-1',
+      entryDate: new Date('2026-03-01'),
+      description: 'Office rent',
+      currency: 'GHS',
+      sourceType: 'MANUAL',
+      sourceId: 'uuid-1',
+      voidedAt: null,
+      reversalOfId: null,
+      createdAt: new Date('2026-03-01'),
+      status: 'PENDING',
+      createdBy: 'user-2',
+      approvedAt: null,
+      approvedBy: null,
+      organizationUnitId: null,
+      organizationUnit: null,
+      costCenterId: null,
+      costCenter: null,
+      lines: [
+        { debit: new Prisma.Decimal(500), credit: new Prisma.Decimal(0), account: { code: 'x', name: 'x' } },
+        { debit: new Prisma.Decimal(0), credit: new Prisma.Decimal(500), account: { code: 'y', name: 'y' } },
+      ],
+    };
+
+    it('throws NotFoundException when the entry does not exist', async () => {
+      journalEntries.findById.mockResolvedValue(null);
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', actor)).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws ConflictException when the entry is not PENDING', async () => {
+      journalEntries.findById.mockResolvedValue({ ...pendingEntry, status: 'APPROVED' } as never);
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', actor)).rejects.toThrow(ConflictException);
+    });
+
+    it('blocks self-approval regardless of authority', async () => {
+      journalEntries.findById.mockResolvedValue({ ...pendingEntry, createdBy: actor.sub } as never);
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', actor)).rejects.toThrow(
+        'Cannot approve your own journal entry',
+      );
+    });
+
+    it('allows a FINANCE_MANAGE holder (admin override) without checking any delegation', async () => {
+      journalEntries.findById.mockResolvedValue(pendingEntry as never);
+      journalEntries.approve.mockResolvedValue({ ...pendingEntry, status: 'APPROVED', approvedBy: actor.sub } as never);
+
+      await service.approveManualEntry('tenant-1', 'entry-1', actor);
+
+      expect(approvals.findApproverEmployee).not.toHaveBeenCalled();
+      expect(journalEntries.approve).toHaveBeenCalledWith('tenant-1', 'entry-1', 'user-1');
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'finance.journal_entry.approved', resourceId: 'entry-1' }),
+      );
+    });
+
+    const nonAdminActor: RequestUser = { ...actor, sub: 'user-3', role: SystemRole.UNIT_ADMIN };
+
+    it('rejects a non-admin with no employee record', async () => {
+      journalEntries.findById.mockResolvedValue(pendingEntry as never);
+      approvals.findApproverEmployee.mockResolvedValue(null);
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', nonAdminActor)).rejects.toThrow(
+        'Insufficient delegated authority',
+      );
+      expect(journalEntries.approve).not.toHaveBeenCalled();
+    });
+
+    it("rejects a non-admin whose employee organization doesn't match the entry's", async () => {
+      journalEntries.findById.mockResolvedValue(pendingEntry as never);
+      approvals.findApproverEmployee.mockResolvedValue({ id: 'emp-3', organizationId: 'org-2', jobTitle: 'Director' });
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', nonAdminActor)).rejects.toThrow(
+        'Insufficient delegated authority',
+      );
+      expect(approvals.findApprovalLimit).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-admin whose delegation limit is below the entry amount', async () => {
+      journalEntries.findById.mockResolvedValue(pendingEntry as never);
+      approvals.findApproverEmployee.mockResolvedValue({ id: 'emp-3', organizationId: 'org-1', jobTitle: 'Director' });
+      approvals.findApprovalLimit.mockResolvedValue({ authorityLevel: 'UP_TO_LIMIT', limitAmount: 100, currency: 'GHS' });
+
+      await expect(service.approveManualEntry('tenant-1', 'entry-1', nonAdminActor)).rejects.toThrow(
+        'Insufficient delegated authority',
+      );
+    });
+
+    it('allows a non-admin whose delegation limit covers the entry amount and currency', async () => {
+      journalEntries.findById.mockResolvedValue(pendingEntry as never);
+      approvals.findApproverEmployee.mockResolvedValue({ id: 'emp-3', organizationId: 'org-1', jobTitle: 'Director' });
+      approvals.findApprovalLimit.mockResolvedValue({ authorityLevel: 'UP_TO_LIMIT', limitAmount: 500, currency: 'GHS' });
+      journalEntries.approve.mockResolvedValue({ ...pendingEntry, status: 'APPROVED', approvedBy: 'user-3' } as never);
+
+      await service.approveManualEntry('tenant-1', 'entry-1', nonAdminActor);
+
+      expect(approvals.findApprovalLimit).toHaveBeenCalledWith('tenant-1', 'org-1', 'Director');
+      expect(journalEntries.approve).toHaveBeenCalledWith('tenant-1', 'entry-1', 'user-3');
+    });
+  });
+
+  describe('listPendingForSelf', () => {
+    it('returns an empty list when the actor has no employee record', async () => {
+      approvals.findApproverEmployee.mockResolvedValue(null);
+
+      const result = await service.listPendingForSelf('tenant-1', actor);
+
+      expect(result).toEqual([]);
+      expect(journalEntries.listPending).not.toHaveBeenCalled();
+    });
+
+    it('only returns pending entries the delegation actually covers', async () => {
+      approvals.findApproverEmployee.mockResolvedValue({ id: 'emp-3', organizationId: 'org-1', jobTitle: 'Director' });
+      approvals.findApprovalLimit.mockResolvedValue({ authorityLevel: 'UP_TO_LIMIT', limitAmount: 500, currency: 'GHS' });
+      const baseFields = {
+        organizationId: 'org-1',
+        entryDate: new Date('2026-03-01'),
+        description: 'x',
+        currency: 'GHS',
+        sourceType: 'MANUAL',
+        sourceId: 'uuid-x',
+        voidedAt: null,
+        reversalOfId: null,
+        createdAt: new Date('2026-03-01'),
+        createdBy: 'user-2',
+        approvedAt: null,
+        approvedBy: null,
+        organizationUnitId: null,
+        organizationUnit: null,
+        costCenterId: null,
+        costCenter: null,
+      };
+      journalEntries.listPending.mockResolvedValue([
+        {
+          ...baseFields,
+          id: 'entry-small',
+          lines: [{ debit: new Prisma.Decimal(100), credit: new Prisma.Decimal(0), account: { code: 'x', name: 'x' } }],
+        },
+        {
+          ...baseFields,
+          id: 'entry-large',
+          lines: [{ debit: new Prisma.Decimal(5000), credit: new Prisma.Decimal(0), account: { code: 'x', name: 'x' } }],
+        },
+      ] as never);
+
+      const result = await service.listPendingForSelf('tenant-1', actor);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('entry-small');
     });
   });
 

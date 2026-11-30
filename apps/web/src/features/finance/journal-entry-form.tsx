@@ -71,7 +71,7 @@ export function JournalEntryForm({ tenantId }: { tenantId: string }) {
         organizationUnitId: values.organizationUnitId || undefined,
         costCenterId: values.costCenterId || undefined,
       });
-      toast.success('Journal entry created');
+      toast.success('Journal entry created, pending approval');
       router.push('/finance/journal-entries');
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to create journal entry'));

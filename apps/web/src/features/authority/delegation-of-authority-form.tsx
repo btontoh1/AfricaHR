@@ -170,6 +170,11 @@ export function DelegationOfAuthorityForm({
             <CardTitle>Decision types</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            <p className="text-xs text-muted-foreground">
+              Decision type is free text you choose - except one: entering it as exactly{' '}
+              <span className="font-mono">Journal entry approval</span> lets this role approve manual
+              journal entries in Finance, up to the limit below.
+            </p>
             {limitFields.fields.map((field, index) => {
               const authorityLevel = watchedLimits[index]?.authorityLevel;
               return (

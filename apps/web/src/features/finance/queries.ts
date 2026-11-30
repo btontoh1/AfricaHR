@@ -122,6 +122,41 @@ export function useVoidJournalEntry(tenantId: string) {
   });
 }
 
+export function useApproveJournalEntry(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await apiClient.POST('/api/tenants/{tenantId}/finance/journal-entries/{id}/approve', {
+        params: { path: { tenantId, id } },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: journalEntriesListKey(tenantId) });
+      queryClient.invalidateQueries({ queryKey: pendingJournalEntriesForSelfKey(tenantId) });
+    },
+  });
+}
+
+function pendingJournalEntriesForSelfKey(tenantId: string) {
+  return ['journal-entries-pending-for-me', tenantId] as const;
+}
+
+/** Self-service "pending my approval" queue - see FinanceService.listPendingForSelf. */
+export function usePendingJournalEntriesForSelf(tenantId: string) {
+  return useQuery({
+    queryKey: pendingJournalEntriesForSelfKey(tenantId),
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/finance/journal-entries/pending-for-me', {
+        params: { path: { tenantId } },
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useProfitAndLossReport(
   tenantId: string,
   filters: { organizationId?: string; from: string; to: string },

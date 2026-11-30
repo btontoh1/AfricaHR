@@ -70,6 +70,7 @@ import {
   BookOpenCheck,
   Gauge,
   ShieldAlert,
+  CheckCircle2,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/session';
 
@@ -117,6 +118,7 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // same enforcement the backend applies on FinanceController.
   const hasFinanceAccess =
     isTenantMember && (user.role === 'TENANT_ADMIN' || isAccountant) && enabledAddOns.includes('FINANCE');
+  const hasFinanceAddOn = enabledAddOns.includes('FINANCE');
   // Self-service items assume an Employee record (payslips, benefits, leave
   // balance, ...) - an Accountant typically has none (see UserService.create),
   // so it's excluded from these even though it's otherwise a tenant member.
@@ -415,6 +417,14 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
       items: [
         ...(hasFinanceAccess
           ? [{ label: 'Journal Entries', href: '/finance/journal-entries', icon: BookText }]
+          : []),
+        // Visible to any tenant member when the FINANCE add-on is on,
+        // independent of hasFinanceAccess above - most roles delegated
+        // journal-entry approval authority via Delegation of Authority
+        // hold neither FINANCE_MANAGE nor FINANCE_READ (see
+        // FinanceService.listPendingForSelf's own doc comment).
+        ...(isEmployeeSelfService && hasFinanceAddOn
+          ? [{ label: 'Pending Approvals', href: '/finance/pending-approvals', icon: CheckCircle2 }]
           : []),
         ...(hasFinanceAccess
           ? [{ label: 'Recurring Journal Entries', href: '/finance/recurring-journal-entries', icon: Repeat }]

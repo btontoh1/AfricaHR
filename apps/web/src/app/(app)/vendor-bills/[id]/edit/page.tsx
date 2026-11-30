@@ -25,7 +25,7 @@ export default function EditVendorBillPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Edit bill" description={bill.billNumber} />
+      <PageHeader title="Edit bill" description={bill.billNumber} backHref="/vendor-bills" />
       <BillForm tenantId={tenantId} bill={bill} />
     </div>
   );

@@ -10,7 +10,7 @@ export default function NewInvoicePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="New invoice" description="Create an invoice for a customer." />
+      <PageHeader title="New invoice" description="Create an invoice for a customer." backHref="/invoices" />
       <InvoiceForm tenantId={tenantId} />
     </div>
   );

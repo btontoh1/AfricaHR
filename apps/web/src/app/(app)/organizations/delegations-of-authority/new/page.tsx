@@ -13,7 +13,15 @@ export default function NewDelegationOfAuthorityPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="New delegation of authority" description="Define what this role can approve on its own." />
+      <PageHeader
+        title="New delegation of authority"
+        description="Define what this role can approve on its own."
+        backHref={
+          defaultOrganizationId
+            ? `/organizations/delegations-of-authority?organizationId=${defaultOrganizationId}`
+            : '/organizations/delegations-of-authority'
+        }
+      />
       <DelegationOfAuthorityForm tenantId={tenantId} defaultOrganizationId={defaultOrganizationId} />
     </div>
   );

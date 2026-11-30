@@ -25,7 +25,11 @@ export default function EditDelegationOfAuthorityPage({ params }: { params: Prom
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Edit delegation of authority" description={delegation.roleName} />
+      <PageHeader
+        title="Edit delegation of authority"
+        description={delegation.roleName}
+        backHref={`/organizations/delegations-of-authority?organizationId=${delegation.organizationId}`}
+      />
       <DelegationOfAuthorityForm tenantId={tenantId} delegation={delegation} />
     </div>
   );

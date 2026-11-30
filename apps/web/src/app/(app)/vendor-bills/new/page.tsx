@@ -10,7 +10,7 @@ export default function NewVendorBillPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="New bill" description="Record a bill from a vendor." />
+      <PageHeader title="New bill" description="Record a bill from a vendor." backHref="/vendor-bills" />
       <BillForm tenantId={tenantId} />
     </div>
   );

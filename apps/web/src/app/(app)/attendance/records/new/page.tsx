@@ -10,7 +10,11 @@ export default function NewAttendanceRecordPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Add attendance record" description="Manually add a clock-in/out record for an employee." />
+      <PageHeader
+        title="Add attendance record"
+        description="Manually add a clock-in/out record for an employee."
+        backHref="/attendance/records"
+      />
       <CreateAttendanceRecordForm tenantId={tenantId} />
     </div>
   );

@@ -5251,6 +5251,86 @@ export interface paths {
         patch: operations["DelegationOfAuthorityController_update"];
         trace?: never;
     };
+    "/api/tenants/{tenantId}/hr-case-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCaseRecordController_list"];
+        put?: never;
+        post: operations["HrCaseRecordController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/hr-case-records/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCaseRecordController_listForSelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/hr-case-records/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCaseRecordController_findById"];
+        put?: never;
+        post?: never;
+        delete: operations["HrCaseRecordController_softDelete"];
+        options?: never;
+        head?: never;
+        patch: operations["HrCaseRecordController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/hr-case-records/{id}/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCaseRecordController_addGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/hr-case-records/{id}/grants/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["HrCaseRecordController_removeGrant"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8838,6 +8918,40 @@ export interface components {
             notes?: string;
             /** @description When provided, replaces the whole limit set - omit to leave the existing limits unchanged */
             limits?: components["schemas"]["DelegationOfAuthorityLimitDto"][];
+        };
+        CreateHrCaseRecordDto: {
+            employeeId: string;
+            /** @example Grievance */
+            category: string;
+            /** @example Workplace conduct complaint raised by a colleague. */
+            summary: string;
+            /** @example Full account of the incident, witnesses, and next steps. */
+            details?: string;
+        };
+        HrCaseRecordGrantResponseDto: {
+            userId: string;
+            name: string;
+            email: string;
+            grantedAt: string;
+        };
+        HrCaseRecordResponseDto: {
+            id: string;
+            employeeId: string;
+            employeeName: string;
+            category: string;
+            summary: string;
+            details?: string | null;
+            accessGrants: components["schemas"]["HrCaseRecordGrantResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateHrCaseRecordDto: {
+            category?: string;
+            summary?: string;
+            details?: string;
+        };
+        CreateHrCaseRecordGrantDto: {
+            granteeUserId: string;
         };
     };
     responses: never;
@@ -19117,6 +19231,192 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_list: {
+        parameters: {
+            query?: {
+                employeeId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"][];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHrCaseRecordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_listForSelf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"][];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_softDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCaseRecordController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHrCaseRecordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_addGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHrCaseRecordGrantDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"];
+                };
+            };
+        };
+    };
+    HrCaseRecordController_removeGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseRecordResponseDto"];
                 };
             };
         };

@@ -1,0 +1,19 @@
+{
+  "name": "hr-cases-domain",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hr-cases/domain/src",
+  "projectType": "library",
+  "tags": ["scope:hr-cases", "type:domain"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/hr-cases/domain",
+        "main": "libs/hr-cases/domain/src/index.ts",
+        "tsConfig": "libs/hr-cases/domain/tsconfig.lib.json",
+        "assets": ["libs/hr-cases/domain/*.md"]
+      }
+    }
+  }
+}

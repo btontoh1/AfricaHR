@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { AnnouncementRead } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 
+export interface AnnouncementReadWithEmployee extends AnnouncementRead {
+  employee: { id: string; firstName: string; lastName: string };
+}
+
 @Injectable()
 export class AnnouncementReadRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -27,5 +31,16 @@ export class AnnouncementReadRepository {
       tx.announcementRead.findMany({ where: { tenantId, employeeId }, select: { announcementId: true } }),
     );
     return rows.map((row) => row.announcementId);
+  }
+
+  /** Who has read/confirmed a given announcement - mirrors PolicyAcknowledgementRepository.listForPolicy. */
+  listForAnnouncement(tenantId: string, announcementId: string): Promise<AnnouncementReadWithEmployee[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.announcementRead.findMany({
+        where: { tenantId, announcementId },
+        orderBy: { readAt: 'desc' },
+        include: { employee: { select: { id: true, firstName: true, lastName: true } } },
+      }),
+    );
   }
 }

@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Megaphone, Pin, PinOff } from 'lucide-react';
 import { useAnnouncements, useSetAnnouncementPinned, useAnnouncementAttachmentViewUrl } from './announcement-queries';
 import { AudienceBadge } from './audience-badge';
+import { AnnouncementReadsList } from './announcement-reads-list';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +17,7 @@ export function AnnouncementsList({ tenantId }: { tenantId: string }) {
   const { data: announcements, isLoading, isError, error } = useAnnouncements(tenantId);
   const setPinned = useSetAnnouncementPinned(tenantId);
   const getViewUrl = useAnnouncementAttachmentViewUrl(tenantId);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   async function handleTogglePin(id: string, pinned: boolean) {
     try {
@@ -59,6 +62,7 @@ export function AnnouncementsList({ tenantId }: { tenantId: string }) {
                     <Pin className="size-3" /> Pinned
                   </Badge>
                 )}
+                {announcement.requiresAcknowledgement && <Badge variant="outline">Requires confirmation</Badge>}
                 <p className="font-medium">{announcement.title}</p>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -79,10 +83,24 @@ export function AnnouncementsList({ tenantId }: { tenantId: string }) {
             </div>
           </div>
           <p className="whitespace-pre-wrap text-sm">{announcement.body}</p>
-          {announcement.attachmentFileName && (
-            <Button size="sm" variant="outline" onClick={() => handleViewAttachment(announcement.id)}>
-              View {announcement.attachmentFileName}
+          <div className="flex items-center gap-2">
+            {announcement.attachmentFileName && (
+              <Button size="sm" variant="outline" onClick={() => handleViewAttachment(announcement.id)}>
+                View {announcement.attachmentFileName}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setExpandedId(expandedId === announcement.id ? null : announcement.id)}
+            >
+              {expandedId === announcement.id ? 'Hide read receipts' : 'View read receipts'}
             </Button>
+          </div>
+          {expandedId === announcement.id && (
+            <div className="rounded-md bg-muted/30 p-3">
+              <AnnouncementReadsList tenantId={tenantId} announcementId={announcement.id} />
+            </div>
           )}
         </div>
       ))}

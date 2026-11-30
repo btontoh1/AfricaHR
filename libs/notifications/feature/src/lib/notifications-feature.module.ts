@@ -25,6 +25,7 @@ import { PayrollDisbursementFailedNotificationListener } from './payroll-disburs
 import { PayrollDisbursementStuckNotificationListener } from './payroll-disbursement-stuck-notification.listener';
 import { AttendanceRecordAdjustedNotificationListener } from './attendance-record-adjusted-notification.listener';
 import { ImpersonationNotificationListener } from './impersonation-notification.listener';
+import { AnnouncementNotificationListener } from './announcement-notification.listener';
 import {
   LogNotificationDispatcher,
   NotificationDispatcher,
@@ -63,6 +64,7 @@ import {
     PayrollDisbursementStuckNotificationListener,
     AttendanceRecordAdjustedNotificationListener,
     ImpersonationNotificationListener,
+    AnnouncementNotificationListener,
     {
       provide: NotificationDispatcher,
       inject: [AppConfigService],

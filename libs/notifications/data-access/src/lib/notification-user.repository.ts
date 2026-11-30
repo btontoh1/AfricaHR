@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SystemRole } from '@prisma/client';
+import { AudienceScope, Prisma, SystemRole } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 
 export interface NotificationRecipient {
@@ -45,5 +45,35 @@ export class NotificationUserRepository {
       }),
     );
     return users.map((user) => user.id);
+  }
+
+  /**
+   * Active users whose Employee record falls within an audience scope
+   * (TENANT/ORGANIZATION/ORGANIZATION_UNIT) - lets AnnouncementNotificationListener
+   * notify everyone an announcement targets without scope:notifications
+   * importing intranet-data-access's own audience-matching logic.
+   */
+  async listActiveUserIdsByAudience(
+    tenantId: string,
+    audienceScope: AudienceScope,
+    organizationId: string | null,
+    organizationUnitId: string | null,
+  ): Promise<string[]> {
+    const where: Prisma.EmployeeWhereInput = {
+      tenantId,
+      deletedAt: null,
+      userId: { not: null },
+      user: { isActive: true, deletedAt: null },
+    };
+    if (audienceScope === AudienceScope.ORGANIZATION && organizationId) {
+      where.organizationId = organizationId;
+    } else if (audienceScope === AudienceScope.ORGANIZATION_UNIT && organizationUnitId) {
+      where.organizationUnitId = organizationUnitId;
+    }
+
+    const employees = await this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.employee.findMany({ where, select: { userId: true } }),
+    );
+    return employees.map((employee) => employee.userId).filter((id): id is string => id !== null);
   }
 }

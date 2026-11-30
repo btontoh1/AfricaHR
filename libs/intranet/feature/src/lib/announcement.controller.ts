@@ -17,6 +17,7 @@ import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { CreateAnnouncementResponseDto } from './dto/create-announcement-response.dto';
 import { AnnouncementResponseDto } from './dto/announcement-response.dto';
 import { AnnouncementAttachmentViewUrlResponseDto } from './dto/announcement-attachment-view-url-response.dto';
+import { AnnouncementReadResponseDto } from './dto/announcement-read-response.dto';
 import { SetAnnouncementPinnedDto } from './dto/set-announcement-pinned.dto';
 
 /**
@@ -64,6 +65,13 @@ export class AnnouncementController {
   ) {
     assertTenantScope(actor, tenantId);
     return this.announcements.setPinned(tenantId, id, dto.pinned, actor);
+  }
+
+  @Get(':id/reads')
+  @ApiOkResponse({ type: AnnouncementReadResponseDto, isArray: true })
+  listReads(@Param('tenantId') tenantId: string, @Param('id') id: string, @CurrentUser() actor: RequestUser) {
+    assertTenantScope(actor, tenantId);
+    return this.announcements.listReads(tenantId, id);
   }
 
   @Get(':id/attachment-view-url')

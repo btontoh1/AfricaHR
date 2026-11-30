@@ -3528,6 +3528,14 @@ model Announcement {
   /// Pinned posts sort first in every feed, regardless of createdAt.
   pinned Boolean @default(false)
 
+  /// Important posts that need an explicit confirmation rather than being
+  /// marked read just by opening them - the frontend swaps
+  /// MyAnnouncementsFeed's passive open-to-read behavior for Policy's
+  /// explicit "I confirm I've read this" button when this is set. The
+  /// AnnouncementRead row underneath is the same either way; only the
+  /// frontend's trigger for creating it changes.
+  requiresAcknowledgement Boolean @default(false) @map("requires_acknowledgement")
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")

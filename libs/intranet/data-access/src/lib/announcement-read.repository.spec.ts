@@ -48,4 +48,27 @@ describe('AnnouncementReadRepository', () => {
     });
     expect(result).toEqual(['announcement-1', 'announcement-2']);
   });
+
+  it('listForAnnouncement returns rows with the reading employee included, newest first', async () => {
+    const rows = [
+      {
+        id: 'read-1',
+        tenantId: 'tenant-1',
+        announcementId: 'announcement-1',
+        employeeId: 'employee-1',
+        readAt: new Date('2026-01-01T00:00:00.000Z'),
+        employee: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu' },
+      },
+    ];
+    delegate.findMany.mockResolvedValue(rows);
+
+    const result = await repository.listForAnnouncement('tenant-1', 'announcement-1');
+
+    expect(delegate.findMany).toHaveBeenCalledWith({
+      where: { tenantId: 'tenant-1', announcementId: 'announcement-1' },
+      orderBy: { readAt: 'desc' },
+      include: { employee: { select: { id: true, firstName: true, lastName: true } } },
+    });
+    expect(result).toEqual(rows);
+  });
 });

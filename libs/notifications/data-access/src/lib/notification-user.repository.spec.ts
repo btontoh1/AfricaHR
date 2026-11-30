@@ -1,14 +1,14 @@
-import { SystemRole } from '@prisma/client';
+import { AudienceScope, SystemRole } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 import { NotificationUserRepository } from './notification-user.repository';
 
 describe('NotificationUserRepository', () => {
   let repository: NotificationUserRepository;
-  let tx: { user: { findFirst: jest.Mock; findMany: jest.Mock } };
+  let tx: { user: { findFirst: jest.Mock; findMany: jest.Mock }; employee: { findMany: jest.Mock } };
   let prisma: { withTenantContext: jest.Mock };
 
   beforeEach(() => {
-    tx = { user: { findFirst: jest.fn(), findMany: jest.fn() } };
+    tx = { user: { findFirst: jest.fn(), findMany: jest.fn() }, employee: { findMany: jest.fn() } };
     prisma = { withTenantContext: jest.fn((_tenantId, fn) => fn(tx)) };
     repository = new NotificationUserRepository(prisma as unknown as PrismaService);
   });
@@ -58,6 +58,53 @@ describe('NotificationUserRepository', () => {
       await expect(
         repository.listActiveUserIdsByRole('tenant-1', [SystemRole.TENANT_ADMIN]),
       ).resolves.toEqual([]);
+    });
+  });
+
+  describe('listActiveUserIdsByAudience', () => {
+    it('queries every active employee tenant-wide for TENANT scope', async () => {
+      tx.employee.findMany.mockResolvedValue([{ userId: 'user-1' }, { userId: 'user-2' }]);
+
+      const result = await repository.listActiveUserIdsByAudience('tenant-1', AudienceScope.TENANT, null, null);
+
+      expect(result).toEqual(['user-1', 'user-2']);
+      expect(tx.employee.findMany).toHaveBeenCalledWith({
+        where: {
+          tenantId: 'tenant-1',
+          deletedAt: null,
+          userId: { not: null },
+          user: { isActive: true, deletedAt: null },
+        },
+        select: { userId: true },
+      });
+    });
+
+    it('adds an organizationId filter for ORGANIZATION scope', async () => {
+      tx.employee.findMany.mockResolvedValue([{ userId: 'user-1' }]);
+
+      await repository.listActiveUserIdsByAudience('tenant-1', AudienceScope.ORGANIZATION, 'org-1', null);
+
+      expect(tx.employee.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ organizationId: 'org-1' }) }),
+      );
+    });
+
+    it('adds an organizationUnitId filter for ORGANIZATION_UNIT scope', async () => {
+      tx.employee.findMany.mockResolvedValue([{ userId: 'user-1' }]);
+
+      await repository.listActiveUserIdsByAudience('tenant-1', AudienceScope.ORGANIZATION_UNIT, null, 'unit-1');
+
+      expect(tx.employee.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ organizationUnitId: 'unit-1' }) }),
+      );
+    });
+
+    it('filters out employees with no linked user id', async () => {
+      tx.employee.findMany.mockResolvedValue([{ userId: 'user-1' }, { userId: null }]);
+
+      const result = await repository.listActiveUserIdsByAudience('tenant-1', AudienceScope.TENANT, null, null);
+
+      expect(result).toEqual(['user-1']);
     });
   });
 });

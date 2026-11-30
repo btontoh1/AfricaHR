@@ -1,0 +1,19 @@
+{
+  "name": "authority-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/authority/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:authority", "type:data-access"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/authority/data-access",
+        "main": "libs/authority/data-access/src/index.ts",
+        "tsConfig": "libs/authority/data-access/tsconfig.lib.json",
+        "assets": ["libs/authority/data-access/*.md"]
+      }
+    }
+  }
+}

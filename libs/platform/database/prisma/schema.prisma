@@ -525,6 +525,9 @@ model Organization {
   /// KPI scorecard templates defined for roles within this company - see
   /// KpiScorecardTemplate.organizationId.
   kpiScorecardTemplates   KpiScorecardTemplate[]
+  /// Delegation-of-authority entries defined for roles within this company -
+  /// see DelegationOfAuthority.organizationId.
+  delegationsOfAuthority  DelegationOfAuthority[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -3820,4 +3823,72 @@ model KpiResultComment {
   @@index([tenantId])
   @@index([submissionId])
   @@map("kpi_result_comments")
+}
+
+// ---------------------------------------------------------------------------
+// Delegation of Authority
+// ---------------------------------------------------------------------------
+
+enum DelegationAuthorityLevel {
+  NONE
+  UP_TO_LIMIT
+  UNLIMITED
+}
+
+/// One per role within a company (e.g. "Director", "Secretary" at Josh
+/// Travels) - a standing record of what that role can approve on its own,
+/// separate from KpiScorecardTemplate (a tenant might want this defined for
+/// a role that has no KPI scorecard, or vice versa). Purely a reference
+/// table in this phase: it documents authority, it does not gate any
+/// approval workflow in the system yet (see project memory for that scope
+/// cut) - same posture as KpiScorecardTemplate.authorityNotes before it,
+/// but structured and itemized instead of free text.
+model DelegationOfAuthority {
+  id             String  @id @default(uuid())
+  tenantId       String  @map("tenant_id")
+  organizationId String  @map("organization_id")
+  roleName       String  @map("role_name")
+  /// Nuance that doesn't fit a single limit row (e.g. "Discount approvals
+  /// above the limit need the Director's written sign-off, not just a
+  /// verbal okay").
+  notes          String?
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  organization Organization               @relation(fields: [organizationId], references: [id])
+  limits       DelegationOfAuthorityLimit[]
+
+  @@unique([tenantId, organizationId, roleName])
+  @@index([tenantId])
+  @@index([organizationId])
+  @@map("delegations_of_authority")
+}
+
+/// One per decision type a role is scoped for (e.g. "Expenditure approval",
+/// "Discount approval", "Payment plans") - replaced wholesale on update,
+/// same convention as KpiScorecardLine under KpiScorecardTemplate.
+model DelegationOfAuthorityLimit {
+  id            String                   @id @default(uuid())
+  tenantId      String                   @map("tenant_id")
+  delegationId  String                   @map("delegation_id")
+  sortOrder     Int                      @default(0) @map("sort_order")
+  decisionType  String                   @map("decision_type")
+  authorityLevel DelegationAuthorityLevel @map("authority_level")
+  /// Set only when authorityLevel is UP_TO_LIMIT - see
+  /// isValidDelegationLimit in authority-domain.
+  limitAmount   Decimal?                 @map("limit_amount")
+  currency      String?
+  notes         String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  delegation DelegationOfAuthority @relation(fields: [delegationId], references: [id])
+
+  @@index([tenantId])
+  @@index([delegationId])
+  @@map("delegation_of_authority_limits")
 }

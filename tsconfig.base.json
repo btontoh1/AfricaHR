@@ -122,7 +122,12 @@
       "@africahr/intranet-feature": ["./libs/intranet/feature/src/index.ts"],
       "@africahr/kpi-domain": ["./libs/kpi/domain/src/index.ts"],
       "@africahr/kpi-data-access": ["./libs/kpi/data-access/src/index.ts"],
-      "@africahr/kpi-feature": ["./libs/kpi/feature/src/index.ts"]
+      "@africahr/kpi-feature": ["./libs/kpi/feature/src/index.ts"],
+      "@africahr/authority-domain": ["./libs/authority/domain/src/index.ts"],
+      "@africahr/authority-data-access": [
+        "./libs/authority/data-access/src/index.ts"
+      ],
+      "@africahr/authority-feature": ["./libs/authority/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -73,6 +73,7 @@ export function WeeklyReportsReviewList({ tenantId }: { tenantId: string }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Employee</TableHead>
+                <TableHead>Reports to</TableHead>
                 <TableHead>Week</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead />
@@ -82,6 +83,7 @@ export function WeeklyReportsReviewList({ tenantId }: { tenantId: string }) {
               {reports.map((report) => (
                 <TableRow key={report.id}>
                   <TableCell>{report.employeeName}</TableCell>
+                  <TableCell className="text-muted-foreground">{report.managerName ?? '—'}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {new Date(report.weekStart).toLocaleDateString()}
                   </TableCell>

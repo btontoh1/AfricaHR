@@ -10,7 +10,13 @@ import {
   WeeklyReportTemplateRepository,
   WeeklyReportWithEmployee,
 } from '@africahr/intranet-data-access';
-import { assertOrganizationUnitScope, RequestUser, SystemRole } from '@africahr/platform-auth';
+import {
+  assertOrganizationUnitScope,
+  hasPermission,
+  Permission,
+  RequestUser,
+  SystemRole,
+} from '@africahr/platform-auth';
 import { AuditService } from '@africahr/platform-audit';
 import { SubmitWeeklyReportDto } from './dto/submit-weekly-report.dto';
 import { WeeklyReportResponseDto } from './dto/weekly-report-response.dto';
@@ -91,21 +97,43 @@ export class WeeklyReportService {
         throw new ForbiddenException("Cannot view another department's reports");
       }
       const reports = await this.reports.listForOrganizationUnit(tenantId, ownUnitId, weekStart);
-      return reports.map((report) => this.toDto(report, report.employee));
+      return this.toDtos(tenantId, reports);
     }
 
     if (organizationUnitId) {
       const reports = await this.reports.listForOrganizationUnit(tenantId, organizationUnitId, weekStart);
-      return reports.map((report) => this.toDto(report, report.employee));
+      return this.toDtos(tenantId, reports);
     }
 
     const reports = await this.reports.listForTenant(tenantId, weekStart);
-    return reports.map((report) => this.toDto(report, report.employee));
+    return this.toDtos(tenantId, reports);
+  }
+
+  /**
+   * The "Team" tier: a manager's direct reports' own submissions, across
+   * every department - makes the Secretary-to-Director rollup visible to
+   * the Director without needing WEEKLY_REPORT_MANAGE or UNIT_ADMIN's
+   * department scoping. Mirrors PerformanceReviewService.listForDirectReports.
+   */
+  async listForDirectReports(
+    tenantId: string,
+    userId: string,
+    weekStartInput: string | undefined,
+  ): Promise<WeeklyReportResponseDto[]> {
+    const manager = await this.requireEmployee(tenantId, userId);
+    const reportIds = await this.employees.listDirectReportIds(tenantId, manager.id);
+    if (reportIds.length === 0) {
+      return [];
+    }
+    const weekStart = weekStartInput ? getWeekStart(new Date(weekStartInput)) : undefined;
+    const reports = await this.reports.listForEmployees(tenantId, reportIds, weekStart);
+    return this.toDtos(tenantId, reports);
   }
 
   async getById(tenantId: string, actor: RequestUser, id: string): Promise<WeeklyReportResponseDto> {
     const report = await this.requireReportWithAccess(tenantId, actor, id);
-    return this.toDto(report, report.employee);
+    const managerName = await this.resolveManagerName(tenantId, report.employee.managerId);
+    return this.toDto(report, report.employee, managerName);
   }
 
   async addComment(tenantId: string, actor: RequestUser, id: string, body: string): Promise<WeeklyReportCommentResponseDto> {
@@ -144,6 +172,16 @@ export class WeeklyReportService {
     return employee;
   }
 
+  /**
+   * Reachable from both the admin WeeklyReportController (gated by
+   * WEEKLY_REPORT_MANAGE at the controller level) and the permission-less
+   * TeamWeeklyReportController (any plain EMPLOYEE), so the check here
+   * must cover every tier itself rather than assume the controller already
+   * filtered: self, the reporting employee's direct manager
+   * (Employee.managerId), or anyone holding WEEKLY_REPORT_MANAGE (UNIT_ADMIN
+   * further scoped to their own department). Mirrors
+   * KpiResultService.assertCanViewSummary.
+   */
   private async requireReportWithAccess(
     tenantId: string,
     actor: RequestUser,
@@ -153,10 +191,20 @@ export class WeeklyReportService {
     if (!report) {
       throw new NotFoundException(`Weekly report "${id}" not found`);
     }
-    if (actor.role === SystemRole.UNIT_ADMIN) {
-      assertOrganizationUnitScope(actor, report.employee.organizationUnitId ?? '');
+
+    const ownEmployee = await this.employees.findByUserId(tenantId, actor.sub);
+    if (ownEmployee && (ownEmployee.id === report.employeeId || report.employee.managerId === ownEmployee.id)) {
+      return report;
     }
-    return report;
+
+    if (hasPermission(actor.role, Permission.WEEKLY_REPORT_MANAGE)) {
+      if (actor.role === SystemRole.UNIT_ADMIN) {
+        assertOrganizationUnitScope(actor, report.employee.organizationUnitId ?? '');
+      }
+      return report;
+    }
+
+    throw new ForbiddenException('Cannot view this weekly report');
   }
 
   /** Falls back to a generic label when the author holds no Employee record (e.g. an external Tenant Admin). */
@@ -165,12 +213,33 @@ export class WeeklyReportService {
     return employee ? `${employee.firstName} ${employee.lastName}` : 'Admin';
   }
 
-  private toDto(report: WeeklyReport, employee?: WeeklyReportEmployee): WeeklyReportResponseDto {
+  private async resolveManagerName(tenantId: string, managerId: string | null): Promise<string | undefined> {
+    if (!managerId) {
+      return undefined;
+    }
+    const [manager] = await this.employees.findManyByIds(tenantId, [managerId]);
+    return manager ? `${manager.firstName} ${manager.lastName}` : undefined;
+  }
+
+  /** Batches manager-name resolution across a whole listing, instead of one query per report. */
+  private async toDtos(tenantId: string, reports: WeeklyReportWithEmployee[]): Promise<WeeklyReportResponseDto[]> {
+    const managerIds = Array.from(
+      new Set(reports.map((report) => report.employee.managerId).filter((id): id is string => id != null)),
+    );
+    const managers = await this.employees.findManyByIds(tenantId, managerIds);
+    const nameById = new Map(managers.map((manager) => [manager.id, `${manager.firstName} ${manager.lastName}`]));
+    return reports.map((report) =>
+      this.toDto(report, report.employee, report.employee.managerId ? nameById.get(report.employee.managerId) : undefined),
+    );
+  }
+
+  private toDto(report: WeeklyReport, employee?: WeeklyReportEmployee, managerName?: string): WeeklyReportResponseDto {
     return {
       id: report.id,
       employeeId: report.employeeId,
       employeeName: employee ? `${employee.firstName} ${employee.lastName}` : undefined,
       organizationUnitId: employee ? employee.organizationUnitId : undefined,
+      managerName: managerName ?? null,
       weekStart: report.weekStart.toISOString().slice(0, 10),
       answers: report.answers as string[],
       status: report.status,

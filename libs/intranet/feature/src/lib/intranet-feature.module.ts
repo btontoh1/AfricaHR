@@ -13,14 +13,15 @@ import { WeeklyReportTemplateService } from './weekly-report-template.service';
 import { WeeklyReportTemplateController } from './weekly-report-template.controller';
 import { WeeklyReportService } from './weekly-report.service';
 import { MyWeeklyReportController } from './my-weekly-report.controller';
+import { TeamWeeklyReportController } from './team-weekly-report.controller';
 import { WeeklyReportController } from './weekly-report.controller';
 
 @Module({
   imports: [IntranetDataAccessModule, PlatformAuthModule, AuditModule, StorageModule],
-  // Each "/me" controller is a literal-path segment that must be registered
-  // before its sibling's dynamic "/:id" route, or Nest's router would match
-  // "/me" as :id instead - same gotcha as every other self-service module
-  // in this app.
+  // Each "/me" and "/team" controller is a literal-path segment that must
+  // be registered before its sibling's dynamic "/:id" route, or Nest's
+  // router would match "/me"/"/team" as :id instead - same gotcha as every
+  // other self-service module in this app.
   controllers: [
     MyPolicyController,
     PolicyController,
@@ -28,6 +29,7 @@ import { WeeklyReportController } from './weekly-report.controller';
     AnnouncementController,
     WeeklyReportTemplateController,
     MyWeeklyReportController,
+    TeamWeeklyReportController,
     WeeklyReportController,
   ],
   providers: [PolicyService, AnnouncementService, WeeklyReportTemplateService, WeeklyReportService],

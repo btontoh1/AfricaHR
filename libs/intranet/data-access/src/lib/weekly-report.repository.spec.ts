@@ -58,6 +58,39 @@ describe('WeeklyReportRepository', () => {
     });
   });
 
+  describe('listForEmployees', () => {
+    it('returns an empty array without querying when given no ids', async () => {
+      const result = await repository.listForEmployees('tenant-1', []);
+
+      expect(result).toEqual([]);
+      expect(delegate.findMany).not.toHaveBeenCalled();
+    });
+
+    it('filters by employeeId in the given set and includes employee details', async () => {
+      delegate.findMany.mockResolvedValue([]);
+
+      await repository.listForEmployees('tenant-1', ['employee-2', 'employee-3']);
+
+      const call = delegate.findMany.mock.calls[0][0];
+      expect(call.where).toEqual({
+        tenantId: 'tenant-1',
+        deletedAt: null,
+        employeeId: { in: ['employee-2', 'employee-3'] },
+      });
+      expect(call.include.employee).toBeDefined();
+    });
+
+    it('adds a weekStart filter when given', async () => {
+      delegate.findMany.mockResolvedValue([]);
+      const weekStart = new Date('2026-11-23T00:00:00Z');
+
+      await repository.listForEmployees('tenant-1', ['employee-2'], weekStart);
+
+      const call = delegate.findMany.mock.calls[0][0];
+      expect(call.where.weekStart).toEqual(weekStart);
+    });
+  });
+
   describe('listForTenant', () => {
     it('has no employee-relation filter', async () => {
       delegate.findMany.mockResolvedValue([]);

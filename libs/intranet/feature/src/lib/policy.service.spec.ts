@@ -24,6 +24,7 @@ describe('PolicyService', () => {
     userId: 'user-1',
     organizationId: 'org-1',
     organizationUnitId: 'unit-1',
+    managerId: null,
     firstName: 'Ama',
     lastName: 'Owusu',
   };

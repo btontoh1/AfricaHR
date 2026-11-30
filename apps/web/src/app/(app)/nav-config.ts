@@ -369,6 +369,12 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         ...(isEmployeeSelfService && hasIntranetAddOn
           ? [{ label: 'My Weekly Report', href: '/intranet/my-weekly-reports', icon: ClipboardCheck }]
           : []),
+        // Visible to every tenant member: manager-ness is a dynamic
+        // per-employee relationship, not a role permission - same reasoning
+        // as Performance's "Team Reviews" item.
+        ...(isEmployeeSelfService && hasIntranetAddOn
+          ? [{ label: 'Team Weekly Reports', href: '/intranet/team-weekly-reports', icon: Users2 }]
+          : []),
       ],
     },
     {

@@ -70,6 +70,7 @@ describe('KpiResultService', () => {
       organizationId: 'org-1',
       name: 'Sales Officer',
       description: null,
+      authorityNotes: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
@@ -110,6 +111,9 @@ describe('KpiResultService', () => {
     assignments = {
       listActiveForEmployeeWithLines: jest.fn(),
       findWeightsByIds: jest.fn().mockResolvedValue(new Map([['assignment-1', 100]])),
+      findTemplateContextByIds: jest
+        .fn()
+        .mockResolvedValue(new Map([['assignment-1', { templateName: 'Sales Officer', authorityNotes: null }]])),
     } as unknown as jest.Mocked<KpiScorecardAssignmentRepository>;
 
     comments = {
@@ -233,6 +237,61 @@ describe('KpiResultService', () => {
       expect(result.results[0].kpiName).toBe('Sales target achievement');
       expect(result.score).toBe(92);
       expect(audit.record).toHaveBeenCalled();
+    });
+
+    it('surfaces the scorecard name and current authority notes on each result line', async () => {
+      employees.findByUserId.mockResolvedValue(employee);
+      assignments.listActiveForEmployeeWithLines.mockResolvedValue([makeAssignment()]);
+      assignments.findTemplateContextByIds.mockResolvedValue(
+        new Map([
+          [
+            'assignment-1',
+            { templateName: 'Sales Officer', authorityNotes: 'Can approve expenses up to GHS 500.' },
+          ],
+        ]),
+      );
+      submissions.submit.mockResolvedValue({
+        id: 'submission-1',
+        tenantId: 'tenant-1',
+        employeeId: 'employee-1',
+        weekStart: new Date('2026-11-23T00:00:00Z'),
+        submittedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: 'user-1',
+        updatedBy: 'user-1',
+        results: [
+          {
+            id: 'result-1',
+            tenantId: 'tenant-1',
+            submissionId: 'submission-1',
+            assignmentId: 'assignment-1',
+            scorecardLineId: 'line-1',
+            kpiName: 'Sales target achievement',
+            measurementMethod: 'x',
+            targetDescription: 'x',
+            weight: new Prisma.Decimal(25),
+            evidenceRequired: true,
+            countsTowardScore: true,
+            actualResult: '92%',
+            achievementPercent: new Prisma.Decimal(92),
+            evidence: 'report.pdf',
+            explanation: null,
+            nextAction: null,
+            nextActionDueDate: null,
+            createdAt: new Date(),
+          },
+        ],
+      } as unknown as KpiWeeklySubmissionWithLines);
+
+      const result = await service.submitForSelf('tenant-1', 'user-1', {
+        weekStart: '2026-11-23',
+        results: [{ scorecardLineId: 'line-1', actualResult: '92%', achievementPercent: 92, evidence: 'report.pdf' }],
+      });
+
+      expect(result.results[0].templateName).toBe('Sales Officer');
+      expect(result.results[0].authorityNotes).toBe('Can approve expenses up to GHS 500.');
     });
   });
 

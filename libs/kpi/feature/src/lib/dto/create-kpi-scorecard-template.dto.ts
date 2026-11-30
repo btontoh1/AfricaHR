@@ -19,6 +19,16 @@ export class CreateKpiScorecardTemplateDto {
   @Length(0, 1000)
   description?: string;
 
+  @ApiPropertyOptional({
+    example: 'Can approve expenses up to GHS 500. Discounts and payment plans need Director sign-off.',
+    description:
+      'What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced.',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(0, 2000)
+  authorityNotes?: string;
+
   @ApiProperty({ type: KpiScorecardLineDto, isArray: true })
   @IsArray()
   @ArrayMinSize(1)

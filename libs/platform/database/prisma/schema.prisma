@@ -3631,6 +3631,13 @@ model KpiScorecardTemplate {
   organizationId String  @map("organization_id")
   name           String
   description    String?
+  /// Free-text record of what this role can approve on its own, what needs
+  /// sign-off, and which KPI lines are shared with another role - Josh
+  /// Group's recurring "authority should match accountability" requirement.
+  /// Purely informational, surfaced to reviewers alongside results - never
+  /// enforced as a blocking gate (that would require a real approval
+  /// workflow this system doesn't have).
+  authorityNotes String? @map("authority_notes")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")

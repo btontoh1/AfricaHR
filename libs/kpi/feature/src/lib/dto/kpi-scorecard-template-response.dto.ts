@@ -14,6 +14,9 @@ export class KpiScorecardTemplateResponseDto {
   @ApiPropertyOptional()
   description?: string | null;
 
+  @ApiPropertyOptional()
+  authorityNotes?: string | null;
+
   @ApiProperty({ type: KpiScorecardLineResponseDto, isArray: true })
   lines!: KpiScorecardLineResponseDto[];
 

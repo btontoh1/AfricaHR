@@ -15,6 +15,7 @@ export const kpiScorecardTemplateFormSchema = z.object({
   organizationId: z.string().min(1, 'Organization is required'),
   name: z.string().min(1, 'Name is required').max(200),
   description: z.string().max(2000).optional().or(z.literal('')),
+  authorityNotes: z.string().max(2000).optional().or(z.literal('')),
   lines: z.array(kpiScorecardLineFormSchema).min(1, 'Add at least one KPI line'),
 });
 

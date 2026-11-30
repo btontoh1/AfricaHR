@@ -40,6 +40,13 @@ export function KpiResultDetailDialog({
     return null;
   }
 
+  const authorityNotesByTemplate = new Map<string, string>();
+  for (const line of submission.results) {
+    if (line.templateName && line.authorityNotes) {
+      authorityNotesByTemplate.set(line.templateName, line.authorityNotes);
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
@@ -51,6 +58,17 @@ export function KpiResultDetailDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          {authorityNotesByTemplate.size > 0 && (
+            <div className="space-y-1 rounded-md border border-border bg-muted/30 p-3 text-sm">
+              <p className="font-medium">Authority &amp; ownership</p>
+              {Array.from(authorityNotesByTemplate.entries()).map(([templateName, notes]) => (
+                <p key={templateName} className="text-muted-foreground">
+                  <span className="font-medium text-foreground">{templateName}: </span>
+                  {notes}
+                </p>
+              ))}
+            </div>
+          )}
           {submission.results.map((line, index) => (
             <div key={index} className="space-y-1 rounded-md border border-border p-3">
               <p className="font-medium">

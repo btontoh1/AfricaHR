@@ -24,11 +24,12 @@ export class KpiScorecardTemplateRepository {
     organizationId: string,
     name: string,
     description: string | undefined,
+    authorityNotes: string | undefined,
     actorId?: string,
   ): Promise<KpiScorecardTemplate> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
       tx.kpiScorecardTemplate.create({
-        data: { tenantId, organizationId, name, description, createdBy: actorId, updatedBy: actorId },
+        data: { tenantId, organizationId, name, description, authorityNotes, createdBy: actorId, updatedBy: actorId },
       }),
     );
   }
@@ -61,13 +62,18 @@ export class KpiScorecardTemplateRepository {
   update(
     tenantId: string,
     id: string,
-    input: { name?: string; description?: string },
+    input: { name?: string; description?: string; authorityNotes?: string },
     actorId?: string,
   ): Promise<KpiScorecardTemplate> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
       tx.kpiScorecardTemplate.update({
         where: { id },
-        data: { name: input.name, description: input.description, updatedBy: actorId },
+        data: {
+          name: input.name,
+          description: input.description,
+          authorityNotes: input.authorityNotes,
+          updatedBy: actorId,
+        },
       }),
     );
   }

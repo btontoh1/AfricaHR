@@ -50,6 +50,7 @@ describe('KpiScorecardTemplateService', () => {
       organizationId: 'org-1',
       name: 'Sales Officer',
       description: null,
+      authorityNotes: null,
       createdAt: new Date('2026-11-01T00:00:00Z'),
       updatedAt: new Date('2026-11-01T00:00:00Z'),
       deletedAt: null,
@@ -153,6 +154,29 @@ describe('KpiScorecardTemplateService', () => {
       expect(result.id).toBe('template-1');
       expect(result.lines).toHaveLength(2);
       expect(result.lines[0].weight).toBe(25);
+    });
+
+    it('passes authorityNotes through to the repository and the response', async () => {
+      templates.organizationExistsInTenant.mockResolvedValue(true);
+      templates.findByName.mockResolvedValue(null);
+      templates.create.mockResolvedValue(makeTemplate({ authorityNotes: 'Can approve expenses up to GHS 500.' }));
+      templates.setLines.mockResolvedValue([makeLine()]);
+
+      const result = await service.create(
+        'tenant-1',
+        makeCreateDto({ authorityNotes: 'Can approve expenses up to GHS 500.' }),
+        makeActor(),
+      );
+
+      expect(templates.create).toHaveBeenCalledWith(
+        'tenant-1',
+        'org-1',
+        'Sales Officer',
+        undefined,
+        'Can approve expenses up to GHS 500.',
+        'actor-1',
+      );
+      expect(result.authorityNotes).toBe('Can approve expenses up to GHS 500.');
     });
   });
 

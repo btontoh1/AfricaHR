@@ -22,6 +22,11 @@ import { KpiWeeklySubmissionResponseDto } from './dto/kpi-weekly-submission-resp
 import { KpiResultCommentResponseDto } from './dto/kpi-result-comment-response.dto';
 import { KpiDashboardEntryDto } from './dto/kpi-dashboard-response.dto';
 
+interface AssignmentContext {
+  weights: Map<string, number>;
+  templates: Map<string, { templateName: string; authorityNotes: string | null }>;
+}
+
 @Injectable()
 export class KpiResultService {
   constructor(
@@ -48,6 +53,7 @@ export class KpiResultService {
         const prior = priorByLineId.get(line.id);
         lines.push({
           templateName: assignment.template.name,
+          authorityNotes: assignment.template.authorityNotes,
           assignmentId: assignment.id,
           scorecardLineId: line.id,
           kpiName: line.name,
@@ -128,15 +134,15 @@ export class KpiResultService {
       resourceId: submission.id,
     });
 
-    const weights = await this.weightsForSubmissions(tenantId, [submission]);
-    return this.toDto(submission, weights);
+    const context = await this.assignmentContextForSubmissions(tenantId, [submission]);
+    return this.toDto(submission, context);
   }
 
   async listForSelf(tenantId: string, userId: string): Promise<KpiWeeklySubmissionResponseDto[]> {
     const employee = await this.requireEmployee(tenantId, userId);
     const submissions = await this.submissions.listForEmployee(tenantId, employee.id);
-    const weights = await this.weightsForSubmissions(tenantId, submissions);
-    return submissions.map((submission) => this.toDto(submission, weights));
+    const context = await this.assignmentContextForSubmissions(tenantId, submissions);
+    return submissions.map((submission) => this.toDto(submission, context));
   }
 
   /**
@@ -159,25 +165,25 @@ export class KpiResultService {
         throw new ForbiddenException("Cannot view another department's KPI submissions");
       }
       const submissions = await this.submissions.listForOrganizationUnit(tenantId, ownUnitId, weekStart);
-      const weights = await this.weightsForSubmissions(tenantId, submissions);
-      return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
+      const context = await this.assignmentContextForSubmissions(tenantId, submissions);
+      return submissions.map((submission) => this.toDto(submission, context, submission.employee));
     }
 
     if (organizationUnitId) {
       const submissions = await this.submissions.listForOrganizationUnit(tenantId, organizationUnitId, weekStart);
-      const weights = await this.weightsForSubmissions(tenantId, submissions);
-      return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
+      const context = await this.assignmentContextForSubmissions(tenantId, submissions);
+      return submissions.map((submission) => this.toDto(submission, context, submission.employee));
     }
 
     const submissions = await this.submissions.listForTenant(tenantId, weekStart);
-    const weights = await this.weightsForSubmissions(tenantId, submissions);
-    return submissions.map((submission) => this.toDto(submission, weights, submission.employee));
+    const context = await this.assignmentContextForSubmissions(tenantId, submissions);
+    return submissions.map((submission) => this.toDto(submission, context, submission.employee));
   }
 
   async getById(tenantId: string, actor: RequestUser, id: string): Promise<KpiWeeklySubmissionResponseDto> {
     const submission = await this.requireSubmissionWithAccess(tenantId, actor, id);
-    const weights = await this.weightsForSubmissions(tenantId, [submission]);
-    return this.toDto(submission, weights, submission.employee);
+    const context = await this.assignmentContextForSubmissions(tenantId, [submission]);
+    return this.toDto(submission, context, submission.employee);
   }
 
   /**
@@ -204,7 +210,7 @@ export class KpiResultService {
       submissions = await this.submissions.listForTenant(tenantId);
     }
 
-    const weights = await this.weightsForSubmissions(tenantId, submissions);
+    const { weights } = await this.assignmentContextForSubmissions(tenantId, submissions);
 
     const byEmployee = new Map<string, KpiWeeklySubmissionWithLinesAndEmployee[]>();
     for (const submission of submissions) {
@@ -284,15 +290,19 @@ export class KpiResultService {
     return employee ? `${employee.firstName} ${employee.lastName}` : 'Admin';
   }
 
-  /** Batches the assignment-weight lookup across every result line in a set of submissions, to avoid one query per submission. */
-  private async weightsForSubmissions(
+  /** Batches the assignment-weight and template-context lookups across every result line in a set of submissions, to avoid one query per submission. */
+  private async assignmentContextForSubmissions(
     tenantId: string,
     submissions: KpiWeeklySubmissionWithLines[],
-  ): Promise<Map<string, number>> {
+  ): Promise<AssignmentContext> {
     const assignmentIds = Array.from(
       new Set(submissions.flatMap((submission) => submission.results.map((line) => line.assignmentId))),
     );
-    return this.assignments.findWeightsByIds(tenantId, assignmentIds);
+    const [weights, templates] = await Promise.all([
+      this.assignments.findWeightsByIds(tenantId, assignmentIds),
+      this.assignments.findTemplateContextByIds(tenantId, assignmentIds),
+    ]);
+    return { weights, templates };
   }
 
   /** See kpi-domain's computeWeightedScore - combines each line's own weight with its assignment's weight into one effective weight. */
@@ -308,7 +318,7 @@ export class KpiResultService {
 
   private toDto(
     submission: KpiWeeklySubmissionWithLines,
-    assignmentWeights: Map<string, number>,
+    context: AssignmentContext,
     employee?: KpiWeeklySubmissionEmployee,
   ): KpiWeeklySubmissionResponseDto {
     return {
@@ -320,23 +330,28 @@ export class KpiResultService {
       submittedAt: submission.submittedAt ? submission.submittedAt.toISOString() : null,
       isLate: isSubmissionLate(submission.weekStart, submission.submittedAt, new Date()),
       createdAt: submission.createdAt.toISOString(),
-      score: this.scoreForResults(submission.results, assignmentWeights),
-      results: submission.results.map((line) => ({
-        assignmentId: line.assignmentId,
-        scorecardLineId: line.scorecardLineId,
-        kpiName: line.kpiName,
-        measurementMethod: line.measurementMethod,
-        targetDescription: line.targetDescription,
-        weight: line.weight.toNumber(),
-        evidenceRequired: line.evidenceRequired,
-        countsTowardScore: line.countsTowardScore,
-        actualResult: line.actualResult,
-        achievementPercent: line.achievementPercent != null ? line.achievementPercent.toNumber() : undefined,
-        evidence: line.evidence ?? undefined,
-        explanation: line.explanation ?? undefined,
-        nextAction: line.nextAction ?? undefined,
-        nextActionDueDate: line.nextActionDueDate ? line.nextActionDueDate.toISOString().slice(0, 10) : undefined,
-      })),
+      score: this.scoreForResults(submission.results, context.weights),
+      results: submission.results.map((line) => {
+        const templateContext = context.templates.get(line.assignmentId);
+        return {
+          templateName: templateContext?.templateName,
+          authorityNotes: templateContext?.authorityNotes,
+          assignmentId: line.assignmentId,
+          scorecardLineId: line.scorecardLineId,
+          kpiName: line.kpiName,
+          measurementMethod: line.measurementMethod,
+          targetDescription: line.targetDescription,
+          weight: line.weight.toNumber(),
+          evidenceRequired: line.evidenceRequired,
+          countsTowardScore: line.countsTowardScore,
+          actualResult: line.actualResult,
+          achievementPercent: line.achievementPercent != null ? line.achievementPercent.toNumber() : undefined,
+          evidence: line.evidence ?? undefined,
+          explanation: line.explanation ?? undefined,
+          nextAction: line.nextAction ?? undefined,
+          nextActionDueDate: line.nextActionDueDate ? line.nextActionDueDate.toISOString().slice(0, 10) : undefined,
+        };
+      }),
     };
   }
 }

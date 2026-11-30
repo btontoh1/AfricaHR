@@ -42,7 +42,14 @@ export class KpiScorecardTemplateService {
 
     this.assertValidLineWeights(dto.lines);
 
-    const template = await this.templates.create(tenantId, dto.organizationId, dto.name, dto.description, actor.sub);
+    const template = await this.templates.create(
+      tenantId,
+      dto.organizationId,
+      dto.name,
+      dto.description,
+      dto.authorityNotes,
+      actor.sub,
+    );
     const lines = await this.templates.setLines(tenantId, template.id, this.toLineInputs(dto.lines));
 
     await this.audit.record({
@@ -89,7 +96,12 @@ export class KpiScorecardTemplateService {
       }
     }
 
-    const template = await this.templates.update(tenantId, id, { name: dto.name, description: dto.description }, actor.sub);
+    const template = await this.templates.update(
+      tenantId,
+      id,
+      { name: dto.name, description: dto.description, authorityNotes: dto.authorityNotes },
+      actor.sub,
+    );
 
     let lines = existing.lines;
     if (dto.lines) {
@@ -156,6 +168,7 @@ export class KpiScorecardTemplateService {
       organizationId: template.organizationId,
       name: template.name,
       description: template.description,
+      authorityNotes: template.authorityNotes,
       lines: lines.map((line) => ({
         id: line.id,
         sortOrder: line.sortOrder,

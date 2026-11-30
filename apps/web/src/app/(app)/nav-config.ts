@@ -69,6 +69,7 @@ import {
   ShieldPlus,
   BookOpenCheck,
   Gauge,
+  ShieldAlert,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/session';
 
@@ -203,6 +204,16 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // hasAnnouncementAdminAccess (UNIT_ADMIN reviews/comments on their own
   // team's reports; the other three may also set up each department's form).
   const hasWeeklyReportAdminAccess = hasAnnouncementAdminAccess;
+  // Matches Permission.HR_CASE_RECORD_MANAGE (minus PLATFORM_ADMIN, who
+  // isn't a tenant member here) - same role set as hasTeamMembersReadAccess.
+  // Unlike every *_MANAGE permission above, this does NOT imply broad read
+  // access for anyone else: HrCaseRecordController's findById is open-route
+  // but service-enforced to HR_CASE_RECORD_MANAGE holders or an explicit
+  // per-case grant (see canViewCaseRecord) - "Shared With Me" below is the
+  // self-service tier for that narrower case, visible to every tenant
+  // member regardless of this flag.
+  const hasHrCaseRecordAccess =
+    isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER');
 
   const groups: NavGroup[] = [
     {
@@ -266,6 +277,15 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
                 icon: ShieldCheck,
               },
             ]
+          : []),
+        ...(hasHrCaseRecordAccess
+          ? [{ label: 'HR Case Records', href: '/hr-case-records', icon: ShieldAlert }]
+          : []),
+        // Open to every tenant member (narrower than the admin browse-all
+        // above) - whether anything appears depends entirely on whether
+        // they have been named on a case record's access grant.
+        ...(isEmployeeSelfService
+          ? [{ label: 'Shared With Me', href: '/hr-case-records/shared-with-me', icon: ShieldAlert }]
           : []),
       ],
     },

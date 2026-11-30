@@ -1,0 +1,19 @@
+{
+  "name": "hr-cases-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hr-cases/feature/src",
+  "projectType": "library",
+  "tags": ["scope:hr-cases", "type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/hr-cases/feature",
+        "main": "libs/hr-cases/feature/src/index.ts",
+        "tsConfig": "libs/hr-cases/feature/tsconfig.lib.json",
+        "assets": ["libs/hr-cases/feature/*.md"]
+      }
+    }
+  }
+}

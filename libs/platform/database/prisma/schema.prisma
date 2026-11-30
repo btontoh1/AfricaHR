@@ -937,6 +937,7 @@ model Employee {
   companyAssetAssignments       CompanyAssetAssignment[]
   kpiScorecardAssignments       KpiScorecardAssignment[]
   kpiWeeklySubmissions          KpiWeeklySubmission[]
+  hrCaseRecords                 HrCaseRecord[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -3891,4 +3892,61 @@ model DelegationOfAuthorityLimit {
   @@index([tenantId])
   @@index([delegationId])
   @@map("delegation_of_authority_limits")
+}
+
+// ---------------------------------------------------------------------------
+// HR Case Records (confidential - Josh Group Connect)
+// ---------------------------------------------------------------------------
+
+/// A confidential disciplinary/grievance/other HR matter concerning one
+/// employee. Deliberately the narrowest-visibility record type in the
+/// system: holding HR_CASE_RECORD_MANAGE is not enough on its own to prove
+/// a *specific* record's existence to someone outside HR - visibility is
+/// HR_CASE_RECORD_MANAGE holders plus whoever this one record's
+/// HrCaseRecordAccessGrant rows name (see hr-cases-domain's
+/// canViewCaseRecord). Every read is audited (see HrCaseRecordService),
+/// closing the gap that nothing in this system logs who *viewed* a record,
+/// only who changed one.
+model HrCaseRecord {
+  id         String  @id @default(uuid())
+  tenantId   String  @map("tenant_id")
+  employeeId String  @map("employee_id")
+  /// Free text, same convention as DelegationOfAuthorityLimit.decisionType -
+  /// a tenant's own vocabulary ("Disciplinary", "Grievance", "Other"), not a
+  /// fixed enum.
+  category   String
+  summary    String
+  details    String?
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  employee     Employee                  @relation(fields: [employeeId], references: [id])
+  accessGrants HrCaseRecordAccessGrant[]
+
+  @@index([tenantId])
+  @@index([employeeId])
+  @@map("hr_case_records")
+}
+
+/// Names one additional User (beyond HR_CASE_RECORD_MANAGE holders) allowed
+/// to view one specific case record - e.g. the investigating manager for
+/// that case, named explicitly rather than widened by role.
+model HrCaseRecordAccessGrant {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  caseRecordId   String   @map("case_record_id")
+  granteeUserId  String   @map("grantee_user_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  createdBy      String?  @map("created_by")
+
+  caseRecord HrCaseRecord @relation(fields: [caseRecordId], references: [id])
+
+  @@unique([tenantId, caseRecordId, granteeUserId])
+  @@index([tenantId])
+  @@index([caseRecordId])
+  @@map("hr_case_record_access_grants")
 }

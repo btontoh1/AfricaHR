@@ -51,6 +51,7 @@ export default [
                         { sourceTag: "scope:intranet", onlyDependOnLibsWithTags: ["scope:intranet", "scope:platform"] },
                         { sourceTag: "scope:kpi", onlyDependOnLibsWithTags: ["scope:kpi", "scope:platform"] },
                         { sourceTag: "scope:authority", onlyDependOnLibsWithTags: ["scope:authority", "scope:platform"] },
+                        { sourceTag: "scope:hr-cases", onlyDependOnLibsWithTags: ["scope:hr-cases", "scope:platform"] },
 
                         { sourceTag: "type:app", onlyDependOnLibsWithTags: ["*"] },
                         { sourceTag: "type:e2e", onlyDependOnLibsWithTags: ["*"] },

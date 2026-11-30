@@ -1,0 +1,19 @@
+{
+  "name": "hr-cases-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hr-cases/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:hr-cases", "type:data-access"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/hr-cases/data-access",
+        "main": "libs/hr-cases/data-access/src/index.ts",
+        "tsConfig": "libs/hr-cases/data-access/tsconfig.lib.json",
+        "assets": ["libs/hr-cases/data-access/*.md"]
+      }
+    }
+  }
+}

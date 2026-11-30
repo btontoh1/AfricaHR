@@ -226,6 +226,13 @@ export const Permission = {
   // this permission only for reviewing/commenting on their own
   // department's submitted reports.
   WEEKLY_REPORT_MANAGE: 'intranet:weekly-report:manage',
+  // Confidential HR case records (grievances, disciplinary matters,
+  // investigations). Unlike DELEGATION_OF_AUTHORITY_MANAGE above, there is
+  // no paired READ permission for the OPPOSITE reason: reads here are
+  // narrow, not broad - gated case-by-case by canViewCaseRecord (this
+  // permission OR an explicit per-case access grant), never open to every
+  // authenticated tenant member. See CaseRecordVisibilityInput.
+  HR_CASE_RECORD_MANAGE: 'hr-case-record:manage',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -282,6 +289,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
     Permission.DELEGATION_OF_AUTHORITY_MANAGE,
+    Permission.HR_CASE_RECORD_MANAGE,
   ],
   [SystemRole.TENANT_ADMIN]: [
     Permission.TENANT_BRANDING_MANAGE,
@@ -325,6 +333,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
     Permission.DELEGATION_OF_AUTHORITY_MANAGE,
+    Permission.HR_CASE_RECORD_MANAGE,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -355,6 +364,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
     Permission.DELEGATION_OF_AUTHORITY_MANAGE,
+    Permission.HR_CASE_RECORD_MANAGE,
   ],
   [SystemRole.PAYROLL_MANAGER]: [
     Permission.ORGANIZATION_READ,

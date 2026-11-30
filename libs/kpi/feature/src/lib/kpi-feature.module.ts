@@ -8,16 +8,19 @@ import { KpiResultService } from './kpi-result.service';
 import { KpiScorecardTemplateController } from './kpi-scorecard-template.controller';
 import { KpiScorecardAssignmentController } from './kpi-scorecard-assignment.controller';
 import { MyKpiResultController } from './my-kpi-result.controller';
+import { KpiResultSummaryController } from './kpi-result-summary.controller';
 import { KpiResultController } from './kpi-result.controller';
 
 @Module({
   imports: [KpiDataAccessModule, PlatformAuthModule, AuditModule],
-  // MyKpiResultController before KpiResultController so its literal "/me"
-  // path is matched before KpiResultController's dynamic "/:id" route.
+  // MyKpiResultController and KpiResultSummaryController before
+  // KpiResultController so their literal "/me" and "/summary" paths are
+  // matched before KpiResultController's dynamic "/:id" route.
   controllers: [
     KpiScorecardTemplateController,
     KpiScorecardAssignmentController,
     MyKpiResultController,
+    KpiResultSummaryController,
     KpiResultController,
   ],
   providers: [KpiScorecardTemplateService, KpiScorecardAssignmentService, KpiResultService],

@@ -13,7 +13,13 @@ import {
   KpiWeeklySubmissionWithLinesAndEmployee,
   KpiResultLineInput,
 } from '@africahr/kpi-data-access';
-import { assertOrganizationUnitScope, RequestUser, SystemRole } from '@africahr/platform-auth';
+import {
+  assertOrganizationUnitScope,
+  hasPermission,
+  Permission,
+  RequestUser,
+  SystemRole,
+} from '@africahr/platform-auth';
 import { AuditService } from '@africahr/platform-audit';
 import { SubmitKpiResultsDto } from './dto/submit-kpi-results.dto';
 import { KpiResultFormResponseDto } from './dto/kpi-result-form-response.dto';
@@ -21,6 +27,7 @@ import { KpiResultLineResponseDto } from './dto/kpi-result-line-response.dto';
 import { KpiWeeklySubmissionResponseDto } from './dto/kpi-weekly-submission-response.dto';
 import { KpiResultCommentResponseDto } from './dto/kpi-result-comment-response.dto';
 import { KpiDashboardEntryDto } from './dto/kpi-dashboard-response.dto';
+import { KpiCycleSummaryResponseDto } from './dto/kpi-cycle-summary-response.dto';
 
 interface AssignmentContext {
   weights: Map<string, number>;
@@ -239,6 +246,79 @@ export class KpiResultService {
 
     entries.sort((a, b) => a.employeeName.localeCompare(b.employeeName));
     return entries;
+  }
+
+  /**
+   * KPI performance for one employee over an arbitrary date range - used to
+   * show KPI context on a performance-review screen (quarterly appraisal
+   * integration). Deliberately permission-light: a review's self-assessment
+   * and manager-assessment tiers are plain EMPLOYEE/manager users who hold
+   * no KPI_SCORECARD_MANAGE grant, so access is decided here rather than by
+   * a controller-level @RequirePermissions (see assertCanViewSummary).
+   */
+  async getSummaryForEmployee(
+    tenantId: string,
+    actor: RequestUser,
+    employeeId: string,
+    from: Date,
+    to: Date,
+  ): Promise<KpiCycleSummaryResponseDto> {
+    if (from.getTime() > to.getTime()) {
+      throw new BadRequestException('"from" must not be after "to"');
+    }
+
+    const target = await this.employees.findById(tenantId, employeeId);
+    if (!target) {
+      throw new NotFoundException(`Employee "${employeeId}" not found`);
+    }
+
+    await this.assertCanViewSummary(tenantId, actor, target);
+
+    const fromWeek = getWeekStart(from);
+    const toWeek = getWeekStart(to);
+    const submissions = await this.submissions.listForEmployeeInRange(tenantId, employeeId, fromWeek, toWeek);
+    const { weights } = await this.assignmentContextForSubmissions(tenantId, submissions);
+
+    const weeklyScores = submissions.map((submission) => ({
+      weekStart: submission.weekStart.toISOString().slice(0, 10),
+      score: this.scoreForResults(submission.results, weights),
+    }));
+    const scored = weeklyScores.filter((week) => week.score != null).map((week) => week.score as number);
+    const weeksInRange = Math.round((toWeek.getTime() - fromWeek.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+
+    return {
+      employeeId,
+      averageScore: scored.length > 0 ? scored.reduce((sum, score) => sum + score, 0) / scored.length : null,
+      weeksInRange,
+      weeksSubmitted: scored.length,
+      weeklyScores,
+    };
+  }
+
+  /**
+   * Self, the employee's direct manager (Employee.managerId - mirrors
+   * PerformanceReviewService.assertIsDirectManager), or anyone holding
+   * KPI_SCORECARD_MANAGE (UNIT_ADMIN scoped to their own department, same
+   * as everywhere else in this service).
+   */
+  private async assertCanViewSummary(
+    tenantId: string,
+    actor: RequestUser,
+    target: KpiEligibleEmployee,
+  ): Promise<void> {
+    const ownEmployee = await this.employees.findByUserId(tenantId, actor.sub);
+    if (ownEmployee && (ownEmployee.id === target.id || target.managerId === ownEmployee.id)) {
+      return;
+    }
+
+    if (hasPermission(actor.role, Permission.KPI_SCORECARD_MANAGE)) {
+      if (actor.role === SystemRole.UNIT_ADMIN) {
+        assertOrganizationUnitScope(actor, target.organizationUnitId ?? '');
+      }
+      return;
+    }
+
+    throw new ForbiddenException("Cannot view this employee's KPI summary");
   }
 
   async addComment(tenantId: string, actor: RequestUser, id: string, body: string): Promise<KpiResultCommentResponseDto> {

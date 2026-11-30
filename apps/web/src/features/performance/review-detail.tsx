@@ -6,6 +6,7 @@ import { useAllReview, useCancelReview, useMyReview, useReviewCycles, useTeamRev
 import { ReviewStatusBadge } from './review-status-badge';
 import { SelfAssessmentForm } from './self-assessment-form';
 import { ManagerAssessmentForm } from './manager-assessment-form';
+import { KpiCycleSummary } from '@/features/kpi-results/kpi-cycle-summary';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,9 +49,8 @@ export function ReviewDetail({
     }
   }
 
-  const cycleName = review
-    ? (cycles?.find((cycle) => cycle.id === review.cycleId)?.name ?? review.cycleId)
-    : '';
+  const cycle = review ? cycles?.find((candidate) => candidate.id === review.cycleId) : undefined;
+  const cycleName = review ? (cycle?.name ?? review.cycleId) : '';
 
   if (isLoading) {
     return <CardSkeleton />;
@@ -96,6 +96,10 @@ export function ReviewDetail({
           </div>
         }
       />
+
+      {cycle && (
+        <KpiCycleSummary tenantId={tenantId} employeeId={review.employeeId} from={cycle.startDate} to={cycle.endDate} />
+      )}
 
       <Card>
         <CardHeader>

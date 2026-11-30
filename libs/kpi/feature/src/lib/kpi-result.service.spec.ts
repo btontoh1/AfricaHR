@@ -104,6 +104,7 @@ describe('KpiResultService', () => {
       findForEmployeeAndWeek: jest.fn(),
       findById: jest.fn(),
       listForEmployee: jest.fn(),
+      listForEmployeeInRange: jest.fn(),
       listForOrganizationUnit: jest.fn(),
       listForTenant: jest.fn(),
     } as unknown as jest.Mocked<KpiWeeklySubmissionRepository>;
@@ -123,6 +124,7 @@ describe('KpiResultService', () => {
 
     employees = {
       findByUserId: jest.fn(),
+      findById: jest.fn(),
     } as unknown as jest.Mocked<KpiEmployeeRepository>;
 
     audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as jest.Mocked<AuditService>;
@@ -359,6 +361,137 @@ describe('KpiResultService', () => {
           makeActor({ role: SystemRole.UNIT_ADMIN, organizationUnitId: 'unit-1' }),
           'unit-2',
           8,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('getSummaryForEmployee', () => {
+    function makeResult(achievementPercent: number) {
+      return {
+        id: 'result-1',
+        tenantId: 'tenant-1',
+        submissionId: 'submission-1',
+        assignmentId: 'assignment-1',
+        scorecardLineId: 'line-1',
+        kpiName: 'Sales target achievement',
+        measurementMethod: 'x',
+        targetDescription: 'x',
+        weight: new Prisma.Decimal(100),
+        evidenceRequired: true,
+        countsTowardScore: true,
+        actualResult: `${achievementPercent}%`,
+        achievementPercent: new Prisma.Decimal(achievementPercent),
+        evidence: 'report.pdf',
+        explanation: null,
+        nextAction: null,
+        nextActionDueDate: null,
+        createdAt: new Date(),
+      };
+    }
+
+    function makeSubmission(weekStart: string, score: number) {
+      return {
+        id: `submission-${weekStart}`,
+        tenantId: 'tenant-1',
+        employeeId: 'employee-1',
+        weekStart: new Date(weekStart),
+        submittedAt: new Date(weekStart),
+        createdAt: new Date(weekStart),
+        updatedAt: new Date(weekStart),
+        deletedAt: null,
+        createdBy: null,
+        updatedBy: null,
+        results: [makeResult(score)],
+      };
+    }
+
+    it('rejects "from" after "to"', async () => {
+      await expect(
+        service.getSummaryForEmployee('tenant-1', makeActor(), 'employee-1', new Date('2026-12-01'), new Date('2026-11-01')),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('throws when the employee does not exist', async () => {
+      employees.findById.mockResolvedValue(null);
+
+      await expect(
+        service.getSummaryForEmployee('tenant-1', makeActor(), 'missing', new Date('2026-11-01'), new Date('2026-11-30')),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('allows the employee to view their own summary', async () => {
+      employees.findById.mockResolvedValue(employee);
+      employees.findByUserId.mockResolvedValue(employee);
+      submissions.listForEmployeeInRange.mockResolvedValue([makeSubmission('2026-11-09', 80), makeSubmission('2026-11-16', 90)]);
+
+      const result = await service.getSummaryForEmployee(
+        'tenant-1',
+        makeActor({ sub: 'user-1', role: SystemRole.EMPLOYEE }),
+        'employee-1',
+        new Date('2026-11-01'),
+        new Date('2026-11-30'),
+      );
+
+      expect(result.averageScore).toBe(85);
+      expect(result.weeksSubmitted).toBe(2);
+      expect(result.weeklyScores.map((w) => w.weekStart)).toEqual(['2026-11-09', '2026-11-16']);
+    });
+
+    it('allows the employee\'s direct manager to view it', async () => {
+      const report = { ...employee, id: 'employee-2', managerId: 'employee-1' };
+      employees.findById.mockResolvedValue(report);
+      employees.findByUserId.mockResolvedValue(employee); // the manager's own employee record
+      submissions.listForEmployeeInRange.mockResolvedValue([]);
+
+      await expect(
+        service.getSummaryForEmployee(
+          'tenant-1',
+          makeActor({ sub: 'user-1', role: SystemRole.EMPLOYEE }),
+          'employee-2',
+          new Date('2026-11-01'),
+          new Date('2026-11-30'),
+        ),
+      ).resolves.toBeDefined();
+    });
+
+    it('rejects a plain employee who is neither the subject nor their manager', async () => {
+      const someoneElse = { ...employee, id: 'employee-2', managerId: 'employee-99' };
+      employees.findById.mockResolvedValue(someoneElse);
+      employees.findByUserId.mockResolvedValue(employee);
+
+      await expect(
+        service.getSummaryForEmployee(
+          'tenant-1',
+          makeActor({ sub: 'user-1', role: SystemRole.EMPLOYEE }),
+          'employee-2',
+          new Date('2026-11-01'),
+          new Date('2026-11-30'),
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('allows a TENANT_ADMIN to view any employee\'s summary', async () => {
+      employees.findById.mockResolvedValue(employee);
+      employees.findByUserId.mockResolvedValue(null);
+      submissions.listForEmployeeInRange.mockResolvedValue([]);
+
+      await expect(
+        service.getSummaryForEmployee('tenant-1', makeActor(), 'employee-1', new Date('2026-11-01'), new Date('2026-11-30')),
+      ).resolves.toBeDefined();
+    });
+
+    it('rejects a UNIT_ADMIN requesting another department\'s employee', async () => {
+      employees.findById.mockResolvedValue(employee); // organizationUnitId: 'unit-1'
+      employees.findByUserId.mockResolvedValue(null);
+
+      await expect(
+        service.getSummaryForEmployee(
+          'tenant-1',
+          makeActor({ role: SystemRole.UNIT_ADMIN, organizationUnitId: 'unit-2' }),
+          'employee-1',
+          new Date('2026-11-01'),
+          new Date('2026-11-30'),
         ),
       ).rejects.toThrow(ForbiddenException);
     });

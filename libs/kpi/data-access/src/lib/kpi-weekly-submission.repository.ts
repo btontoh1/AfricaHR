@@ -130,6 +130,17 @@ export class KpiWeeklySubmissionRepository {
     );
   }
 
+  /** Used for the review-cycle KPI summary - every submission whose weekStart falls within [from, to]. */
+  listForEmployeeInRange(tenantId: string, employeeId: string, from: Date, to: Date): Promise<KpiWeeklySubmissionWithLines[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.kpiWeeklySubmission.findMany({
+        where: { tenantId, employeeId, deletedAt: null, weekStart: { gte: from, lte: to } },
+        include: { results: true },
+        orderBy: { weekStart: 'asc' },
+      }),
+    );
+  }
+
   listForOrganizationUnit(
     tenantId: string,
     organizationUnitId: string,

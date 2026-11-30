@@ -70,7 +70,7 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
                 <TableHead>Organization</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead>Lines</TableHead>
-                <TableHead />
+                <TableHead className="sticky right-0 bg-card" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -120,7 +120,7 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
                           ))}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="sticky right-0 bg-card text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.1)]">
                         <div className="flex justify-end gap-2">
                           {canApprove && <ApproveJournalEntryDialog tenantId={tenantId} entryId={entry.id} />}
                           {canVoid && <VoidJournalEntryDialog tenantId={tenantId} entryId={entry.id} />}

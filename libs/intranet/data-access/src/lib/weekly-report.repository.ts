@@ -15,13 +15,20 @@ export interface WeeklyReportEmployee {
   firstName: string;
   lastName: string;
   organizationUnitId: string | null;
+  managerId: string | null;
 }
 
 export interface WeeklyReportWithEmployee extends WeeklyReport {
   employee: WeeklyReportEmployee;
 }
 
-const EMPLOYEE_SELECT = { id: true, firstName: true, lastName: true, organizationUnitId: true } as const;
+const EMPLOYEE_SELECT = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  organizationUnitId: true,
+  managerId: true,
+} as const;
 
 @Injectable()
 export class WeeklyReportRepository {
@@ -66,6 +73,25 @@ export class WeeklyReportRepository {
       tx.weeklyReport.findMany({
         where: { tenantId, employeeId, deletedAt: null },
         orderBy: { weekStart: 'desc' },
+      }),
+    );
+  }
+
+  /** Used by the "Team" tier - a manager's direct reports' submissions, regardless of department. */
+  listForEmployees(tenantId: string, employeeIds: string[], weekStart?: Date): Promise<WeeklyReportWithEmployee[]> {
+    if (employeeIds.length === 0) {
+      return Promise.resolve([]);
+    }
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.weeklyReport.findMany({
+        where: {
+          tenantId,
+          deletedAt: null,
+          employeeId: { in: employeeIds },
+          ...(weekStart ? { weekStart } : {}),
+        },
+        include: { employee: { select: EMPLOYEE_SELECT } },
+        orderBy: [{ weekStart: 'desc' }, { employee: { firstName: 'asc' } }],
       }),
     );
   }

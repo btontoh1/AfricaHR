@@ -20,6 +20,14 @@ function weeklyReportCommentsKey(tenantId: string, reportId: string) {
   return ['intranet-weekly-report-comments', tenantId, reportId] as const;
 }
 
+function teamWeeklyReportsKey(tenantId: string, weekStart?: string) {
+  return ['intranet-team-weekly-reports', tenantId, weekStart ?? null] as const;
+}
+
+function teamWeeklyReportCommentsKey(tenantId: string, reportId: string) {
+  return ['intranet-team-weekly-report-comments', tenantId, reportId] as const;
+}
+
 function weeklyReportTemplateKey(tenantId: string, organizationUnitId: string) {
   return ['intranet-weekly-report-template', tenantId, organizationUnitId] as const;
 }
@@ -107,6 +115,50 @@ export function useAddWeeklyReportComment(tenantId: string, reportId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: weeklyReportCommentsKey(tenantId, reportId) });
+    },
+  });
+}
+
+export function useTeamWeeklyReports(tenantId: string, weekStart?: string) {
+  return useQuery({
+    queryKey: teamWeeklyReportsKey(tenantId, weekStart),
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/weekly-reports/team', {
+        params: { path: { tenantId }, query: { weekStart } },
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useTeamWeeklyReportComments(tenantId: string, reportId: string | null) {
+  return useQuery({
+    queryKey: teamWeeklyReportCommentsKey(tenantId, reportId ?? ''),
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/weekly-reports/team/{id}/comments', {
+        params: { path: { tenantId, id: reportId as string } },
+      });
+      if (error) throw error;
+      return data;
+    },
+    enabled: Boolean(reportId),
+  });
+}
+
+export function useAddTeamWeeklyReportComment(tenantId: string, reportId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: string) => {
+      const { data, error } = await apiClient.POST('/api/tenants/{tenantId}/weekly-reports/team/{id}/comments', {
+        params: { path: { tenantId, id: reportId } },
+        body: { body },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamWeeklyReportCommentsKey(tenantId, reportId) });
     },
   });
 }

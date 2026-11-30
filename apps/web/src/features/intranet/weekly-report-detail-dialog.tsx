@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useWeeklyReportTemplate, useWeeklyReportComments, useAddWeeklyReportComment } from './weekly-report-queries';
+import {
+  useWeeklyReportTemplate,
+  useWeeklyReportComments,
+  useAddWeeklyReportComment,
+  useTeamWeeklyReportComments,
+  useAddTeamWeeklyReportComment,
+} from './weekly-report-queries';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,15 +21,25 @@ export function WeeklyReportDetailDialog({
   report,
   open,
   onOpenChange,
+  tier = 'review',
 }: {
   tenantId: string;
   report: WeeklyReport | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 'team' hits the direct-manager endpoints instead of the HR/admin review ones - same report, different access tier. */
+  tier?: 'review' | 'team';
 }) {
   const { data: template } = useWeeklyReportTemplate(tenantId, report?.organizationUnitId ?? '');
-  const { data: comments } = useWeeklyReportComments(tenantId, report?.id ?? null);
-  const addComment = useAddWeeklyReportComment(tenantId, report?.id ?? '');
+
+  const reviewComments = useWeeklyReportComments(tenantId, tier === 'review' ? (report?.id ?? null) : null);
+  const teamComments = useTeamWeeklyReportComments(tenantId, tier === 'team' ? (report?.id ?? null) : null);
+  const comments = (tier === 'review' ? reviewComments : teamComments).data;
+
+  const reviewAddComment = useAddWeeklyReportComment(tenantId, report?.id ?? '');
+  const teamAddComment = useAddTeamWeeklyReportComment(tenantId, report?.id ?? '');
+  const addComment = tier === 'review' ? reviewAddComment : teamAddComment;
+
   const [body, setBody] = useState('');
 
   async function handleAddComment() {
@@ -48,6 +64,9 @@ export function WeeklyReportDetailDialog({
             {report.employeeName} — week of {new Date(report.weekStart).toLocaleDateString()}
             {report.isLate && <Badge variant="destructive">Late</Badge>}
           </DialogTitle>
+          {report.managerName && (
+            <p className="text-sm text-muted-foreground">Reports to {report.managerName}</p>
+          )}
         </DialogHeader>
         <div className="space-y-4">
           {(template?.questions ?? report.answers.map((_, i) => `Question ${i + 1}`)).map((question, index) => (

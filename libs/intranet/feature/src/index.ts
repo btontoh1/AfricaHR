@@ -9,6 +9,7 @@ export * from './lib/weekly-report-template.controller';
 export * from './lib/weekly-report.service';
 export * from './lib/weekly-report.controller';
 export * from './lib/my-weekly-report.controller';
+export * from './lib/team-weekly-report.controller';
 export * from './lib/intranet-feature.module';
 export * from './lib/dto/create-policy.dto';
 export * from './lib/dto/create-policy-response.dto';

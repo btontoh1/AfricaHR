@@ -4947,6 +4947,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/weekly-reports/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamWeeklyReportController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/weekly-reports/team/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamWeeklyReportController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/weekly-reports/team/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamWeeklyReportController_listComments"];
+        put?: never;
+        post: operations["TeamWeeklyReportController_addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/weekly-reports": {
         parameters: {
             query?: never;
@@ -8489,6 +8537,7 @@ export interface components {
             employeeId: string;
             employeeName?: string;
             organizationUnitId?: string | null;
+            managerName?: string | null;
             weekStart: string;
             answers: string[];
             /** @enum {string} */
@@ -18268,6 +18317,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyReportResponseDto"];
+                };
+            };
+        };
+    };
+    TeamWeeklyReportController_list: {
+        parameters: {
+            query?: {
+                /** @description Any date within the week - omit for every week. */
+                weekStart?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReportResponseDto"][];
+                };
+            };
+        };
+    };
+    TeamWeeklyReportController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReportResponseDto"];
+                };
+            };
+        };
+    };
+    TeamWeeklyReportController_listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReportCommentResponseDto"][];
+                };
+            };
+        };
+    };
+    TeamWeeklyReportController_addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWeeklyReportCommentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReportCommentResponseDto"];
                 };
             };
         };

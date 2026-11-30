@@ -26,6 +26,7 @@ describe('WeeklyReportService', () => {
     userId: 'user-1',
     organizationId: 'org-1',
     organizationUnitId: 'unit-1',
+    managerId: null,
     firstName: 'Ama',
     lastName: 'Owusu',
   };
@@ -62,10 +63,20 @@ describe('WeeklyReportService', () => {
     };
   }
 
-  function makeReportWithEmployee(overrides: Partial<WeeklyReport> = {}): WeeklyReportWithEmployee {
+  function makeReportWithEmployee(
+    overrides: Partial<WeeklyReport> = {},
+    employeeOverrides: Partial<WeeklyReportWithEmployee['employee']> = {},
+  ): WeeklyReportWithEmployee {
     return {
       ...makeReport(overrides),
-      employee: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu', organizationUnitId: 'unit-1' },
+      employee: {
+        id: 'employee-1',
+        firstName: 'Ama',
+        lastName: 'Owusu',
+        organizationUnitId: 'unit-1',
+        managerId: null,
+        ...employeeOverrides,
+      },
     };
   }
 
@@ -84,6 +95,7 @@ describe('WeeklyReportService', () => {
       submit: jest.fn(),
       findById: jest.fn(),
       listForEmployee: jest.fn(),
+      listForEmployees: jest.fn(),
       listForOrganizationUnit: jest.fn(),
       listForTenant: jest.fn(),
     } as unknown as jest.Mocked<WeeklyReportRepository>;
@@ -100,6 +112,8 @@ describe('WeeklyReportService', () => {
     employees = {
       findByUserId: jest.fn(),
       findById: jest.fn(),
+      listDirectReportIds: jest.fn().mockResolvedValue([]),
+      findManyByIds: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<IntranetEmployeeRepository>;
 
     audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as jest.Mocked<AuditService>;
@@ -264,6 +278,56 @@ describe('WeeklyReportService', () => {
       const result = await service.getById('tenant-1', makeActor(), 'report-1');
 
       expect(result.isLate).toBe(false);
+    });
+
+    it('allows the reporting employee to view their own report', async () => {
+      reports.findById.mockResolvedValue(makeReportWithEmployee());
+      employees.findByUserId.mockResolvedValue(employee); // employee.id === report.employeeId
+
+      await expect(
+        service.getById('tenant-1', makeActor({ sub: 'user-1', role: SystemRole.EMPLOYEE }), 'report-1'),
+      ).resolves.toBeDefined();
+    });
+
+    it("allows the reporting employee's direct manager to view it", async () => {
+      reports.findById.mockResolvedValue(makeReportWithEmployee({}, { managerId: 'employee-9' }));
+      employees.findByUserId.mockResolvedValue({ ...employee, id: 'employee-9' });
+
+      await expect(
+        service.getById('tenant-1', makeActor({ sub: 'user-9', role: SystemRole.EMPLOYEE }), 'report-1'),
+      ).resolves.toBeDefined();
+    });
+
+    it('rejects a plain employee who is neither the reporter nor their manager', async () => {
+      reports.findById.mockResolvedValue(makeReportWithEmployee({}, { managerId: 'employee-9' }));
+      employees.findByUserId.mockResolvedValue({ ...employee, id: 'employee-2' });
+
+      await expect(
+        service.getById('tenant-1', makeActor({ sub: 'user-2', role: SystemRole.EMPLOYEE }), 'report-1'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('listForDirectReports', () => {
+    it('returns an empty list when the caller has no direct reports', async () => {
+      employees.findByUserId.mockResolvedValue(employee);
+      employees.listDirectReportIds.mockResolvedValue([]);
+
+      const result = await service.listForDirectReports('tenant-1', 'user-1', undefined);
+
+      expect(result).toEqual([]);
+      expect(reports.listForEmployees).not.toHaveBeenCalled();
+    });
+
+    it("lists the caller's direct reports' submissions regardless of department", async () => {
+      employees.findByUserId.mockResolvedValue(employee);
+      employees.listDirectReportIds.mockResolvedValue(['employee-2', 'employee-3']);
+      reports.listForEmployees.mockResolvedValue([makeReportWithEmployee({ employeeId: 'employee-2' })]);
+
+      const result = await service.listForDirectReports('tenant-1', 'user-1', undefined);
+
+      expect(reports.listForEmployees).toHaveBeenCalledWith('tenant-1', ['employee-2', 'employee-3'], undefined);
+      expect(result).toHaveLength(1);
     });
   });
 });

@@ -8,3 +8,4 @@ export type SubmitKpiResultsInput = components['schemas']['SubmitKpiResultsDto']
 export type KpiResultComment = components['schemas']['KpiResultCommentResponseDto'];
 export type KpiDashboardEntry = components['schemas']['KpiDashboardEntryDto'];
 export type KpiDashboardWeek = components['schemas']['KpiDashboardWeekDto'];
+export type KpiCycleSummary = components['schemas']['KpiCycleSummaryResponseDto'];

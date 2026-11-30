@@ -64,6 +64,22 @@ describe('KpiWeeklySubmissionRepository', () => {
     });
   });
 
+  describe('listForEmployeeInRange', () => {
+    it('scopes to the employee and the weekStart range, oldest first', async () => {
+      submissionDelegate.findMany.mockResolvedValue([]);
+
+      const from = new Date('2026-10-05T00:00:00Z');
+      const to = new Date('2026-12-28T00:00:00Z');
+      await repository.listForEmployeeInRange('tenant-1', 'employee-1', from, to);
+
+      expect(submissionDelegate.findMany).toHaveBeenCalledWith({
+        where: { tenantId: 'tenant-1', employeeId: 'employee-1', deletedAt: null, weekStart: { gte: from, lte: to } },
+        include: { results: true },
+        orderBy: { weekStart: 'asc' },
+      });
+    });
+  });
+
   describe('listForOrganizationUnit', () => {
     it('scopes to the organization unit and includes employee + results', async () => {
       submissionDelegate.findMany.mockResolvedValue([]);

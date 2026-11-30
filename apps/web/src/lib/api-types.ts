@@ -5075,6 +5075,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/kpi-results/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultSummaryController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/kpi-results/dashboard": {
         parameters: {
             query?: never;
@@ -8647,6 +8663,17 @@ export interface components {
         KpiDashboardWeekDto: {
             weekStart: string;
             score?: number | null;
+        };
+        KpiCycleSummaryResponseDto: {
+            employeeId: string;
+            /** @description Mean of the weeks in range that have a score. */
+            averageScore?: number | null;
+            /** @description How many week-start boundaries fall within the requested range. */
+            weeksInRange: number;
+            /** @description How many of those weeks have a submission with a computable score. */
+            weeksSubmitted: number;
+            /** @description Oldest to newest. */
+            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
         };
         KpiDashboardEntryDto: {
             employeeId: string;
@@ -18567,6 +18594,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultSummaryController_get: {
+        parameters: {
+            query: {
+                employeeId: string;
+                /** @description YYYY-MM-DD */
+                from: string;
+                /** @description YYYY-MM-DD */
+                to: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiCycleSummaryResponseDto"];
                 };
             };
         };

@@ -108,6 +108,34 @@ export function useKpiResultsDashboard(tenantId: string, organizationUnitId?: st
   });
 }
 
+function cycleSummaryKey(tenantId: string, employeeId: string, from: string, to: string) {
+  return ['kpi-results-cycle-summary', tenantId, employeeId, from, to] as const;
+}
+
+/**
+ * KPI performance for one employee over an arbitrary date range (e.g. a
+ * performance review cycle) - used to show read-only KPI context on the
+ * review screen. Access is narrower than the rest of this feature (self,
+ * their direct manager, or a KPI_SCORECARD_MANAGE holder - see
+ * KpiResultService.assertCanViewSummary), so a caller without access gets a
+ * 403 here; retry is disabled and the caller is expected to just hide the
+ * summary card rather than surface an error for that case.
+ */
+export function useKpiCycleSummary(tenantId: string, employeeId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: cycleSummaryKey(tenantId, employeeId, from, to),
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/kpi-results/summary', {
+        params: { path: { tenantId }, query: { employeeId, from, to } },
+      });
+      if (error) throw error;
+      return data;
+    },
+    enabled: Boolean(tenantId && employeeId && from && to),
+    retry: false,
+  });
+}
+
 export function useAddKpiResultComment(tenantId: string, submissionId: string) {
   const queryClient = useQueryClient();
   return useMutation({

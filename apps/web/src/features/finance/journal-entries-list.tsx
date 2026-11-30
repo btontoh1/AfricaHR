@@ -61,16 +61,24 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
 
       {entries && entries.length > 0 && (
         <TableCard>
-          <Table>
+          {/* Bounds the table to its own scroll region instead of the page's
+              - a long entry list would otherwise push the horizontal
+              scrollbar (and the header) out of reach below every row,
+              requiring a scroll to the very bottom of the page just to find
+              it. Extends Table's own scroll container (via containerClassName)
+              rather than nesting a second one around it - sticky positioning
+              below needs a single unambiguous scrolling ancestor for both
+              axes, not two nested ones. */}
+          <Table containerClassName="max-h-[32rem] overflow-y-auto">
             <TableHeader>
               <TableRow>
-                <TableHead />
-                <TableHead>Date</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Organization</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Lines</TableHead>
-                <TableHead className="sticky right-0 bg-card" />
+                <TableHead className="sticky top-0 z-10 bg-card" />
+                <TableHead className="sticky top-0 z-10 bg-card">Date</TableHead>
+                <TableHead className="sticky top-0 z-10 bg-card">Description</TableHead>
+                <TableHead className="sticky top-0 z-10 bg-card">Organization</TableHead>
+                <TableHead className="sticky top-0 z-10 bg-card">Source</TableHead>
+                <TableHead className="sticky top-0 z-10 bg-card">Lines</TableHead>
+                <TableHead className="sticky top-0 right-0 z-20 bg-card" />
               </TableRow>
             </TableHeader>
             <TableBody>

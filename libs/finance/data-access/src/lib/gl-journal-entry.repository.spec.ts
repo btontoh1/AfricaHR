@@ -91,7 +91,7 @@ describe('GlJournalEntryRepository', () => {
       expect(tx.glJournalLine.findMany).toHaveBeenCalledWith({
         where: {
           tenantId: 'tenant-1',
-          journalEntry: { organizationId: 'org-1', entryDate: { gte: from, lte: to } },
+          journalEntry: { organizationId: 'org-1', entryDate: { gte: from, lte: to }, status: 'APPROVED' },
         },
         include: { account: true, journalEntry: { select: { currency: true } } },
       });
@@ -107,9 +107,21 @@ describe('GlJournalEntryRepository', () => {
       expect(tx.glJournalLine.findMany).toHaveBeenCalledWith({
         where: {
           tenantId: 'tenant-1',
-          journalEntry: { organizationId: 'org-1', entryDate: { lte: asOf } },
+          journalEntry: { organizationId: 'org-1', entryDate: { lte: asOf }, status: 'APPROVED' },
         },
         include: { account: true, journalEntry: { select: { currency: true } } },
+      });
+    });
+  });
+
+  describe('approve', () => {
+    it('sets status to APPROVED and records the approver and timestamp', async () => {
+      await repository.approve('tenant-1', 'entry-1', 'user-1');
+
+      expect(tx.glJournalEntry.update).toHaveBeenCalledWith({
+        where: { id: 'entry-1' },
+        data: { status: 'APPROVED', approvedAt: expect.any(Date), approvedBy: 'user-1' },
+        include: { lines: { include: { account: true } }, organizationUnit: true, costCenter: true },
       });
     });
   });
@@ -185,7 +197,7 @@ describe('GlJournalEntryRepository', () => {
         where: {
           tenantId: 'tenant-1',
           account: { code: '1000' },
-          journalEntry: { organizationId: 'org-1', currency: 'GHS', entryDate: { lte: statementDate } },
+          journalEntry: { organizationId: 'org-1', currency: 'GHS', entryDate: { lte: statementDate }, status: 'APPROVED' },
           OR: [{ reconciliationId: null }, { reconciliationId: 'rec-1' }],
         },
         include: {

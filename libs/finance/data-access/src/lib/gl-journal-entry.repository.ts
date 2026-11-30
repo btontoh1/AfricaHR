@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GlJournalEntrySourceType, Prisma } from '@prisma/client';
+import { GlJournalEntrySourceType, GlJournalEntryStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 import { GlAccountCode } from '@africahr/finance-domain';
 
@@ -31,6 +31,10 @@ export interface CreateJournalEntryInput {
   createdBy?: string;
   /** Only set when this entry is itself a reversal - see voidEntry below. */
   reversalOfId?: string;
+  /** Omit to take the schema default (APPROVED) - every automatic posting
+   * and every reversal does this. Only FinanceService.createManualEntry
+   * ever passes PENDING explicitly. */
+  status?: GlJournalEntryStatus;
   /** Cost-accounting dimensions - manual entries only today, see the
    * schema's own doc comment on GlJournalEntry.organizationUnitId. */
   organizationUnitId?: string;
@@ -69,6 +73,7 @@ export class GlJournalEntryRepository {
             reversalOfId: input.reversalOfId,
             organizationUnitId: input.organizationUnitId,
             costCenterId: input.costCenterId,
+            status: input.status,
             lines: {
               create: input.lines.map((line) => ({
                 tenantId,
@@ -87,6 +92,23 @@ export class GlJournalEntryRepository {
       }
       throw error;
     }
+  }
+
+  /**
+   * Sets status to APPROVED and records who/when - the only writer of
+   * those three columns. Callers (FinanceService.approveManualEntry) are
+   * responsible for every business-rule check (PENDING, not self-approved,
+   * sufficient delegated authority or admin override) before calling this;
+   * this method itself enforces nothing.
+   */
+  approve(tenantId: string, id: string, approvedBy: string): Promise<GlJournalEntryWithLines> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.glJournalEntry.update({
+        where: { id },
+        data: { status: GlJournalEntryStatus.APPROVED, approvedAt: new Date(), approvedBy },
+        include: { lines: { include: { account: true } }, organizationUnit: true, costCenter: true },
+      }),
+    );
   }
 
   findById(tenantId: string, id: string): Promise<GlJournalEntryWithLines | null> {
@@ -162,11 +184,28 @@ export class GlJournalEntryRepository {
     );
   }
 
+  /** Every PENDING manual entry in one organization - the raw material for
+   * the "pending my approval" self-service queue (see
+   * FinanceService.listPendingForSelf), filtered further there to just the
+   * ones the viewer's own delegated authority actually covers. */
+  listPending(tenantId: string, organizationId: string): Promise<GlJournalEntryWithLines[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.glJournalEntry.findMany({
+        where: { tenantId, organizationId, status: GlJournalEntryStatus.PENDING },
+        include: { lines: { include: { account: true } }, organizationUnit: true, costCenter: true },
+        orderBy: { entryDate: 'desc' },
+      }),
+    );
+  }
+
   /**
    * Every journal line whose entry falls within [from, to] (inclusive),
    * account included - the raw material FinanceReportsService aggregates
    * into a P&L/cash-flow report. Deliberately unfiltered by account type;
-   * the report layer decides which lines matter for which report.
+   * the report layer decides which lines matter for which report. Excludes
+   * PENDING entries (unapproved manual entries) - approval is a real gate
+   * on what counts as "posted" for reporting purposes, not just a sign-off
+   * trail, see GlJournalEntry.status's own schema comment.
    */
   listLinesInRange(
     tenantId: string,
@@ -179,6 +218,7 @@ export class GlJournalEntryRepository {
           journalEntry: {
             organizationId: range.organizationId,
             entryDate: { gte: range.from, lte: range.to },
+            status: GlJournalEntryStatus.APPROVED,
           },
         },
         include: { account: true, journalEntry: { select: { currency: true } } },
@@ -188,7 +228,8 @@ export class GlJournalEntryRepository {
 
   /** A balance sheet is a snapshot as of a date, not a period - every line
    * from account inception through asOf, unlike listLinesInRange's bounded
-   * window (see computeBalanceSheet's own doc comment for why). */
+   * window (see computeBalanceSheet's own doc comment for why). Excludes
+   * PENDING entries, same reasoning as listLinesInRange above. */
   listLinesUpTo(
     tenantId: string,
     query: { organizationId?: string; asOf: Date },
@@ -200,6 +241,7 @@ export class GlJournalEntryRepository {
           journalEntry: {
             organizationId: query.organizationId,
             entryDate: { lte: query.asOf },
+            status: GlJournalEntryStatus.APPROVED,
           },
         },
         include: { account: true, journalEntry: { select: { currency: true } } },
@@ -214,7 +256,9 @@ export class GlJournalEntryRepository {
    * in-progress reconciliation's own previously-cleared lines still show up
    * when its detail page is reopened). A line claimed by a *different*
    * reconciliation (necessarily an earlier, already-completed one - see
-   * BankReconciliationService) never appears here again.
+   * BankReconciliationService) never appears here again. Excludes PENDING
+   * entries - an unapproved manual entry isn't posted yet, so there's
+   * nothing to reconcile against a bank statement.
    */
   listCashLinesForReconciliation(
     tenantId: string,
@@ -229,6 +273,7 @@ export class GlJournalEntryRepository {
             organizationId: query.organizationId,
             currency: query.currency,
             entryDate: { lte: query.statementDate },
+            status: GlJournalEntryStatus.APPROVED,
           },
           OR: [{ reconciliationId: null }, { reconciliationId: query.reconciliationId }],
         },

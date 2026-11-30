@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronRight, ScrollText } from 'lucide-react';
 import { useJournalEntries } from './queries';
 import { VoidJournalEntryDialog } from './void-journal-entry-dialog';
+import { ApproveJournalEntryDialog } from './approve-journal-entry-dialog';
 import { useOrganizations } from '@/features/organizations/queries';
 import { OrganizationFilter, ALL_ORGANIZATIONS } from '@/features/reporting/organization-filter';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -75,6 +76,7 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
             <TableBody>
               {entries.map((entry) => {
                 const canVoid = entry.sourceType === 'MANUAL' && !entry.voidedAt && !entry.reversalOfId;
+                const canApprove = entry.status === 'PENDING';
                 const isExpanded = expandedId === entry.id;
                 return (
                   <Fragment key={entry.id}>
@@ -97,6 +99,7 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           <Badge variant="outline">{SOURCE_TYPE_LABELS[entry.sourceType] ?? entry.sourceType}</Badge>
+                          {entry.status === 'PENDING' && <Badge variant="warning">Pending approval</Badge>}
                           {entry.reversalOfId && <Badge variant="secondary">Reversal</Badge>}
                           {entry.voidedAt && <Badge variant="warning">Voided</Badge>}
                         </div>
@@ -118,7 +121,10 @@ export function JournalEntriesList({ tenantId }: { tenantId: string }) {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        {canVoid && <VoidJournalEntryDialog tenantId={tenantId} entryId={entry.id} />}
+                        <div className="flex justify-end gap-2">
+                          {canApprove && <ApproveJournalEntryDialog tenantId={tenantId} entryId={entry.id} />}
+                          {canVoid && <VoidJournalEntryDialog tenantId={tenantId} entryId={entry.id} />}
+                        </div>
                       </TableCell>
                     </TableRow>
                     {isExpanded && (

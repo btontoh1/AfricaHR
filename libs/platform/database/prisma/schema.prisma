@@ -2712,6 +2712,17 @@ enum GlJournalEntrySourceType {
   EXPENSE_REIMBURSED
 }
 
+/// Automatic postings (PAY_RUN_DISBURSED, CUSTOMER_INVOICE_*, ...) are
+/// always created APPROVED - they're system-generated from an already-
+/// authorized action (a disbursed pay run, a sent invoice) and were never
+/// gated by this column in the first place. Only MANUAL entries are ever
+/// created PENDING - see FinanceService.createManualEntry/approveManualEntry
+/// and the Delegation of Authority module this gates against.
+enum GlJournalEntryStatus {
+  PENDING
+  APPROVED
+}
+
 model GlJournalEntry {
   id             String                   @id @default(uuid())
   tenantId       String                   @map("tenant_id")
@@ -2747,13 +2758,21 @@ model GlJournalEntry {
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?  @map("created_by")
 
-  /// Set once this entry has gone through the (not-yet-built) approval
-  /// workflow - both null for every entry today, automatic and manual
-  /// alike. Added now as the foundation other work is expected to build on;
-  /// nothing currently sets them, so the UI shows "-" until an approve
-  /// action exists.
+  /// Who approved this entry and when - set by FinanceService.
+  /// approveManualEntry. Still null for every automatic posting (status is
+  /// already APPROVED for those at creation, with no approver to record)
+  /// and for any MANUAL entry still PENDING.
   approvedAt DateTime? @map("approved_at")
   approvedBy String?   @map("approved_by")
+
+  /// PENDING manual entries are excluded from every GL report
+  /// (listLinesInRange/listLinesUpTo in GlJournalEntryRepository) and from
+  /// bank reconciliation - approval is a real gate, not just a sign-off
+  /// trail. Defaults to APPROVED so automatic postings need no explicit
+  /// value and so this column backfills every pre-existing row (both
+  /// automatic and manual) as already-approved, rather than retroactively
+  /// vanishing them from reports the day this ships.
+  status GlJournalEntryStatus @default(APPROVED) @map("status")
 
   /// Optional cost-accounting dimensions, set on manual entries only today
   /// (automatic postings from payroll/AP/invoicing don't carry a

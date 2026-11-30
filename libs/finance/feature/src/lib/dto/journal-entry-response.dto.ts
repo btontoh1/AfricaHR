@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { GlJournalEntryStatus } from '@prisma/client';
 
 export class JournalEntryLineResponseDto {
   @ApiProperty()
@@ -42,13 +43,20 @@ export class JournalEntryResponseDto {
   @ApiProperty({ nullable: true, description: 'Set when this entry is itself the reversal of another.' })
   reversalOfId!: string | null;
 
+  @ApiProperty({
+    enum: Object.values(GlJournalEntryStatus),
+    description:
+      'PENDING manual entries are excluded from every GL report and from bank reconciliation until approved. Automatic postings are always APPROVED.',
+  })
+  status!: GlJournalEntryStatus;
+
   @ApiProperty()
   createdAt!: string;
 
   @ApiProperty({ nullable: true, description: '"System" for automatic postings, the preparer\'s name for manual entries.' })
   preparedByName!: string | null;
 
-  @ApiProperty({ nullable: true, description: 'Null until the (not yet built) approval workflow sets it.' })
+  @ApiProperty({ nullable: true, description: 'Null until approved - see status.' })
   approvedAt!: string | null;
 
   @ApiProperty({ nullable: true })

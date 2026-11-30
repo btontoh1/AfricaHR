@@ -254,6 +254,19 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         ...(hasTeamMembersReadAccess
           ? [{ label: 'Team Members', href: '/team-members', icon: UserCog }]
           : []),
+        // Visible to any tenant member: viewing who can approve what is
+        // open (DelegationOfAuthorityController has no @RequirePermissions
+        // on its read routes) - only creating/editing/deleting is admin-only,
+        // enforced within the page itself.
+        ...(isEmployeeSelfService
+          ? [
+              {
+                label: 'Delegation of Authority',
+                href: '/organizations/delegations-of-authority',
+                icon: ShieldCheck,
+              },
+            ]
+          : []),
       ],
     },
     {

@@ -1,0 +1,19 @@
+{
+  "name": "authority-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/authority/feature/src",
+  "projectType": "library",
+  "tags": ["scope:authority", "type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/authority/feature",
+        "main": "libs/authority/feature/src/index.ts",
+        "tsConfig": "libs/authority/feature/tsconfig.lib.json",
+        "assets": ["libs/authority/feature/*.md"]
+      }
+    }
+  }
+}

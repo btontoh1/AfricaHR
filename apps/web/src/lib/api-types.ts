@@ -5203,6 +5203,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/delegations-of-authority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DelegationOfAuthorityController_list"];
+        put?: never;
+        post: operations["DelegationOfAuthorityController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/delegations-of-authority/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DelegationOfAuthorityController_listForSelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/delegations-of-authority/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DelegationOfAuthorityController_findById"];
+        put?: never;
+        post?: never;
+        delete: operations["DelegationOfAuthorityController_softDelete"];
+        options?: never;
+        head?: never;
+        patch: operations["DelegationOfAuthorityController_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8742,6 +8790,54 @@ export interface components {
         AddKpiResultCommentDto: {
             /** @example Great improvement on collections this week - keep it up. */
             body: string;
+        };
+        DelegationOfAuthorityLimitDto: {
+            /** @example Expenditure approval */
+            decisionType: string;
+            /** @enum {string} */
+            authorityLevel: "NONE" | "UP_TO_LIMIT" | "UNLIMITED";
+            /** @description Required (and only used) when authorityLevel is UP_TO_LIMIT. */
+            limitAmount?: number;
+            /**
+             * @description Required (and only used) when authorityLevel is UP_TO_LIMIT.
+             * @example GHS
+             */
+            currency?: string;
+            /** @example Above the limit needs the Director's written sign-off. */
+            notes?: string;
+        };
+        CreateDelegationOfAuthorityDto: {
+            organizationId: string;
+            /** @example Director */
+            roleName: string;
+            /** @example Reviewed annually with the board. */
+            notes?: string;
+            limits: components["schemas"]["DelegationOfAuthorityLimitDto"][];
+        };
+        DelegationOfAuthorityLimitResponseDto: {
+            id: string;
+            sortOrder: number;
+            decisionType: string;
+            /** @enum {string} */
+            authorityLevel: "NONE" | "UP_TO_LIMIT" | "UNLIMITED";
+            limitAmount?: number | null;
+            currency?: string | null;
+            notes?: string | null;
+        };
+        DelegationOfAuthorityResponseDto: {
+            id: string;
+            organizationId: string;
+            roleName: string;
+            notes?: string | null;
+            limits: components["schemas"]["DelegationOfAuthorityLimitResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateDelegationOfAuthorityDto: {
+            roleName?: string;
+            notes?: string;
+            /** @description When provided, replaces the whole limit set - omit to leave the existing limits unchanged */
+            limits?: components["schemas"]["DelegationOfAuthorityLimitDto"][];
         };
     };
     responses: never;
@@ -18884,6 +18980,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiResultCommentResponseDto"];
+                };
+            };
+        };
+    };
+    DelegationOfAuthorityController_list: {
+        parameters: {
+            query: {
+                organizationId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"][];
+                };
+            };
+        };
+    };
+    DelegationOfAuthorityController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDelegationOfAuthorityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"];
+                };
+            };
+        };
+    };
+    DelegationOfAuthorityController_listForSelf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"][];
+                };
+            };
+        };
+    };
+    DelegationOfAuthorityController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"];
+                };
+            };
+        };
+    };
+    DelegationOfAuthorityController_softDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DelegationOfAuthorityController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDelegationOfAuthorityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationOfAuthorityResponseDto"];
                 };
             };
         };

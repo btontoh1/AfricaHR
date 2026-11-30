@@ -25,7 +25,11 @@ export default function EditKpiScorecardTemplatePage({ params }: { params: Promi
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Edit scorecard template" description={template.name} />
+      <PageHeader
+        title="Edit scorecard template"
+        description={template.name}
+        backHref={`/performance/kpi-scorecards?organizationId=${template.organizationId}`}
+      />
       <KpiScorecardTemplateForm tenantId={tenantId} template={template} />
     </div>
   );

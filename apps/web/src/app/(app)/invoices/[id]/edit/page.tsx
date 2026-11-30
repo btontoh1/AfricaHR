@@ -25,7 +25,7 @@ export default function EditInvoicePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Edit invoice" description={invoice.invoiceNumber} />
+      <PageHeader title="Edit invoice" description={invoice.invoiceNumber} backHref="/invoices" />
       <InvoiceForm tenantId={tenantId} invoice={invoice} />
     </div>
   );

@@ -1,0 +1,19 @@
+{
+  "name": "authority-domain",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/authority/domain/src",
+  "projectType": "library",
+  "tags": ["scope:authority", "type:domain"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/authority/domain",
+        "main": "libs/authority/domain/src/index.ts",
+        "tsConfig": "libs/authority/domain/tsconfig.lib.json",
+        "assets": ["libs/authority/domain/*.md"]
+      }
+    }
+  }
+}

@@ -103,6 +103,17 @@ export const Permission = {
   // WEEKLY_REPORT_MANAGE/WeeklyReportTemplateService.
   KPI_SCORECARD_MANAGE: 'kpi:scorecard:manage',
   KPI_SCORECARD_READ: 'kpi:scorecard:read',
+  // Who can approve what, up to what limit, per role within a company
+  // (Josh Group Connect) - deliberately its own permission rather than
+  // reusing KPI_SCORECARD_MANAGE: a tenant can define this for a role that
+  // has no KPI scorecard, and it should work whether or not the
+  // PERFORMANCE add-on is enabled at all (see DelegationOfAuthority's own
+  // schema comment). No paired READ permission - viewing who can approve
+  // what is open to any authenticated tenant member (no @RequirePermissions
+  // on those routes at all, same posture as a self-service controller),
+  // since staff need to know what they are and are not authorized to
+  // approve, not just whoever reviews them.
+  DELEGATION_OF_AUTHORITY_MANAGE: 'delegation-of-authority:manage',
   RECRUITMENT_MANAGE: 'recruitment:manage',
   RECRUITMENT_READ: 'recruitment:read',
   // Read-only — reports are computed on demand, never created/edited, so
@@ -270,6 +281,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.WEEKLY_REPORT_MANAGE,
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
+    Permission.DELEGATION_OF_AUTHORITY_MANAGE,
   ],
   [SystemRole.TENANT_ADMIN]: [
     Permission.TENANT_BRANDING_MANAGE,
@@ -312,6 +324,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.WEEKLY_REPORT_MANAGE,
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
+    Permission.DELEGATION_OF_AUTHORITY_MANAGE,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -341,6 +354,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.WEEKLY_REPORT_MANAGE,
     Permission.KPI_SCORECARD_MANAGE,
     Permission.KPI_SCORECARD_READ,
+    Permission.DELEGATION_OF_AUTHORITY_MANAGE,
   ],
   [SystemRole.PAYROLL_MANAGER]: [
     Permission.ORGANIZATION_READ,

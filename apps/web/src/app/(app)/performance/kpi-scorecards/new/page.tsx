@@ -13,7 +13,15 @@ export default function NewKpiScorecardTemplatePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="New scorecard template" description="Define the KPI lines and weights for this role." />
+      <PageHeader
+        title="New scorecard template"
+        description="Define the KPI lines and weights for this role."
+        backHref={
+          defaultOrganizationId
+            ? `/performance/kpi-scorecards?organizationId=${defaultOrganizationId}`
+            : '/performance/kpi-scorecards'
+        }
+      />
       <KpiScorecardTemplateForm tenantId={tenantId} defaultOrganizationId={defaultOrganizationId} />
     </div>
   );

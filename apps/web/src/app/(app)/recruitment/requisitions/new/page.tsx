@@ -10,7 +10,11 @@ export default function NewRequisitionPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="New requisition" description="Request approval to open a new role." />
+      <PageHeader
+        title="New requisition"
+        description="Request approval to open a new role."
+        backHref="/recruitment/requisitions"
+      />
       <CreateRequisitionForm tenantId={tenantId} />
     </div>
   );

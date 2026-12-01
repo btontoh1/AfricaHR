@@ -231,6 +231,15 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         ...(user.role === 'TENANT_ADMIN'
           ? [{ label: 'CEO Dashboard', href: '/ceo-dashboard', icon: Gauge }]
           : []),
+        // ORG_ADMIN's own-company counterpart to CEO Dashboard above -
+        // same finance/KPI/approvals/AR-AP snapshot, scoped to just their
+        // one organization (COMPANY_WORKSPACE_VIEW + assertOrganizationScope
+        // enforce that server-side). TENANT_ADMIN reaches any company's
+        // workspace via "View workspace" on that org's own detail page
+        // instead, since they have many to choose from.
+        ...(isOrgAdmin && user.organizationId
+          ? [{ label: 'Company Workspace', href: `/organizations/${user.organizationId}/workspace`, icon: LayoutDashboard }]
+          : []),
         // Every authenticated user sees this regardless of role or tenant
         // membership, same as "My Account" below - it's platform-wide
         // reference content curated by PLATFORM_ADMIN, not gated by role.

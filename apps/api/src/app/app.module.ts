@@ -27,6 +27,7 @@ import { TenantAuthModule } from './tenant-auth/tenant-auth.module';
 import { PlatformBroadcastModule } from './platform-broadcast/platform-broadcast.module';
 import { WeeklyReportReminderModule } from './weekly-report-reminder/weekly-report-reminder.module';
 import { CeoDashboardModule } from './ceo-dashboard/ceo-dashboard.module';
+import { CompanyWorkspaceModule } from './company-workspace/company-workspace.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { CeoDashboardModule } from './ceo-dashboard/ceo-dashboard.module';
     PlatformBroadcastModule,
     WeeklyReportReminderModule,
     CeoDashboardModule,
+    CompanyWorkspaceModule,
     IamFeatureModule,
     TenancyFeatureModule,
     EmployeeFeatureModule,

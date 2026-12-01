@@ -21,5 +21,6 @@ import { CeoDashboardService } from './ceo-dashboard.service';
   ],
   controllers: [CeoDashboardController],
   providers: [CeoDashboardService],
+  exports: [CeoDashboardService],
 })
 export class CeoDashboardModule {}

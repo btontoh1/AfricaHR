@@ -1980,6 +1980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/organizations/{organizationId}/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompanyWorkspaceController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/employees": {
         parameters: {
             query?: never;
@@ -6766,6 +6782,39 @@ export interface components {
         AddKpiResultCommentDto: {
             /** @example Great improvement on collections this week - keep it up. */
             body: string;
+        };
+        CompanyWorkspaceDocumentDto: {
+            id: string;
+            title: string;
+            createdAt: string;
+        };
+        CompanyWorkspaceResponseDto: {
+            organizationId: string;
+            legalName: string;
+            /** @description When this snapshot was computed */
+            generatedAt: string;
+            /** @description Start of the current-month period used for revenue/expense figures */
+            periodFrom: string;
+            /** @description End of the current-month period (now) */
+            periodTo: string;
+            /** @description Whether the Finance add-on is enabled for this tenant */
+            financeEnabled: boolean;
+            /** @description This organization only - at most one entry per currency it has activity in */
+            financial: components["schemas"]["CeoDashboardFinancialSnapshotDto"][];
+            /** @description This organization only */
+            pendingApprovals: components["schemas"]["CeoDashboardPendingApprovalDto"][];
+            /** @description Whether the Performance add-on is enabled for this tenant */
+            performanceEnabled: boolean;
+            /** @description null if no employee in this organization has a KPI result yet */
+            kpi: components["schemas"]["CeoDashboardKpiSnapshotDto"] | null;
+            /** @description Whether the Invoicing add-on is enabled for this tenant */
+            invoicingEnabled: boolean;
+            /** @description This organization only */
+            outstanding: components["schemas"]["CeoDashboardOutstandingDto"][];
+            /** @description Most recent policies visible to this organization (group-wide or organization-specific) */
+            policies: components["schemas"]["CompanyWorkspaceDocumentDto"][];
+            /** @description Most recent announcements visible to this organization (group-wide or organization-specific) */
+            announcements: components["schemas"]["CompanyWorkspaceDocumentDto"][];
         };
         FamilyMemberDto: {
             /** @enum {string} */
@@ -12955,6 +13004,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiResultCommentResponseDto"];
+                };
+            };
+        };
+    };
+    CompanyWorkspaceController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyWorkspaceResponseDto"];
                 };
             };
         };

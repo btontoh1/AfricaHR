@@ -240,6 +240,15 @@ export const Permission = {
   // owner-level view per the Josh Group Connect proposal, not something
   // meant to be delegated to HR/finance/department roles.
   CEO_DASHBOARD_VIEW: 'ceo-dashboard:view',
+  // Per-organization counterpart to CEO_DASHBOARD_VIEW - the same kind of
+  // finance/KPI/approvals/AR-AP snapshot, but for one company rather than
+  // every company at once. Granted to ORG_ADMIN as well as TENANT_ADMIN:
+  // CompanyWorkspaceController additionally calls assertOrganizationScope,
+  // which restricts ORG_ADMIN to their own organizationId, so this is the
+  // one surface where that role gets read visibility into Finance/Leave
+  // data it otherwise has no permission to see at all - deliberately
+  // narrow to this one view, not a general FINANCE_READ/LEAVE_READ grant.
+  COMPANY_WORKSPACE_VIEW: 'company-workspace:view',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -342,6 +351,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.DELEGATION_OF_AUTHORITY_MANAGE,
     Permission.HR_CASE_RECORD_MANAGE,
     Permission.CEO_DASHBOARD_VIEW,
+    Permission.COMPANY_WORKSPACE_VIEW,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -418,6 +428,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.INVOICING_READ,
     Permission.AP_MANAGE,
     Permission.AP_READ,
+    Permission.COMPANY_WORKSPACE_VIEW,
   ],
   // Scoped to one OrganizationUnit (assertOrganizationUnitScope), narrower
   // than ORG_ADMIN above. ORGANIZATION_READ is needed to resolve their own

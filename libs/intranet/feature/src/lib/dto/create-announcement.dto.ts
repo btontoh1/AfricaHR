@@ -57,4 +57,12 @@ export class CreateAnnouncementDto {
   @IsOptional()
   @IsBoolean()
   pinned?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Important posts that need an explicit "I confirm I\'ve read this" action instead of being marked read just by opening them.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  requiresAcknowledgement?: boolean;
 }

@@ -60,6 +60,7 @@ export function CreateAnnouncementDialog({ tenantId }: { tenantId: string }) {
     isUnitAdmin ? (session.organizationUnitId ?? '') : '',
   );
   const [pinned, setPinned] = useState(false);
+  const [requiresAcknowledgement, setRequiresAcknowledgement] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const createAnnouncement = useCreateAnnouncement(tenantId);
 
@@ -71,6 +72,7 @@ export function CreateAnnouncementDialog({ tenantId }: { tenantId: string }) {
     setOrganizationId('');
     setOrganizationUnitId(isUnitAdmin ? (session.organizationUnitId ?? '') : '');
     setPinned(false);
+    setRequiresAcknowledgement(false);
   }
 
   async function handleSubmit() {
@@ -100,6 +102,7 @@ export function CreateAnnouncementDialog({ tenantId }: { tenantId: string }) {
         organizationId: audienceScope === 'ORGANIZATION' ? organizationId : undefined,
         organizationUnitId: audienceScope === 'ORGANIZATION_UNIT' ? organizationUnitId : undefined,
         pinned,
+        requiresAcknowledgement,
         attachmentFileName: file ? file.name : undefined,
         attachmentContentType: file ? (file.type as ContentType) : undefined,
       });
@@ -207,6 +210,16 @@ export function CreateAnnouncementDialog({ tenantId }: { tenantId: string }) {
             <Checkbox id="pinned" checked={pinned} onCheckedChange={(checked) => setPinned(checked === true)} />
             <Label htmlFor="pinned" className="font-normal">
               Pin this post to the top of the feed
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="requiresAcknowledgement"
+              checked={requiresAcknowledgement}
+              onCheckedChange={(checked) => setRequiresAcknowledgement(checked === true)}
+            />
+            <Label htmlFor="requiresAcknowledgement" className="font-normal">
+              Requires confirmation - members must explicitly confirm they've read it
             </Label>
           </div>
         </div>

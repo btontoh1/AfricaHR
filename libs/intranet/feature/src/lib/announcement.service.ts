@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Announcement } from '@prisma/client';
 import { isInAudience, validateAudience } from '@africahr/intranet-domain';
 import {
@@ -13,9 +14,29 @@ import { AuditService } from '@africahr/platform-audit';
 import { StorageService } from '@africahr/platform-storage';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { CreateAnnouncementResponseDto } from './dto/create-announcement-response.dto';
+import { AnnouncementReadResponseDto } from './dto/announcement-read-response.dto';
 
 export interface AnnouncementWithReadFlag extends Announcement {
   isRead?: boolean;
+}
+
+// EventEmitterModule.forRoot() is registered @Global() in platform-core, so
+// EventEmitter2 can be injected here with no module import - the listener
+// living in notifications-feature is the only reason this event exists at
+// all (scope:intranet can't depend on scope:notifications directly; see
+// eslint.config.mjs). The event name must match
+// AnnouncementNotificationListener's @OnEvent string literally - there's no
+// shared type to enforce it at compile time across that boundary.
+export const ANNOUNCEMENT_CREATED_EVENT = 'intranet.announcement.created';
+
+export interface AnnouncementCreatedEvent {
+  tenantId: string;
+  announcementId: string;
+  title: string;
+  audienceScope: Announcement['audienceScope'];
+  organizationId: string | null;
+  organizationUnitId: string | null;
+  actorUserId: string | null;
 }
 
 @Injectable()
@@ -26,6 +47,7 @@ export class AnnouncementService {
     private readonly employees: IntranetEmployeeRepository,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async create(tenantId: string, dto: CreateAnnouncementDto, actor: RequestUser): Promise<CreateAnnouncementResponseDto> {
@@ -82,6 +104,7 @@ export class AnnouncementService {
       organizationId: dto.organizationId,
       organizationUnitId: dto.organizationUnitId,
       pinned: dto.pinned,
+      requiresAcknowledgement: dto.requiresAcknowledgement,
       createdBy: actor.sub,
     });
 
@@ -94,11 +117,35 @@ export class AnnouncementService {
       metadata: { title: dto.title, audienceScope: dto.audienceScope },
     });
 
+    this.eventEmitter.emit(ANNOUNCEMENT_CREATED_EVENT, {
+      tenantId,
+      announcementId: announcement.id,
+      title: dto.title,
+      audienceScope: dto.audienceScope,
+      organizationId: dto.organizationId ?? null,
+      organizationUnitId: dto.organizationUnitId ?? null,
+      actorUserId: actor.sub,
+    } satisfies AnnouncementCreatedEvent);
+
     return { announcementId: announcement.id, uploadUrl };
   }
 
   listAll(tenantId: string): Promise<Announcement[]> {
     return this.announcements.listAll(tenantId);
+  }
+
+  async listReads(tenantId: string, id: string): Promise<AnnouncementReadResponseDto[]> {
+    const announcement = await this.announcements.findById(tenantId, id);
+    if (!announcement) {
+      throw new NotFoundException(`Announcement "${id}" not found`);
+    }
+    const rows = await this.reads.listForAnnouncement(tenantId, id);
+    return rows.map((row) => ({
+      employeeId: row.employee.id,
+      firstName: row.employee.firstName,
+      lastName: row.employee.lastName,
+      readAt: row.readAt.toISOString(),
+    }));
   }
 
   async setPinned(tenantId: string, id: string, pinned: boolean, actor: RequestUser): Promise<Announcement> {

@@ -4899,6 +4899,22 @@ export interface paths {
         patch: operations["AnnouncementController_setPinned"];
         trace?: never;
     };
+    "/api/tenants/{tenantId}/announcements/{id}/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnnouncementController_listReads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/announcements/{id}/attachment-view-url": {
         parameters: {
             query?: never;
@@ -8642,6 +8658,7 @@ export interface components {
             organizationId?: string | null;
             organizationUnitId?: string | null;
             pinned: boolean;
+            requiresAcknowledgement: boolean;
             createdAt: string;
             updatedAt: string;
             isRead?: boolean;
@@ -8669,6 +8686,8 @@ export interface components {
             organizationUnitId?: string;
             /** @description Pinned posts sort first in every feed. */
             pinned?: boolean;
+            /** @description Important posts that need an explicit "I confirm I've read this" action instead of being marked read just by opening them. */
+            requiresAcknowledgement?: boolean;
         };
         CreateAnnouncementResponseDto: {
             announcementId: string;
@@ -8677,6 +8696,12 @@ export interface components {
         };
         SetAnnouncementPinnedDto: {
             pinned: boolean;
+        };
+        AnnouncementReadResponseDto: {
+            employeeId: string;
+            firstName: string;
+            lastName: string;
+            readAt: string;
         };
         WeeklyReportTemplateResponseDto: {
             organizationUnitId: string;
@@ -18449,6 +18474,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnouncementResponseDto"];
+                };
+            };
+        };
+    };
+    AnnouncementController_listReads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementReadResponseDto"][];
                 };
             };
         };

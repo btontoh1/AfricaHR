@@ -59,6 +59,19 @@ export function useSetAnnouncementPinned(tenantId: string) {
   });
 }
 
+export function useAnnouncementReads(tenantId: string, id: string) {
+  return useQuery({
+    queryKey: ['intranet-announcement-reads', tenantId, id] as const,
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/announcements/{id}/reads', {
+        params: { path: { tenantId, id } },
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useAnnouncementAttachmentViewUrl(tenantId: string) {
   return useMutation({
     mutationFn: async (id: string) => {

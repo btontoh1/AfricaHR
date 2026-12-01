@@ -22,13 +22,23 @@ export function MyAnnouncementsFeed({ tenantId }: { tenantId: string }) {
   const markRead = useMarkAnnouncementRead(tenantId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  function handleExpand(id: string, isRead: boolean | undefined) {
+  function handleExpand(id: string, isRead: boolean | undefined, requiresAcknowledgement: boolean) {
     const next = expandedId === id ? null : id;
     setExpandedId(next);
-    // Opening a post is what "reads" it - no separate acknowledgement step,
-    // unlike Policy's explicit "I have read this" button.
-    if (next && !isRead) {
+    // Opening a post is what "reads" it - no separate acknowledgement step -
+    // UNLESS the post requires confirmation, in which case it follows
+    // Policy's explicit "I have read this" button instead (see the
+    // handleAcknowledge button below).
+    if (next && !isRead && !requiresAcknowledgement) {
       markRead.mutate(id);
+    }
+  }
+
+  async function handleAcknowledge(id: string) {
+    try {
+      await markRead.mutateAsync(id);
+    } catch (ackError) {
+      toast.error(getApiErrorMessage(ackError, 'Failed to record that you read this'));
     }
   }
 
@@ -61,7 +71,7 @@ export function MyAnnouncementsFeed({ tenantId }: { tenantId: string }) {
           <button
             key={announcement.id}
             type="button"
-            onClick={() => handleExpand(announcement.id, announcement.isRead)}
+            onClick={() => handleExpand(announcement.id, announcement.isRead, announcement.requiresAcknowledgement)}
             className={cn(
               'w-full rounded-lg border p-4 text-left transition-colors',
               !announcement.isRead && 'border-primary/40 bg-primary/5',
@@ -74,7 +84,12 @@ export function MyAnnouncementsFeed({ tenantId }: { tenantId: string }) {
                     <Pin className="size-3" /> Pinned
                   </Badge>
                 )}
-                {!announcement.isRead && <Badge>New</Badge>}
+                {announcement.requiresAcknowledgement && (
+                  <Badge variant={announcement.isRead ? 'secondary' : 'outline'}>
+                    {announcement.isRead ? 'Confirmed' : 'Confirmation required'}
+                  </Badge>
+                )}
+                {!announcement.isRead && !announcement.requiresAcknowledgement && <Badge>New</Badge>}
                 <p className="font-medium">{announcement.title}</p>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -94,6 +109,18 @@ export function MyAnnouncementsFeed({ tenantId }: { tenantId: string }) {
                     }}
                   >
                     View {announcement.attachmentFileName}
+                  </Button>
+                )}
+                {announcement.requiresAcknowledgement && !announcement.isRead && (
+                  <Button
+                    size="sm"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleAcknowledge(announcement.id);
+                    }}
+                    disabled={markRead.isPending}
+                  >
+                    I confirm I've read this
                   </Button>
                 )}
               </div>

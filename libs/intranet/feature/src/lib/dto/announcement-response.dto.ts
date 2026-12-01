@@ -10,6 +10,7 @@ export class AnnouncementResponseDto {
   @ApiPropertyOptional({ nullable: true }) organizationId?: string | null;
   @ApiPropertyOptional({ nullable: true }) organizationUnitId?: string | null;
   @ApiProperty() pinned!: boolean;
+  @ApiProperty() requiresAcknowledgement!: boolean;
   @ApiProperty() createdAt!: string;
   @ApiProperty() updatedAt!: string;
   /** Present only when the caller requested it from a self-service route - whether THEY have read this post. */

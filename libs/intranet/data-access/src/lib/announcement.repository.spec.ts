@@ -55,6 +55,7 @@ describe('AnnouncementRepository', () => {
           organizationId: undefined,
           organizationUnitId: undefined,
           pinned: false,
+          requiresAcknowledgement: false,
           createdBy: 'actor-1',
           updatedBy: 'actor-1',
         },

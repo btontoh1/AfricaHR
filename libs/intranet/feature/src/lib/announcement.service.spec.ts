@@ -9,7 +9,8 @@ import {
   IntranetEligibleEmployee,
   IntranetEmployeeRepository,
 } from '@africahr/intranet-data-access';
-import { AnnouncementService } from './announcement.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AnnouncementService, ANNOUNCEMENT_CREATED_EVENT } from './announcement.service';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 
 describe('AnnouncementService', () => {
@@ -19,6 +20,7 @@ describe('AnnouncementService', () => {
   let employees: jest.Mocked<IntranetEmployeeRepository>;
   let storage: jest.Mocked<StorageService>;
   let audit: jest.Mocked<AuditService>;
+  let eventEmitter: jest.Mocked<EventEmitter2>;
 
   const employee: IntranetEligibleEmployee = {
     id: 'employee-1',
@@ -56,6 +58,7 @@ describe('AnnouncementService', () => {
       organizationId: null,
       organizationUnitId: null,
       pinned: false,
+      requiresAcknowledgement: false,
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
@@ -89,6 +92,7 @@ describe('AnnouncementService', () => {
       findOne: jest.fn(),
       create: jest.fn(),
       listAnnouncementIdsReadByEmployee: jest.fn(),
+      listForAnnouncement: jest.fn(),
     } as unknown as jest.Mocked<AnnouncementReadRepository>;
 
     employees = {
@@ -103,7 +107,9 @@ describe('AnnouncementService', () => {
 
     audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as jest.Mocked<AuditService>;
 
-    service = new AnnouncementService(announcements, reads, employees, storage, audit);
+    eventEmitter = { emit: jest.fn() } as unknown as jest.Mocked<EventEmitter2>;
+
+    service = new AnnouncementService(announcements, reads, employees, storage, audit, eventEmitter);
   });
 
   describe('create', () => {
@@ -171,6 +177,23 @@ describe('AnnouncementService', () => {
       expect(result.uploadUrl).toBeUndefined();
       expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'intranet.announcement_published', resourceId: 'announcement-1' }),
+      );
+    });
+
+    it('emits a created event so notifications-feature can notify the audience', async () => {
+      announcements.create.mockResolvedValue(makeAnnouncement());
+
+      await service.create('tenant-1', makeDto(), makeActor());
+
+      expect(eventEmitter.emit).toHaveBeenCalledWith(
+        ANNOUNCEMENT_CREATED_EVENT,
+        expect.objectContaining({
+          tenantId: 'tenant-1',
+          announcementId: 'announcement-1',
+          title: 'Office closed Friday',
+          audienceScope: 'TENANT',
+          actorUserId: 'actor-1',
+        }),
       );
     });
   });
@@ -255,6 +278,35 @@ describe('AnnouncementService', () => {
       await service.markRead('tenant-1', 'user-1', 'announcement-1');
 
       expect(reads.create).toHaveBeenCalledWith('tenant-1', 'announcement-1', 'employee-1');
+    });
+  });
+
+  describe('listReads', () => {
+    it('rejects an unknown announcement', async () => {
+      announcements.findById.mockResolvedValue(null);
+
+      await expect(service.listReads('tenant-1', 'announcement-9')).rejects.toThrow(NotFoundException);
+      expect(reads.listForAnnouncement).not.toHaveBeenCalled();
+    });
+
+    it('maps read rows to the response shape', async () => {
+      announcements.findById.mockResolvedValue(makeAnnouncement());
+      reads.listForAnnouncement.mockResolvedValue([
+        {
+          id: 'read-1',
+          tenantId: 'tenant-1',
+          announcementId: 'announcement-1',
+          employeeId: 'employee-1',
+          readAt: new Date('2026-01-01T00:00:00.000Z'),
+          employee: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu' },
+        },
+      ]);
+
+      const result = await service.listReads('tenant-1', 'announcement-1');
+
+      expect(result).toEqual([
+        { employeeId: 'employee-1', firstName: 'Ama', lastName: 'Owusu', readAt: '2026-01-01T00:00:00.000Z' },
+      ]);
     });
   });
 });

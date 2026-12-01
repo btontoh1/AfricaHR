@@ -12,6 +12,7 @@ export interface CreateAnnouncementInput {
   organizationId?: string | null;
   organizationUnitId?: string | null;
   pinned?: boolean;
+  requiresAcknowledgement?: boolean;
   createdBy?: string;
 }
 
@@ -39,6 +40,7 @@ export class AnnouncementRepository {
           organizationId: input.organizationId,
           organizationUnitId: input.organizationUnitId,
           pinned: input.pinned ?? false,
+          requiresAcknowledgement: input.requiresAcknowledgement ?? false,
           createdBy: input.createdBy,
           updatedBy: input.createdBy,
         },

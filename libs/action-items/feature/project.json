@@ -1,0 +1,19 @@
+{
+  "name": "action-items-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/action-items/feature/src",
+  "projectType": "library",
+  "tags": ["scope:action-items", "type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/action-items/feature",
+        "main": "libs/action-items/feature/src/index.ts",
+        "tsConfig": "libs/action-items/feature/tsconfig.lib.json",
+        "assets": ["libs/action-items/feature/*.md"]
+      }
+    }
+  }
+}

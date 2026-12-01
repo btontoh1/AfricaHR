@@ -6,6 +6,7 @@ import { KpiResultService } from '@africahr/kpi-feature';
 import { LeaveRequestRepository } from '@africahr/leave-data-access';
 import { CustomerInvoiceRepository } from '@africahr/invoicing-data-access';
 import { VendorBillRepository } from '@africahr/ap-data-access';
+import { ActionItemRepository } from '@africahr/action-items-data-access';
 import { RequestUser, SystemRole } from '@africahr/platform-auth';
 import { CeoDashboardService } from './ceo-dashboard.service';
 
@@ -19,6 +20,7 @@ describe('CeoDashboardService', () => {
   let leaveRequests: jest.Mocked<LeaveRequestRepository>;
   let customerInvoices: jest.Mocked<CustomerInvoiceRepository>;
   let vendorBills: jest.Mocked<VendorBillRepository>;
+  let actionItems: jest.Mocked<ActionItemRepository>;
 
   const actor: RequestUser = {
     sub: 'actor-1',
@@ -55,6 +57,7 @@ describe('CeoDashboardService', () => {
     leaveRequests = { list: jest.fn() } as unknown as jest.Mocked<LeaveRequestRepository>;
     customerInvoices = { list: jest.fn() } as unknown as jest.Mocked<CustomerInvoiceRepository>;
     vendorBills = { list: jest.fn() } as unknown as jest.Mocked<VendorBillRepository>;
+    actionItems = { listOverdueForOrganizations: jest.fn().mockResolvedValue([]) } as unknown as jest.Mocked<ActionItemRepository>;
 
     service = new CeoDashboardService(
       prisma as unknown as PrismaService,
@@ -65,6 +68,7 @@ describe('CeoDashboardService', () => {
       leaveRequests,
       customerInvoices,
       vendorBills,
+      actionItems,
     );
   });
 
@@ -234,5 +238,43 @@ describe('CeoDashboardService', () => {
     vendorBills.list.mockResolvedValue([]);
 
     await expect(service.getSummary('tenant-1', actor)).resolves.toMatchObject({ financial: [] });
+  });
+
+  it('lists overdue action items across all organizations', async () => {
+    addOns.isEnabled.mockResolvedValue(false);
+    leaveRequests.list.mockResolvedValue([]);
+    vendorBills.list.mockResolvedValue([]);
+    actionItems.listOverdueForOrganizations.mockResolvedValue([
+      {
+        id: 'action-1',
+        organizationId: 'org-1',
+        title: 'Renew lease',
+        dueDate: new Date('2026-11-01T00:00:00.000Z'),
+        assignedTo: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu' },
+      } as never,
+    ]);
+
+    const result = await service.getSummary('tenant-1', actor);
+
+    expect(actionItems.listOverdueForOrganizations).toHaveBeenCalledWith('tenant-1', ['org-1']);
+    expect(result.overdueActionItems).toEqual([
+      {
+        id: 'action-1',
+        organizationId: 'org-1',
+        title: 'Renew lease',
+        assignedToName: 'Ama Owusu',
+        dueDate: '2026-11-01T00:00:00.000Z',
+        linkPath: '/action-items?organizationId=org-1',
+      },
+    ]);
+  });
+
+  it('degrades overdueActionItems to empty instead of throwing when the repository call fails', async () => {
+    addOns.isEnabled.mockResolvedValue(false);
+    leaveRequests.list.mockResolvedValue([]);
+    vendorBills.list.mockResolvedValue([]);
+    actionItems.listOverdueForOrganizations.mockRejectedValue(new Error('boom'));
+
+    await expect(service.getSummary('tenant-1', actor)).resolves.toMatchObject({ overdueActionItems: [] });
   });
 });

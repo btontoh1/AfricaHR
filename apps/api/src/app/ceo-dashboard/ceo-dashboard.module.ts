@@ -6,6 +6,7 @@ import { KpiFeatureModule } from '@africahr/kpi-feature';
 import { LeaveDataAccessModule } from '@africahr/leave-data-access';
 import { InvoicingDataAccessModule } from '@africahr/invoicing-data-access';
 import { ApDataAccessModule } from '@africahr/ap-data-access';
+import { ActionItemsDataAccessModule } from '@africahr/action-items-data-access';
 import { CeoDashboardController } from './ceo-dashboard.controller';
 import { CeoDashboardService } from './ceo-dashboard.service';
 
@@ -18,6 +19,7 @@ import { CeoDashboardService } from './ceo-dashboard.service';
     LeaveDataAccessModule,
     InvoicingDataAccessModule,
     ApDataAccessModule,
+    ActionItemsDataAccessModule,
   ],
   controllers: [CeoDashboardController],
   providers: [CeoDashboardService],

@@ -38,6 +38,17 @@ export class CeoDashboardKpiSnapshotDto {
   employeeCount!: number;
 }
 
+export class CeoDashboardOverdueActionItemDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() organizationId!: string;
+  @ApiProperty() title!: string;
+  @ApiProperty({ description: 'The employee responsible for this action' })
+  assignedToName!: string;
+  @ApiProperty() dueDate!: string;
+  @ApiProperty({ description: 'Frontend route where this can be acted on' })
+  linkPath!: string;
+}
+
 export class CeoDashboardOutstandingDto {
   @ApiProperty() organizationId!: string;
   @ApiProperty() currency!: string;
@@ -79,4 +90,10 @@ export class CeoDashboardResponseDto {
   invoicingEnabled!: boolean;
   @ApiProperty({ type: [CeoDashboardOutstandingDto] })
   outstanding!: CeoDashboardOutstandingDto[];
+
+  @ApiProperty({
+    type: [CeoDashboardOverdueActionItemDto],
+    description: 'Open action-register items past their due date, across every organization - the "approvals and follow-ups" register',
+  })
+  overdueActionItems!: CeoDashboardOverdueActionItemDto[];
 }

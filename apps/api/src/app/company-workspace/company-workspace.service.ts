@@ -61,13 +61,15 @@ export class CompanyWorkspaceService {
         ])
       : [[], []];
 
-    const [allLeaveApprovals, allKpiSnapshot, allOutstanding, recentPolicies, recentAnnouncements] = await Promise.all([
-      this.ceoDashboard.safePendingLeaveApprovals(tenantId),
-      performanceEnabled ? this.ceoDashboard.safeKpiSnapshot(tenantId, actor) : Promise.resolve([]),
-      this.ceoDashboard.safeOutstanding(tenantId, invoicingEnabled),
-      this.safeRecentPolicies(tenantId, organizationId),
-      this.safeRecentAnnouncements(tenantId, organizationId),
-    ]);
+    const [allLeaveApprovals, allKpiSnapshot, allOutstanding, recentPolicies, recentAnnouncements, overdueActionItems] =
+      await Promise.all([
+        this.ceoDashboard.safePendingLeaveApprovals(tenantId),
+        performanceEnabled ? this.ceoDashboard.safeKpiSnapshot(tenantId, actor) : Promise.resolve([]),
+        this.ceoDashboard.safeOutstanding(tenantId, invoicingEnabled),
+        this.safeRecentPolicies(tenantId, organizationId),
+        this.safeRecentAnnouncements(tenantId, organizationId),
+        this.ceoDashboard.safeOverdueActionItems(tenantId, [organizationId]),
+      ]);
 
     const leaveApprovals = allLeaveApprovals.filter((approval) => approval.organizationId === organizationId);
     const kpi = allKpiSnapshot.find((row) => row.organizationId === organizationId) ?? null;
@@ -88,6 +90,7 @@ export class CompanyWorkspaceService {
       outstanding,
       policies: recentPolicies,
       announcements: recentAnnouncements,
+      overdueActionItems,
     };
   }
 

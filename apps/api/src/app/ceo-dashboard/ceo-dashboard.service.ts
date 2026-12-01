@@ -8,6 +8,7 @@ import { KpiResultService } from '@africahr/kpi-feature';
 import { LeaveRequestRepository } from '@africahr/leave-data-access';
 import { CustomerInvoiceRepository } from '@africahr/invoicing-data-access';
 import { VendorBillRepository } from '@africahr/ap-data-access';
+import { ActionItemRepository } from '@africahr/action-items-data-access';
 import { RequestUser } from '@africahr/platform-auth';
 import { CeoDashboardResponseDto } from './dto/ceo-dashboard-response.dto';
 
@@ -46,6 +47,7 @@ export class CeoDashboardService {
     private readonly leaveRequests: LeaveRequestRepository,
     private readonly customerInvoices: CustomerInvoiceRepository,
     private readonly vendorBills: VendorBillRepository,
+    private readonly actionItems: ActionItemRepository,
   ) {}
 
   async getSummary(tenantId: string, actor: RequestUser): Promise<CeoDashboardResponseDto> {
@@ -79,6 +81,11 @@ export class CeoDashboardService {
 
     const outstanding = await this.safeOutstanding(tenantId, invoicingEnabled);
 
+    const overdueActionItems = await this.safeOverdueActionItems(
+      tenantId,
+      organizations.map((org) => org.id),
+    );
+
     return {
       generatedAt: now.toISOString(),
       periodFrom: periodFrom.toISOString(),
@@ -91,7 +98,28 @@ export class CeoDashboardService {
       kpiSnapshot,
       invoicingEnabled,
       outstanding,
+      overdueActionItems,
     };
+  }
+
+  async safeOverdueActionItems(
+    tenantId: string,
+    organizationIds: string[],
+  ): Promise<CeoDashboardResponseDto['overdueActionItems']> {
+    try {
+      const items = await this.actionItems.listOverdueForOrganizations(tenantId, organizationIds);
+      return items.map((item) => ({
+        id: item.id,
+        organizationId: item.organizationId,
+        title: item.title,
+        assignedToName: `${item.assignedTo.firstName} ${item.assignedTo.lastName}`,
+        dueDate: item.dueDate.toISOString(),
+        linkPath: `/action-items?organizationId=${item.organizationId}`,
+      }));
+    } catch (error) {
+      this.logger.warn(`Failed to list overdue action items: ${(error as Error).message}`);
+      return [];
+    }
   }
 
   async safeFinancialSnapshot(

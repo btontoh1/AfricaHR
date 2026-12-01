@@ -528,6 +528,7 @@ model Organization {
   /// Delegation-of-authority entries defined for roles within this company -
   /// see DelegationOfAuthority.organizationId.
   delegationsOfAuthority  DelegationOfAuthority[]
+  actionItems             ActionItem[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -938,6 +939,7 @@ model Employee {
   kpiScorecardAssignments       KpiScorecardAssignment[]
   kpiWeeklySubmissions          KpiWeeklySubmission[]
   hrCaseRecords                 HrCaseRecord[]
+  assignedActionItems           ActionItem[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -3976,4 +3978,50 @@ model HrCaseRecordAccessGrant {
   @@index([tenantId])
   @@index([caseRecordId])
   @@map("hr_case_record_access_grants")
+}
+
+// ---------------------------------------------------------------------------
+// Action Register (Josh Group Connect) - "approvals and follow-ups"
+// ---------------------------------------------------------------------------
+
+enum ActionItemStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+/// A general-purpose follow-up ("track requests, responsible officers,
+/// deadlines ... overdue actions" per the Josh Group Connect proposal) -
+/// deliberately standalone, not a wrapper around the Finance journal-entry
+/// approval gate or Leave requests, both of which already have their own
+/// pending-approval surfaces on the CEO Dashboard/Company Workspace.
+/// "Overdue" is never stored - it's always computed as
+/// (status == OPEN && dueDate < now), same reasoning as not storing a
+/// derived value anywhere else in this schema.
+model ActionItem {
+  id                   String           @id @default(uuid())
+  tenantId             String           @map("tenant_id")
+  /// Every action item belongs to one company - company-level visibility,
+  /// same scoping as CompanyWorkspaceController's assertOrganizationScope.
+  organizationId       String           @map("organization_id")
+  title                String
+  description          String?
+  assignedToEmployeeId String           @map("assigned_to_employee_id")
+  dueDate              DateTime         @map("due_date")
+  status               ActionItemStatus @default(OPEN)
+  completedAt          DateTime?        @map("completed_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  assignedTo   Employee     @relation(fields: [assignedToEmployeeId], references: [id])
+
+  @@index([tenantId])
+  @@index([organizationId])
+  @@index([assignedToEmployeeId])
+  @@map("action_items")
 }

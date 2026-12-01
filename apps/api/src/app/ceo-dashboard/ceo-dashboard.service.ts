@@ -114,7 +114,7 @@ export class CeoDashboardService {
         title: item.title,
         assignedToName: `${item.assignedTo.firstName} ${item.assignedTo.lastName}`,
         dueDate: item.dueDate.toISOString(),
-        linkPath: '/action-items',
+        linkPath: `/action-items?organizationId=${item.organizationId}`,
       }));
     } catch (error) {
       this.logger.warn(`Failed to list overdue action items: ${(error as Error).message}`);

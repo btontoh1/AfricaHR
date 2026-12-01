@@ -264,7 +264,7 @@ describe('CeoDashboardService', () => {
         title: 'Renew lease',
         assignedToName: 'Ama Owusu',
         dueDate: '2026-11-01T00:00:00.000Z',
-        linkPath: '/action-items',
+        linkPath: '/action-items?organizationId=org-1',
       },
     ]);
   });

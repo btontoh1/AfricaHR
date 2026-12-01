@@ -71,6 +71,7 @@ import {
   Gauge,
   ShieldAlert,
   CheckCircle2,
+  ListTodo,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/session';
 
@@ -216,6 +217,10 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // member regardless of this flag.
   const hasHrCaseRecordAccess =
     isTenantMember && (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER');
+  // Matches Permission.ACTION_ITEM_MANAGE exactly - company level only for
+  // now (TENANT_ADMIN manages any company, ORG_ADMIN only their own).
+  // Unlike hasEmployeesAccess, HR_MANAGER/UNIT_ADMIN/etc hold neither.
+  const hasActionItemAdminAccess = isTenantMember && (user.role === 'TENANT_ADMIN' || isOrgAdmin);
 
   const groups: NavGroup[] = [
     {
@@ -306,6 +311,15 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         // they have been named on a case record's access grant.
         ...(isEmployeeSelfService
           ? [{ label: 'Shared With Me', href: '/hr-case-records/shared-with-me', icon: ShieldAlert }]
+          : []),
+        ...(hasActionItemAdminAccess
+          ? [{ label: 'Action Register', href: '/action-items', icon: ListTodo }]
+          : []),
+        // Visible to every tenant member - whatever is assigned to their
+        // own employee record, regardless of whether they can manage the
+        // register itself (see hasActionItemAdminAccess above).
+        ...(isEmployeeSelfService
+          ? [{ label: 'My Actions', href: '/action-items/mine', icon: ListTodo }]
           : []),
       ],
     },

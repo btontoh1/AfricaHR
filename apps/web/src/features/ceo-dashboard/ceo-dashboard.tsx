@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, Banknote, CheckCircle2, Gauge, Receipt } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Banknote, CheckCircle2, Gauge, ListTodo, Receipt } from 'lucide-react';
 import { useCeoDashboard } from './queries';
 import { useOrganizations } from '@/features/organizations/queries';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -210,6 +210,33 @@ export function CeoDashboard({ tenantId }: { tenantId: string }) {
         )}
         {!data.invoicingEnabled && (
           <p className="text-xs text-muted-foreground">Enable the Invoicing add-on to see receivables here.</p>
+        )}
+      </Section>
+
+      <Section title="Overdue action items" icon={ListTodo} source="Action Register">
+        {data.overdueActionItems.length === 0 ? (
+          <EmptyState icon={ListTodo} title="Nothing overdue" description="Open action items past their due date will show up here." />
+        ) : (
+          <div className="space-y-2">
+            {data.overdueActionItems.map((item) => (
+              <Link
+                key={item.id}
+                href={item.linkPath}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm transition-colors hover:bg-muted/50"
+              >
+                <div className="flex items-center gap-3">
+                  <Badge variant="destructive">{organizationName(item.organizationId)}</Badge>
+                  <div>
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Assigned to {item.assignedToName} · due {new Date(item.dueDate).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            ))}
+          </div>
         )}
       </Section>
     </div>

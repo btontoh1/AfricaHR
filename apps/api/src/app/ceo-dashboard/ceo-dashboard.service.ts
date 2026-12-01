@@ -27,6 +27,11 @@ import { CeoDashboardResponseDto } from './dto/ceo-dashboard-response.dto';
  * Each section degrades independently (try/catch -> empty/null + log),
  * same posture as PlatformDashboardService - one module's failure or
  * disabled add-on should never blank out the rest of the screen.
+ *
+ * The safeXxx methods are public (not just an internal implementation
+ * detail of getSummary) so CompanyWorkspaceService can reuse the exact
+ * same per-organization aggregation for its single-company view, filtered
+ * down to one organizationId, rather than duplicating this logic.
  */
 @Injectable()
 export class CeoDashboardService {
@@ -89,7 +94,7 @@ export class CeoDashboardService {
     };
   }
 
-  private async safeFinancialSnapshot(
+  async safeFinancialSnapshot(
     tenantId: string,
     organizations: { id: string }[],
     periodFrom: Date,
@@ -124,7 +129,7 @@ export class CeoDashboardService {
     }
   }
 
-  private async safePendingFinanceApprovals(
+  async safePendingFinanceApprovals(
     tenantId: string,
     organizations: { id: string }[],
   ): Promise<CeoDashboardResponseDto['pendingApprovals']> {
@@ -146,7 +151,7 @@ export class CeoDashboardService {
     }
   }
 
-  private async safePendingLeaveApprovals(tenantId: string): Promise<CeoDashboardResponseDto['pendingApprovals']> {
+  async safePendingLeaveApprovals(tenantId: string): Promise<CeoDashboardResponseDto['pendingApprovals']> {
     try {
       const pending = await this.leaveRequests.list(tenantId, { status: LeaveRequestStatus.PENDING });
       if (pending.length === 0) {
@@ -183,7 +188,7 @@ export class CeoDashboardService {
     }
   }
 
-  private async safeKpiSnapshot(tenantId: string, actor: RequestUser): Promise<CeoDashboardResponseDto['kpiSnapshot']> {
+  async safeKpiSnapshot(tenantId: string, actor: RequestUser): Promise<CeoDashboardResponseDto['kpiSnapshot']> {
     try {
       const entries = await this.kpiResults.getDashboard(tenantId, actor, undefined, 1);
       const employeeIds = [...new Set(entries.map((entry) => entry.employeeId))];
@@ -224,7 +229,7 @@ export class CeoDashboardService {
     }
   }
 
-  private async safeOutstanding(
+  async safeOutstanding(
     tenantId: string,
     invoicingEnabled: boolean,
   ): Promise<CeoDashboardResponseDto['outstanding']> {

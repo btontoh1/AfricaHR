@@ -5,7 +5,7 @@ class CeoDashboardOrganizationDto {
   @ApiProperty() legalName!: string;
 }
 
-class CeoDashboardFinancialSnapshotDto {
+export class CeoDashboardFinancialSnapshotDto {
   @ApiProperty() organizationId!: string;
   @ApiProperty() currency!: string;
   @ApiProperty({ description: 'Revenue posted so far in the current period' })
@@ -19,7 +19,7 @@ class CeoDashboardFinancialSnapshotDto {
   cashBalance!: number | null;
 }
 
-class CeoDashboardPendingApprovalDto {
+export class CeoDashboardPendingApprovalDto {
   @ApiProperty({ enum: ['FINANCE_JOURNAL_ENTRY', 'LEAVE_REQUEST'] })
   source!: 'FINANCE_JOURNAL_ENTRY' | 'LEAVE_REQUEST';
   @ApiProperty() id!: string;
@@ -30,7 +30,7 @@ class CeoDashboardPendingApprovalDto {
   linkPath!: string;
 }
 
-class CeoDashboardKpiSnapshotDto {
+export class CeoDashboardKpiSnapshotDto {
   @ApiProperty() organizationId!: string;
   @ApiPropertyOptional({ nullable: true, description: "This period's average KPI achievement score (0-100) across employees with a submitted result - null if no one has submitted yet" })
   averageScore!: number | null;
@@ -38,7 +38,7 @@ class CeoDashboardKpiSnapshotDto {
   employeeCount!: number;
 }
 
-class CeoDashboardOutstandingDto {
+export class CeoDashboardOutstandingDto {
   @ApiProperty() organizationId!: string;
   @ApiProperty() currency!: string;
   @ApiProperty({ description: 'Total unpaid customer invoices' })

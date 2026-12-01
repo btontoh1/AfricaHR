@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Building2, Check, Copy, FileText } from 'lucide-react';
+import Link from 'next/link';
+import { Building2, Check, Copy, FileText, LayoutDashboard } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSession } from '@/app/(app)/session-provider';
 import { useOrganization, useOrganizationUnits, useSubmitForVerification, useVerificationDocuments } from './queries';
@@ -130,6 +131,12 @@ export function OrganizationDetail({
         action={
           <div className="flex items-center gap-2">
             <OrganizationVerificationStatusBadge status={organization.verificationStatus} />
+            <Button variant="outline" asChild>
+              <Link href={`/organizations/${organizationId}/workspace`}>
+                <LayoutDashboard className="size-4" />
+                View workspace
+              </Link>
+            </Button>
             {canEdit && <EditOrganizationDialog tenantId={tenantId} organization={organization} />}
           </div>
         }

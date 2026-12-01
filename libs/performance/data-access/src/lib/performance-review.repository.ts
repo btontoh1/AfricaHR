@@ -17,6 +17,10 @@ export interface UpdatePerformanceReviewInput {
   managerComments?: string;
   managerUserId?: string;
   managerReviewedAt?: Date;
+  trainingNeeds?: string;
+  developmentPlan?: string;
+  employeeResponse?: string;
+  employeeRespondedAt?: Date;
   updatedBy?: string;
 }
 
@@ -97,6 +101,10 @@ export class PerformanceReviewRepository {
           managerComments: input.managerComments,
           managerUserId: input.managerUserId,
           managerReviewedAt: input.managerReviewedAt,
+          trainingNeeds: input.trainingNeeds,
+          developmentPlan: input.developmentPlan,
+          employeeResponse: input.employeeResponse,
+          employeeRespondedAt: input.employeeRespondedAt,
           updatedBy: input.updatedBy,
         },
       }),

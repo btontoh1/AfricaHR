@@ -1,6 +1,8 @@
 import {
   assessmentFormSchema,
   createGoalFormSchema,
+  employeeResponseFormSchema,
+  managerAssessmentFormSchema,
   reviewCycleFormSchema,
   startReviewForEmployeeFormSchema,
   startReviewFormSchema,
@@ -54,6 +56,18 @@ describe('reviewCycleFormSchema', () => {
     expect(
       reviewCycleFormSchema.safeParse({
         name: 'Q1 2026 Review',
+        type: 'STANDARD',
+        startDate: '2026-01-01',
+        endDate: '2026-03-31',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('accepts a PROBATION type', () => {
+    expect(
+      reviewCycleFormSchema.safeParse({
+        name: 'Ama Owusu - End of Probation',
+        type: 'PROBATION',
         startDate: '2026-01-01',
         endDate: '2026-03-31',
       }).success,
@@ -62,7 +76,7 @@ describe('reviewCycleFormSchema', () => {
 
   it('rejects a missing name', () => {
     expect(
-      reviewCycleFormSchema.safeParse({ name: '', startDate: '2026-01-01', endDate: '2026-03-31' })
+      reviewCycleFormSchema.safeParse({ name: '', type: 'STANDARD', startDate: '2026-01-01', endDate: '2026-03-31' })
         .success,
     ).toBe(false);
   });
@@ -93,5 +107,36 @@ describe('assessmentFormSchema', () => {
 
   it('rejects an empty rating', () => {
     expect(assessmentFormSchema.safeParse({ rating: '', comments: '' }).success).toBe(false);
+  });
+});
+
+describe('managerAssessmentFormSchema', () => {
+  it('accepts a valid submission with trainingNeeds/developmentPlan', () => {
+    expect(
+      managerAssessmentFormSchema.safeParse({
+        rating: '4',
+        comments: '',
+        trainingNeeds: 'Public speaking',
+        developmentPlan: 'Toastmasters course',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('accepts a submission with trainingNeeds/developmentPlan omitted', () => {
+    expect(managerAssessmentFormSchema.safeParse({ rating: '4', comments: '' }).success).toBe(true);
+  });
+
+  it('rejects an empty rating', () => {
+    expect(managerAssessmentFormSchema.safeParse({ rating: '', comments: '' }).success).toBe(false);
+  });
+});
+
+describe('employeeResponseFormSchema', () => {
+  it('accepts a valid response', () => {
+    expect(employeeResponseFormSchema.safeParse({ response: 'I disagree with the rating' }).success).toBe(true);
+  });
+
+  it('rejects an empty response', () => {
+    expect(employeeResponseFormSchema.safeParse({ response: '' }).success).toBe(false);
   });
 });

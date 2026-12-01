@@ -23,6 +23,7 @@ describe('MyPerformanceReviewController', () => {
       startForSelf: jest.fn(),
       findByIdForSelf: jest.fn(),
       submitSelfAssessmentForSelf: jest.fn(),
+      submitResponseForSelf: jest.fn(),
     } as unknown as jest.Mocked<PerformanceReviewService>;
 
     controller = new MyPerformanceReviewController(service);
@@ -48,6 +49,14 @@ describe('MyPerformanceReviewController', () => {
     controller.submitSelfAssessment('tenant-1', 'rev-1', dto, employee);
 
     expect(service.submitSelfAssessmentForSelf).toHaveBeenCalledWith('tenant-1', 'emp-user-1', 'rev-1', dto);
+  });
+
+  it('submits the caller’s response via their user id', () => {
+    const dto = { response: 'I disagree with the rating' };
+
+    controller.submitResponse('tenant-1', 'rev-1', dto, employee);
+
+    expect(service.submitResponseForSelf).toHaveBeenCalledWith('tenant-1', 'emp-user-1', 'rev-1', dto);
   });
 
   it('rejects an actor acting on a different tenant', () => {

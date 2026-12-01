@@ -52,6 +52,10 @@ describe('PerformanceReviewService', () => {
       managerComments: null,
       managerUserId: null,
       managerReviewedAt: null,
+      trainingNeeds: null,
+      developmentPlan: null,
+      employeeResponse: null,
+      employeeRespondedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
@@ -349,6 +353,24 @@ describe('PerformanceReviewService', () => {
       );
     });
 
+    it('passes trainingNeeds/developmentPlan through to the repository', async () => {
+      reviews.findById.mockResolvedValue(makeReview({ status: 'DRAFT' }));
+      reviews.update.mockResolvedValue(makeReview({ status: 'COMPLETED' }));
+
+      await service.submitManagerAssessment(
+        'tenant-1',
+        'rev-1',
+        { managerRating: 3, trainingNeeds: 'Public speaking', developmentPlan: 'Toastmasters course' },
+        'hr-1',
+      );
+
+      expect(reviews.update).toHaveBeenCalledWith(
+        'tenant-1',
+        'rev-1',
+        expect.objectContaining({ trainingNeeds: 'Public speaking', developmentPlan: 'Toastmasters course' }),
+      );
+    });
+
     it('rejects re-completing an already-COMPLETED review', async () => {
       reviews.findById.mockResolvedValue(makeReview({ status: 'COMPLETED' }));
 
@@ -400,6 +422,52 @@ describe('PerformanceReviewService', () => {
       await service.submitManagerAssessment('tenant-1', 'rev-1', { managerRating: 3 }, 'mgr-user-1');
 
       expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('submitResponseForSelf', () => {
+    it('rejects responding to a review that is not yet COMPLETED', async () => {
+      employees.findByUserId.mockResolvedValue({ id: 'emp-1', userId: 'user-1', managerId: null });
+      reviews.findById.mockResolvedValue(makeReview({ employeeId: 'emp-1', status: 'SELF_SUBMITTED' }));
+
+      await expect(
+        service.submitResponseForSelf('tenant-1', 'user-1', 'rev-1', { response: 'I disagree' }),
+      ).rejects.toThrow(ConflictException);
+      expect(reviews.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects responding twice', async () => {
+      employees.findByUserId.mockResolvedValue({ id: 'emp-1', userId: 'user-1', managerId: null });
+      reviews.findById.mockResolvedValue(
+        makeReview({ employeeId: 'emp-1', status: 'COMPLETED', employeeRespondedAt: new Date() }),
+      );
+
+      await expect(
+        service.submitResponseForSelf('tenant-1', 'user-1', 'rev-1', { response: 'Second try' }),
+      ).rejects.toThrow(ConflictException);
+      expect(reviews.update).not.toHaveBeenCalled();
+    });
+
+    it('records the response and audits on success', async () => {
+      employees.findByUserId.mockResolvedValue({ id: 'emp-1', userId: 'user-1', managerId: null });
+      reviews.findById.mockResolvedValue(makeReview({ employeeId: 'emp-1', status: 'COMPLETED' }));
+      reviews.update.mockResolvedValue(
+        makeReview({ employeeId: 'emp-1', status: 'COMPLETED', employeeResponse: 'I disagree with the rating' }),
+      );
+
+      const result = await service.submitResponseForSelf('tenant-1', 'user-1', 'rev-1', {
+        response: 'I disagree with the rating',
+      });
+
+      expect(reviews.update).toHaveBeenCalledWith(
+        'tenant-1',
+        'rev-1',
+        expect.objectContaining({ employeeResponse: 'I disagree with the rating', updatedBy: 'user-1' }),
+      );
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'performance.review.employee_responded' }),
+      );
+      expect(result.employeeResponse).toBe('I disagree with the rating');
     });
   });
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Users } from 'lucide-react';
 import { useReviewCycles, useTeamReviews } from './queries';
 import { ReviewStatusBadge } from './review-status-badge';
+import { ReviewCycleTypeBadge } from './review-cycle-type-badge';
 import { getApiErrorMessage, isNoEmployeeLinkedError } from '@/lib/api-error';
 import { TableCard } from '@/components/table-card';
 import { EmptyState } from '@/components/empty-state';
@@ -23,7 +24,7 @@ export function TeamReviewsList({ tenantId }: { tenantId: string }) {
   const { data: reviews, isLoading, isError, error } = useTeamReviews(tenantId);
   const { data: cycles } = useReviewCycles(tenantId);
 
-  const cycleName = (id: string) => cycles?.find((cycle) => cycle.id === id)?.name ?? id;
+  const cycleFor = (id: string) => cycles?.find((cycle) => cycle.id === id);
 
   if (isLoading) {
     return <TableSkeleton />;
@@ -59,21 +60,29 @@ export function TeamReviewsList({ tenantId }: { tenantId: string }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {reviews.map((review) => (
-            <TableRow key={review.id}>
-              <TableCell>{review.employeeName}</TableCell>
-              <TableCell>{cycleName(review.cycleId)}</TableCell>
-              <TableCell>
-                <ReviewStatusBadge status={review.status} />
-              </TableCell>
-              <TableCell>{review.selfRating ?? '—'}</TableCell>
-              <TableCell>
-                <Link href={`/performance/reviews/team/${review.id}`} className="text-sm text-primary hover:underline">
-                  View
-                </Link>
-              </TableCell>
-            </TableRow>
-          ))}
+          {reviews.map((review) => {
+            const cycle = cycleFor(review.cycleId);
+            return (
+              <TableRow key={review.id}>
+                <TableCell>{review.employeeName}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    {cycle?.name ?? review.cycleId}
+                    {cycle && <ReviewCycleTypeBadge type={cycle.type} />}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <ReviewStatusBadge status={review.status} />
+                </TableCell>
+                <TableCell>{review.selfRating ?? '—'}</TableCell>
+                <TableCell>
+                  <Link href={`/performance/reviews/team/${review.id}`} className="text-sm text-primary hover:underline">
+                    View
+                  </Link>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </TableCard>

@@ -24,6 +24,7 @@ export class ReviewCycleService {
     try {
       cycle = await this.cycles.create(tenantId, {
         name: dto.name,
+        type: dto.type,
         startDate,
         endDate,
         createdBy: actorId,

@@ -8,6 +8,7 @@ import {
   PerformanceReviewRepository,
 } from '@africahr/performance-data-access';
 import { canTransitionReviewStatus } from '@africahr/performance-domain';
+import { SubmitEmployeeResponseDto } from './dto/submit-employee-response.dto';
 import { SubmitManagerAssessmentDto } from './dto/submit-manager-assessment.dto';
 import { SubmitSelfAssessmentDto } from './dto/submit-self-assessment.dto';
 
@@ -254,6 +255,44 @@ export class PerformanceReviewService {
     this.eventEmitter.emit(PERFORMANCE_REVIEW_SELF_SUBMITTED_EVENT, event);
   }
 
+  /**
+   * The employee's formal right of response - a one-shot statement
+   * written only after the review is COMPLETED, distinct from
+   * selfComments (written *before* the manager ever rates). Doesn't touch
+   * status: a COMPLETED review stays COMPLETED, this just adds the
+   * response alongside it.
+   */
+  async submitResponseForSelf(
+    tenantId: string,
+    userId: string,
+    id: string,
+    dto: SubmitEmployeeResponseDto,
+  ): Promise<PerformanceReview> {
+    const review = await this.findByIdForSelf(tenantId, userId, id);
+    if (review.status !== 'COMPLETED') {
+      throw new ConflictException('Cannot respond to a review until it is completed');
+    }
+    if (review.employeeRespondedAt) {
+      throw new ConflictException('A response has already been submitted for this review');
+    }
+
+    const updated = await this.reviews.update(tenantId, id, {
+      employeeResponse: dto.response,
+      employeeRespondedAt: new Date(),
+      updatedBy: userId,
+    });
+
+    await this.audit.record({
+      tenantId,
+      actorUserId: userId,
+      action: 'performance.review.employee_responded',
+      resourceType: 'PerformanceReview',
+      resourceId: id,
+    });
+
+    return updated;
+  }
+
   async submitManagerAssessmentAsManager(
     tenantId: string,
     userId: string,
@@ -284,6 +323,8 @@ export class PerformanceReviewService {
       managerComments: dto.managerComments,
       managerUserId: actorId,
       managerReviewedAt: new Date(),
+      trainingNeeds: dto.trainingNeeds,
+      developmentPlan: dto.developmentPlan,
       updatedBy: actorId,
     });
 

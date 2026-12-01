@@ -31,9 +31,12 @@ export type UpdateGoalFormValues = z.infer<typeof updateGoalFormSchema>;
 
 export const GOAL_STATUS_OPTIONS = GOAL_STATUSES;
 
+const REVIEW_CYCLE_TYPES = ['STANDARD', 'PROBATION'] as const;
+
 // Mirrors CreateReviewCycleDto.
 export const reviewCycleFormSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
+  type: z.enum(REVIEW_CYCLE_TYPES),
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().min(1, 'End date is required'),
 });
@@ -64,10 +67,31 @@ export const startReviewForEmployeeFormSchema = z.object({
 
 export type StartReviewForEmployeeFormValues = z.infer<typeof startReviewForEmployeeFormSchema>;
 
-// Mirrors SubmitSelfAssessmentDto / SubmitManagerAssessmentDto (same shape).
+// Mirrors SubmitSelfAssessmentDto.
 export const assessmentFormSchema = z.object({
   rating: z.string().min(1, 'Rating is required'),
   comments: z.string().max(2000).optional().or(z.literal('')),
 });
 
 export type AssessmentFormValues = z.infer<typeof assessmentFormSchema>;
+
+// Mirrors SubmitManagerAssessmentDto - same base shape as assessmentFormSchema
+// plus trainingNeeds/developmentPlan, which selfAssessmentFormSchema has no
+// equivalent for (an employee doesn't set their own training plan).
+export const managerAssessmentFormSchema = z.object({
+  rating: z.string().min(1, 'Rating is required'),
+  comments: z.string().max(2000).optional().or(z.literal('')),
+  trainingNeeds: z.string().max(2000).optional().or(z.literal('')),
+  developmentPlan: z.string().max(2000).optional().or(z.literal('')),
+});
+
+export type ManagerAssessmentFormValues = z.infer<typeof managerAssessmentFormSchema>;
+
+// Mirrors SubmitEmployeeResponseDto - the employee's one-shot right of
+// response to a COMPLETED review (see PerformanceReviewService.
+// submitResponseForSelf's doc comment).
+export const employeeResponseFormSchema = z.object({
+  response: z.string().min(1, 'Response is required').max(2000),
+});
+
+export type EmployeeResponseFormValues = z.infer<typeof employeeResponseFormSchema>;

@@ -13,6 +13,7 @@ import { AddOnModule } from '@prisma/client';
 import { PerformanceReviewService } from './performance-review.service';
 import { PerformanceReviewResponseDto } from './dto/performance-review-response.dto';
 import { StartReviewDto } from './dto/start-review.dto';
+import { SubmitEmployeeResponseDto } from './dto/submit-employee-response.dto';
 import { SubmitSelfAssessmentDto } from './dto/submit-self-assessment.dto';
 
 /**
@@ -69,5 +70,17 @@ export class MyPerformanceReviewController {
   ) {
     assertTenantScope(actor, tenantId);
     return this.reviews.submitSelfAssessmentForSelf(tenantId, actor.sub, id, dto);
+  }
+
+  @Post(':id/response')
+  @ApiOkResponse({ type: PerformanceReviewResponseDto })
+  submitResponse(
+    @Param('tenantId') tenantId: string,
+    @Param('id') id: string,
+    @Body() dto: SubmitEmployeeResponseDto,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    assertTenantScope(actor, tenantId);
+    return this.reviews.submitResponseForSelf(tenantId, actor.sub, id, dto);
   }
 }

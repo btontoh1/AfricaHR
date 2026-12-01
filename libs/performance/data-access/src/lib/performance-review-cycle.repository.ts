@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PerformanceReviewCycle, PerformanceReviewCycleStatus } from '@prisma/client';
+import { PerformanceReviewCycle, PerformanceReviewCycleStatus, PerformanceReviewCycleType } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 
 export interface CreatePerformanceReviewCycleInput {
   name: string;
+  type?: PerformanceReviewCycleType;
   startDate: Date;
   endDate: Date;
   createdBy?: string;
@@ -34,6 +35,7 @@ export class PerformanceReviewCycleRepository {
         data: {
           tenantId,
           name: input.name,
+          type: input.type,
           startDate: input.startDate,
           endDate: input.endDate,
           createdBy: input.createdBy,

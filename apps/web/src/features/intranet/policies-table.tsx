@@ -2,9 +2,10 @@
 
 import { Fragment, useState } from 'react';
 import { toast } from 'sonner';
-import { FileStack } from 'lucide-react';
+import { AlertTriangle, FileStack } from 'lucide-react';
 import { usePolicies, usePolicyViewUrl } from './queries';
 import { AudienceBadge } from './audience-badge';
+import { EditPolicyOwnershipDialog } from './edit-policy-ownership-dialog';
 import { PolicyAcknowledgementsList } from './policy-acknowledgements-list';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,10 @@ import { TableSkeleton } from '@/components/loading-state';
 import { ErrorState } from '@/components/error-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Policy } from './types';
+
+function isReviewOverdue(policy: Policy): boolean {
+  return Boolean(policy.reviewDate) && new Date(policy.reviewDate as string) < new Date();
+}
 
 function groupByFolder(policies: Policy[]): [string, Policy[]][] {
   const groups = new Map<string, Policy[]>();
@@ -69,6 +74,8 @@ export function PoliciesTable({ tenantId }: { tenantId: string }) {
                   <TableHead>Title</TableHead>
                   <TableHead>Version</TableHead>
                   <TableHead>Visible to</TableHead>
+                  <TableHead>Owner</TableHead>
+                  <TableHead>Review date</TableHead>
                   <TableHead>Published</TableHead>
                   <TableHead />
                 </TableRow>
@@ -92,18 +99,32 @@ export function PoliciesTable({ tenantId }: { tenantId: string }) {
                       <TableCell>
                         <AudienceBadge tenantId={tenantId} item={policy} />
                       </TableCell>
+                      <TableCell className="text-muted-foreground">{policy.ownerName ?? '—'}</TableCell>
+                      <TableCell className={isReviewOverdue(policy) ? 'text-destructive' : 'text-muted-foreground'}>
+                        {policy.reviewDate ? (
+                          <span className="inline-flex items-center gap-1">
+                            {isReviewOverdue(policy) && <AlertTriangle className="size-3.5" />}
+                            {new Date(policy.reviewDate).toLocaleDateString()}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
                       <TableCell className="text-muted-foreground">
                         {new Date(policy.publishedAt).toLocaleDateString()}
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" variant="outline" onClick={() => handleView(policy.id)}>
-                          View
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline" onClick={() => handleView(policy.id)}>
+                            View
+                          </Button>
+                          <EditPolicyOwnershipDialog tenantId={tenantId} policy={policy} />
+                        </div>
                       </TableCell>
                     </TableRow>
                     {expandedId === policy.id && (
                       <TableRow>
-                        <TableCell colSpan={5} className="bg-muted/30">
+                        <TableCell colSpan={7} className="bg-muted/30">
                           <PolicyAcknowledgementsList tenantId={tenantId} policyId={policy.id} />
                         </TableCell>
                       </TableRow>

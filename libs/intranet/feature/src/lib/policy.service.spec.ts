@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { AudienceScope, Policy } from '@prisma/client';
+import { AudienceScope } from '@prisma/client';
 import { AuditService } from '@africahr/platform-audit';
 import { StorageService } from '@africahr/platform-storage';
 import {
@@ -7,6 +7,7 @@ import {
   IntranetEmployeeRepository,
   PolicyAcknowledgementRepository,
   PolicyRepository,
+  PolicyWithOwner,
 } from '@africahr/intranet-data-access';
 import { PolicyService } from './policy.service';
 import { CreatePolicyDto } from './dto/create-policy.dto';
@@ -29,7 +30,7 @@ describe('PolicyService', () => {
     lastName: 'Owusu',
   };
 
-  function makePolicy(overrides: Partial<Policy> = {}): Policy {
+  function makePolicy(overrides: Partial<PolicyWithOwner> = {}): PolicyWithOwner {
     return {
       id: 'policy-1',
       tenantId: 'tenant-1',
@@ -42,6 +43,9 @@ describe('PolicyService', () => {
       audienceScope: 'TENANT' as AudienceScope,
       organizationId: null,
       organizationUnitId: null,
+      ownerEmployeeId: null,
+      reviewDate: null,
+      owner: null,
       publishedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -66,11 +70,13 @@ describe('PolicyService', () => {
   beforeEach(() => {
     policies = {
       create: jest.fn(),
+      update: jest.fn(),
       findById: jest.fn(),
       listAll: jest.fn(),
       listVisibleTo: jest.fn(),
       organizationExistsInTenant: jest.fn(),
       organizationUnitExistsInTenant: jest.fn(),
+      employeeExistsInTenant: jest.fn(),
     } as unknown as jest.Mocked<PolicyRepository>;
 
     acknowledgements = {
@@ -141,6 +147,98 @@ describe('PolicyService', () => {
       await expect(
         service.create('tenant-1', makeDto({ supersedesId: 'missing' }), 'actor-1'),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('rejects an ownerEmployeeId that does not belong to the tenant', async () => {
+      policies.employeeExistsInTenant.mockResolvedValue(false);
+
+      await expect(
+        service.create('tenant-1', makeDto({ ownerEmployeeId: 'employee-9' }), 'actor-1'),
+      ).rejects.toThrow(NotFoundException);
+      expect(policies.create).not.toHaveBeenCalled();
+    });
+
+    it('passes ownerEmployeeId and a parsed reviewDate through to the repository', async () => {
+      policies.employeeExistsInTenant.mockResolvedValue(true);
+      policies.create.mockResolvedValue(makePolicy());
+
+      await service.create(
+        'tenant-1',
+        makeDto({ ownerEmployeeId: 'employee-1', reviewDate: '2027-01-01' }),
+        'actor-1',
+      );
+
+      expect(policies.create).toHaveBeenCalledWith(
+        expect.objectContaining({ ownerEmployeeId: 'employee-1', reviewDate: new Date('2027-01-01') }),
+      );
+    });
+  });
+
+  describe('listAll', () => {
+    it('flattens the owner relation into ownerName', async () => {
+      policies.listAll.mockResolvedValue([
+        makePolicy({ ownerEmployeeId: 'employee-1', owner: { id: 'employee-1', firstName: 'Ama', lastName: 'Owusu' } }),
+        makePolicy({ id: 'policy-2' }),
+      ]);
+
+      const result = await service.listAll('tenant-1');
+
+      expect(result[0].ownerName).toBe('Ama Owusu');
+      expect(result[1].ownerName).toBeNull();
+    });
+  });
+
+  describe('update', () => {
+    it('throws when the policy does not exist', async () => {
+      policies.findById.mockResolvedValue(null);
+
+      await expect(service.update('tenant-1', 'missing', {}, 'actor-1')).rejects.toThrow(NotFoundException);
+    });
+
+    it('rejects an ownerEmployeeId that does not belong to the tenant', async () => {
+      policies.findById.mockResolvedValue(makePolicy());
+      policies.employeeExistsInTenant.mockResolvedValue(false);
+
+      await expect(
+        service.update('tenant-1', 'policy-1', { ownerEmployeeId: 'employee-9' }, 'actor-1'),
+      ).rejects.toThrow(NotFoundException);
+      expect(policies.update).not.toHaveBeenCalled();
+    });
+
+    it('clears the owner and review date when both are set to null', async () => {
+      policies.findById.mockResolvedValue(makePolicy());
+      policies.update.mockResolvedValue(makePolicy({ ownerEmployeeId: null, reviewDate: null, owner: null }));
+
+      await service.update('tenant-1', 'policy-1', { ownerEmployeeId: null, reviewDate: null }, 'actor-1');
+
+      expect(policies.update).toHaveBeenCalledWith('tenant-1', 'policy-1', {
+        ownerEmployeeId: null,
+        reviewDate: null,
+        updatedBy: 'actor-1',
+      });
+    });
+
+    it('sets a new owner and review date, recording an audit entry', async () => {
+      policies.findById.mockResolvedValue(makePolicy());
+      policies.employeeExistsInTenant.mockResolvedValue(true);
+      policies.update.mockResolvedValue(
+        makePolicy({ ownerEmployeeId: 'employee-2', owner: { id: 'employee-2', firstName: 'Kwame', lastName: 'Asante' } }),
+      );
+
+      const result = await service.update(
+        'tenant-1',
+        'policy-1',
+        { ownerEmployeeId: 'employee-2', reviewDate: '2027-06-01' },
+        'actor-1',
+      );
+
+      expect(policies.update).toHaveBeenCalledWith('tenant-1', 'policy-1', {
+        ownerEmployeeId: 'employee-2',
+        reviewDate: new Date('2027-06-01'),
+        updatedBy: 'actor-1',
+      });
+      expect(result.ownerName).toBe('Kwame Asante');
+      expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'intranet.policy_updated' }));
     });
   });
 

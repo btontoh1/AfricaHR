@@ -14,6 +14,11 @@ export class PolicyResponseDto {
   @ApiProperty() publishedAt!: string;
   @ApiProperty() createdAt!: string;
   @ApiProperty() updatedAt!: string;
+  @ApiPropertyOptional({ nullable: true, description: 'The staff member responsible for keeping this policy current' })
+  ownerEmployeeId?: string | null;
+  @ApiPropertyOptional({ nullable: true }) ownerName?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: 'When this policy is next due for review' })
+  reviewDate?: string | null;
   /** Present only when the caller requested it from a self-service route - whether THEY have acknowledged this policy. */
   @ApiPropertyOptional() acknowledgedByMe?: boolean;
 }

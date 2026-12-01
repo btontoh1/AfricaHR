@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import type { CreatePolicyInput } from './types';
+import type { CreatePolicyInput, UpdatePolicyInput } from './types';
 
 function policiesKey(tenantId: string) {
   return ['intranet-policies', tenantId] as const;
@@ -35,6 +35,23 @@ export function useCreatePolicy(tenantId: string) {
     mutationFn: async (input: CreatePolicyInput) => {
       const { data, error } = await apiClient.POST('/api/tenants/{tenantId}/policies', {
         params: { path: { tenantId } },
+        body: input,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: policiesKey(tenantId) });
+    },
+  });
+}
+
+export function useUpdatePolicy(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: UpdatePolicyInput }) => {
+      const { data, error } = await apiClient.PATCH('/api/tenants/{tenantId}/policies/{id}', {
+        params: { path: { tenantId, id } },
         body: input,
       });
       if (error) throw error;

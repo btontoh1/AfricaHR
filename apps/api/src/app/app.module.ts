@@ -27,6 +27,7 @@ import { SetupModule } from './setup/setup.module';
 import { TenantAuthModule } from './tenant-auth/tenant-auth.module';
 import { PlatformBroadcastModule } from './platform-broadcast/platform-broadcast.module';
 import { WeeklyReportReminderModule } from './weekly-report-reminder/weekly-report-reminder.module';
+import { PolicyReviewReminderModule } from './policy-review-reminder/policy-review-reminder.module';
 import { CeoDashboardModule } from './ceo-dashboard/ceo-dashboard.module';
 import { CompanyWorkspaceModule } from './company-workspace/company-workspace.module';
 
@@ -38,6 +39,7 @@ import { CompanyWorkspaceModule } from './company-workspace/company-workspace.mo
     TenantAuthModule,
     PlatformBroadcastModule,
     WeeklyReportReminderModule,
+    PolicyReviewReminderModule,
     CeoDashboardModule,
     CompanyWorkspaceModule,
     IamFeatureModule,

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AudienceScope } from '@prisma/client';
-import { IsEnum, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import { IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 
 // Signed PUT URLs are scoped to a single Content-Type (part of what's
 // signed) - restricting it here to what an HR policy document reasonably
@@ -57,4 +57,14 @@ export class CreatePolicyDto {
   @IsOptional()
   @IsUUID()
   supersedesId?: string;
+
+  @ApiPropertyOptional({ description: 'The staff member responsible for keeping this policy current' })
+  @IsOptional()
+  @IsUUID()
+  ownerEmployeeId?: string;
+
+  @ApiPropertyOptional({ description: 'When this policy is next due for review' })
+  @IsOptional()
+  @IsDateString()
+  reviewDate?: string;
 }

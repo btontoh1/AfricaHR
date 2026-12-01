@@ -33,7 +33,7 @@ Frank's proposed 3-stage build order:
 
 | Frank's module | Status | What exists / what's missing |
 |---|---|---|
-| **CEO BI dashboard** | ❌ → **scoping now** | Only a generic HR-stats dashboard exists today (headcount, net pay, hours, open roles). No unified view of cash position, profit, targets, risks, or pending approvals. Finance reports, KPI dashboard, and pending-approvals all exist as separate pages. **This is the next build — see "CEO Dashboard v1 scope" below.** |
+| **CEO BI dashboard** | ✅ v1 shipped | New `/ceo-dashboard` page (TENANT_ADMIN only, enforced server-side via `CEO_DASHBOARD_VIEW`): financial snapshot (revenue/expenses/net profit/cash) and KPI achievement per organization, one combined pending-approvals feed (Finance journal entries + Leave requests), and AR/AP outstanding with overdue flagged - each section degrades independently if its add-on isn't enabled. Still v1-scoped: organizations shown side-by-side, no blended group total (see "Open decisions" below); no drill-down "what changed/why" narrative yet (phase 2). |
 | **Company workspaces** (7 businesses) | 🟡 Foundation exists | ParotHR's `Organization` model (one per business, own login slug) already supports org-scoped Policies, Announcements, Weekly Reports, Finance (GL/reports via an org filter incl. "All organizations"), Delegation of Authority, HR Cases. Missing: one unified per-company landing page pulling reports + documents + action register together. |
 | **SOP and policy centre** | 🟡 Mostly built | Policies module: versioning (supersedes chain), audience targeting (group/company/department), staff read-receipts. Missing: explicit document **owner** field and **review date** / review-due reminders. |
 | **Staff targets and KPIs** | ✅ Built | KPI Scorecards module: per-employee targets, weighted KPIs, weekly submission, scored dashboard. This is the strongest match to Frank's ask — engine is ready, Josh Group's specific scorecards (below) just need to be entered. |
@@ -73,7 +73,7 @@ reports:
 - **Loopers Club Network**: membership, repeat bookings, trip margin, traveller satisfaction
 - **Kwantuni.com**: measures still to be agreed (business model unconfirmed per Frank)
 
-## CEO Dashboard v1 — scope (in progress)
+## CEO Dashboard v1 — scope (shipped 2026-12-01)
 
 Frank's "first screen" must answer 5 questions: are we meeting targets, are we
 profitable and collecting cash, which companies/departments need attention,

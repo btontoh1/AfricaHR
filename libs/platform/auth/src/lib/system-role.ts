@@ -233,6 +233,13 @@ export const Permission = {
   // permission OR an explicit per-case access grant), never open to every
   // authenticated tenant member. See CaseRecordVisibilityInput.
   HR_CASE_RECORD_MANAGE: 'hr-case-record:manage',
+  // Group-wide aggregated view (finance, KPIs, pending approvals, AR/AP)
+  // across every organization in the tenant - deliberately TENANT_ADMIN
+  // only (see CeoDashboardService), not paired with a broader READ variant
+  // like most permissions above, since this is explicitly a single
+  // owner-level view per the Josh Group Connect proposal, not something
+  // meant to be delegated to HR/finance/department roles.
+  CEO_DASHBOARD_VIEW: 'ceo-dashboard:view',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -334,6 +341,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.KPI_SCORECARD_READ,
     Permission.DELEGATION_OF_AUTHORITY_MANAGE,
     Permission.HR_CASE_RECORD_MANAGE,
+    Permission.CEO_DASHBOARD_VIEW,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,

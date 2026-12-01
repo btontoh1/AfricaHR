@@ -222,6 +222,15 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
       label: 'Overview',
       items: [
         { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+        // TENANT_ADMIN only - the group-wide view across every
+        // organization's finance, KPIs, approvals, and AR/AP, per
+        // CEO_DASHBOARD_VIEW (see system-role.ts and
+        // docs/josh-group-connect-roadmap.md). Deliberately not open to
+        // HR/finance/department roles even though they can see slices of
+        // this data individually elsewhere.
+        ...(user.role === 'TENANT_ADMIN'
+          ? [{ label: 'CEO Dashboard', href: '/ceo-dashboard', icon: Gauge }]
+          : []),
         // Every authenticated user sees this regardless of role or tenant
         // membership, same as "My Account" below - it's platform-wide
         // reference content curated by PLATFORM_ADMIN, not gated by role.

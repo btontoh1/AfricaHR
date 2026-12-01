@@ -249,6 +249,16 @@ export const Permission = {
   // data it otherwise has no permission to see at all - deliberately
   // narrow to this one view, not a general FINANCE_READ/LEAVE_READ grant.
   COMPANY_WORKSPACE_VIEW: 'company-workspace:view',
+  // The "approvals and follow-ups" register from the Josh Group Connect
+  // proposal - a general-purpose action item (title, assignee, due date),
+  // standalone from the Finance/Leave approval feeds already on the CEO
+  // Dashboard/Company Workspace. Company-level only in v1, same as
+  // COMPANY_WORKSPACE_VIEW: TENANT_ADMIN manages any company's items,
+  // ORG_ADMIN only their own (assertOrganizationScope). No separate READ
+  // permission - every employee can always see their own assigned items
+  // via the self-service "my action items" route, unpermissioned like
+  // every other "my X" surface in this app.
+  ACTION_ITEM_MANAGE: 'action-item:manage',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -352,6 +362,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.HR_CASE_RECORD_MANAGE,
     Permission.CEO_DASHBOARD_VIEW,
     Permission.COMPANY_WORKSPACE_VIEW,
+    Permission.ACTION_ITEM_MANAGE,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -429,6 +440,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.AP_MANAGE,
     Permission.AP_READ,
     Permission.COMPANY_WORKSPACE_VIEW,
+    Permission.ACTION_ITEM_MANAGE,
   ],
   // Scoped to one OrganizationUnit (assertOrganizationUnitScope), narrower
   // than ORG_ADMIN above. ORGANIZATION_READ is needed to resolve their own

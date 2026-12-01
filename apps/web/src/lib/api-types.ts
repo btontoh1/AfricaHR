@@ -5411,6 +5411,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/action-items/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyActionItemController_listForSelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/action-items/me/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyActionItemController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/action-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionItemItemController_findById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ActionItemItemController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/action-items/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionItemItemController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/action-items/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionItemItemController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/organizations/{organizationId}/action-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionItemController_list"];
+        put?: never;
+        post: operations["ActionItemController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6139,6 +6235,16 @@ export interface components {
             /** @description Portion of payablesTotal already past its due date */
             payablesOverdue: number;
         };
+        CeoDashboardOverdueActionItemDto: {
+            id: string;
+            organizationId: string;
+            title: string;
+            /** @description The employee responsible for this action */
+            assignedToName: string;
+            dueDate: string;
+            /** @description Frontend route where this can be acted on */
+            linkPath: string;
+        };
         CeoDashboardResponseDto: {
             /** @description When this snapshot was computed */
             generatedAt: string;
@@ -6157,6 +6263,8 @@ export interface components {
             /** @description Whether the Invoicing add-on is enabled - outstanding.receivables* are 0 when false (payables are always available) */
             invoicingEnabled: boolean;
             outstanding: components["schemas"]["CeoDashboardOutstandingDto"][];
+            /** @description Open action-register items past their due date, across every organization - the "approvals and follow-ups" register */
+            overdueActionItems: components["schemas"]["CeoDashboardOverdueActionItemDto"][];
         };
         GlAccountResponseDto: {
             id: string;
@@ -6815,6 +6923,8 @@ export interface components {
             policies: components["schemas"]["CompanyWorkspaceDocumentDto"][];
             /** @description Most recent announcements visible to this organization (group-wide or organization-specific) */
             announcements: components["schemas"]["CompanyWorkspaceDocumentDto"][];
+            /** @description This organization only - open action-register items past their due date */
+            overdueActionItems: components["schemas"]["CeoDashboardOverdueActionItemDto"][];
         };
         FamilyMemberDto: {
             /** @enum {string} */
@@ -9141,6 +9251,37 @@ export interface components {
         };
         CreateHrCaseRecordGrantDto: {
             granteeUserId: string;
+        };
+        ActionItemResponseDto: {
+            id: string;
+            organizationId: string;
+            title: string;
+            description?: string | null;
+            assignedToEmployeeId: string;
+            assignedToName: string;
+            dueDate: string;
+            /** @enum {string} */
+            status: "OPEN" | "DONE" | "CANCELLED";
+            /** @description status is OPEN and dueDate has already passed */
+            isOverdue: boolean;
+            completedAt?: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateActionItemDto: {
+            title?: string;
+            description?: string;
+            assignedToEmployeeId?: string;
+            dueDate?: string;
+        };
+        CreateActionItemDto: {
+            /** @example Renew office lease */
+            title: string;
+            /** @example Lease expires end of month - confirm renewal terms with the landlord. */
+            description?: string;
+            /** @description The employee responsible for this action */
+            assignedToEmployeeId: string;
+            dueDate: string;
         };
     };
     responses: never;
@@ -19714,6 +19855,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrCaseRecordResponseDto"];
+                };
+            };
+        };
+    };
+    MyActionItemController_listForSelf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"][];
+                };
+            };
+        };
+    };
+    MyActionItemController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    ActionItemItemController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    ActionItemItemController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateActionItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    ActionItemItemController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    ActionItemItemController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    ActionItemController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"][];
+                };
+            };
+        };
+    };
+    ActionItemController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateActionItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionItemResponseDto"];
                 };
             };
         };

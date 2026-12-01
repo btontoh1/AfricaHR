@@ -1,0 +1,19 @@
+{
+  "name": "action-items-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/action-items/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:action-items", "type:data-access"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/action-items/data-access",
+        "main": "libs/action-items/data-access/src/index.ts",
+        "tsConfig": "libs/action-items/data-access/tsconfig.lib.json",
+        "assets": ["libs/action-items/data-access/*.md"]
+      }
+    }
+  }
+}

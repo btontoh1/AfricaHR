@@ -14,7 +14,12 @@ describe('CompanyWorkspaceService', () => {
   let ceoDashboard: jest.Mocked<
     Pick<
       CeoDashboardService,
-      'safeFinancialSnapshot' | 'safePendingFinanceApprovals' | 'safePendingLeaveApprovals' | 'safeKpiSnapshot' | 'safeOutstanding'
+      | 'safeFinancialSnapshot'
+      | 'safePendingFinanceApprovals'
+      | 'safePendingLeaveApprovals'
+      | 'safeKpiSnapshot'
+      | 'safeOutstanding'
+      | 'safeOverdueActionItems'
     >
   >;
   let policies: jest.Mocked<PolicyRepository>;
@@ -44,6 +49,7 @@ describe('CompanyWorkspaceService', () => {
       safePendingLeaveApprovals: jest.fn().mockResolvedValue([]),
       safeKpiSnapshot: jest.fn().mockResolvedValue([]),
       safeOutstanding: jest.fn().mockResolvedValue([]),
+      safeOverdueActionItems: jest.fn().mockResolvedValue([]),
     };
     policies = { listVisibleTo: jest.fn().mockResolvedValue([]) } as unknown as jest.Mocked<PolicyRepository>;
     announcements = { listVisibleTo: jest.fn().mockResolvedValue([]) } as unknown as jest.Mocked<AnnouncementRepository>;
@@ -157,5 +163,18 @@ describe('CompanyWorkspaceService', () => {
     const result = await service.getWorkspace('tenant-1', 'org-1', actor);
 
     expect(result.policies).toEqual([]);
+  });
+
+  it('passes a single-organization list to CeoDashboardService.safeOverdueActionItems', async () => {
+    ceoDashboard.safeOverdueActionItems.mockResolvedValue([
+      { id: 'action-1', organizationId: 'org-1', title: 'Renew lease', assignedToName: 'Ama Owusu', dueDate: '2026-11-01T00:00:00.000Z', linkPath: '/action-items' },
+    ]);
+
+    const result = await service.getWorkspace('tenant-1', 'org-1', actor);
+
+    expect(ceoDashboard.safeOverdueActionItems).toHaveBeenCalledWith('tenant-1', ['org-1']);
+    expect(result.overdueActionItems).toEqual([
+      { id: 'action-1', organizationId: 'org-1', title: 'Renew lease', assignedToName: 'Ama Owusu', dueDate: '2026-11-01T00:00:00.000Z', linkPath: '/action-items' },
+    ]);
   });
 });

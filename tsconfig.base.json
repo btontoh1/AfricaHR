@@ -132,7 +132,13 @@
       "@africahr/hr-cases-data-access": [
         "./libs/hr-cases/data-access/src/index.ts"
       ],
-      "@africahr/hr-cases-feature": ["./libs/hr-cases/feature/src/index.ts"]
+      "@africahr/hr-cases-feature": ["./libs/hr-cases/feature/src/index.ts"],
+      "@africahr/action-items-data-access": [
+        "./libs/action-items/data-access/src/index.ts"
+      ],
+      "@africahr/action-items-feature": [
+        "./libs/action-items/feature/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

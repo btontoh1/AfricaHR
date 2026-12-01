@@ -3,6 +3,7 @@ import {
   CeoDashboardFinancialSnapshotDto,
   CeoDashboardKpiSnapshotDto,
   CeoDashboardOutstandingDto,
+  CeoDashboardOverdueActionItemDto,
   CeoDashboardPendingApprovalDto,
 } from '../../ceo-dashboard/dto/ceo-dashboard-response.dto';
 
@@ -59,4 +60,10 @@ export class CompanyWorkspaceResponseDto {
     description: 'Most recent announcements visible to this organization (group-wide or organization-specific)',
   })
   announcements!: CompanyWorkspaceDocumentDto[];
+
+  @ApiProperty({
+    type: [CeoDashboardOverdueActionItemDto],
+    description: 'This organization only - open action-register items past their due date',
+  })
+  overdueActionItems!: CeoDashboardOverdueActionItemDto[];
 }

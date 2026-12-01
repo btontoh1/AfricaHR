@@ -52,6 +52,7 @@ export default [
                         { sourceTag: "scope:kpi", onlyDependOnLibsWithTags: ["scope:kpi", "scope:platform"] },
                         { sourceTag: "scope:authority", onlyDependOnLibsWithTags: ["scope:authority", "scope:platform"] },
                         { sourceTag: "scope:hr-cases", onlyDependOnLibsWithTags: ["scope:hr-cases", "scope:platform"] },
+                        { sourceTag: "scope:action-items", onlyDependOnLibsWithTags: ["scope:action-items", "scope:platform"] },
 
                         { sourceTag: "type:app", onlyDependOnLibsWithTags: ["*"] },
                         { sourceTag: "type:e2e", onlyDependOnLibsWithTags: ["*"] },

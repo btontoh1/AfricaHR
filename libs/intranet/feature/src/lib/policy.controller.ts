@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AddOnModule } from '@prisma/client';
 import {
@@ -15,6 +15,7 @@ import {
 import { PolicyService } from './policy.service';
 import { CreatePolicyDto } from './dto/create-policy.dto';
 import { CreatePolicyResponseDto } from './dto/create-policy-response.dto';
+import { UpdatePolicyDto } from './dto/update-policy.dto';
 import { PolicyResponseDto } from './dto/policy-response.dto';
 import { PolicyViewUrlResponseDto } from './dto/policy-view-url-response.dto';
 import { PolicyAcknowledgementResponseDto } from './dto/policy-acknowledgement-response.dto';
@@ -51,6 +52,18 @@ export class PolicyController {
   listAll(@Param('tenantId') tenantId: string, @CurrentUser() actor: RequestUser) {
     assertTenantScope(actor, tenantId);
     return this.policies.listAll(tenantId);
+  }
+
+  @Patch(':id')
+  @ApiOkResponse({ type: PolicyResponseDto })
+  update(
+    @Param('tenantId') tenantId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdatePolicyDto,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    assertTenantScope(actor, tenantId);
+    return this.policies.update(tenantId, id, dto, actor.sub);
   }
 
   @Get(':id/view-url')

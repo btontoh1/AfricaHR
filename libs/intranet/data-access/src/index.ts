@@ -6,5 +6,6 @@ export * from './lib/weekly-report-template.repository';
 export * from './lib/weekly-report.repository';
 export * from './lib/weekly-report-comment.repository';
 export * from './lib/weekly-report-reminder.repository';
+export * from './lib/policy-review-reminder.repository';
 export * from './lib/intranet-employee.repository';
 export * from './lib/intranet-data-access.module';

@@ -7,11 +7,14 @@ import {
   PolicyAcknowledgementRepository,
   PolicyAudienceEmployee,
   PolicyRepository,
+  PolicyWithOwner,
 } from '@africahr/intranet-data-access';
 import { AuditService } from '@africahr/platform-audit';
 import { StorageService } from '@africahr/platform-storage';
 import { CreatePolicyDto } from './dto/create-policy.dto';
 import { CreatePolicyResponseDto } from './dto/create-policy-response.dto';
+import { UpdatePolicyDto } from './dto/update-policy.dto';
+import { PolicyResponseDto } from './dto/policy-response.dto';
 import { PolicyAcknowledgementResponseDto } from './dto/policy-acknowledgement-response.dto';
 
 export interface PolicyWithAcknowledgedFlag extends Policy {
@@ -60,6 +63,13 @@ export class PolicyService {
       version = previous.version + 1;
     }
 
+    if (dto.ownerEmployeeId) {
+      const ownerExists = await this.policies.employeeExistsInTenant(tenantId, dto.ownerEmployeeId);
+      if (!ownerExists) {
+        throw new NotFoundException(`Employee "${dto.ownerEmployeeId}" not found`);
+      }
+    }
+
     const storageKey = `policies/${tenantId}/${randomUUID()}-${dto.fileName}`;
     const uploadUrl = await this.storage.getUploadUrl(storageKey, dto.contentType);
 
@@ -74,6 +84,8 @@ export class PolicyService {
       audienceScope: dto.audienceScope,
       organizationId: dto.organizationId,
       organizationUnitId: dto.organizationUnitId,
+      ownerEmployeeId: dto.ownerEmployeeId,
+      reviewDate: dto.reviewDate ? new Date(dto.reviewDate) : undefined,
       createdBy: actorId,
     });
 
@@ -89,8 +101,60 @@ export class PolicyService {
     return { uploadUrl, policyId: policy.id };
   }
 
-  listAll(tenantId: string): Promise<Policy[]> {
-    return this.policies.listAll(tenantId);
+  async update(tenantId: string, id: string, dto: UpdatePolicyDto, actorId?: string): Promise<PolicyResponseDto> {
+    const existing = await this.policies.findById(tenantId, id);
+    if (!existing) {
+      throw new NotFoundException(`Policy "${id}" not found`);
+    }
+
+    if (dto.ownerEmployeeId) {
+      const ownerExists = await this.policies.employeeExistsInTenant(tenantId, dto.ownerEmployeeId);
+      if (!ownerExists) {
+        throw new NotFoundException(`Employee "${dto.ownerEmployeeId}" not found`);
+      }
+    }
+
+    const updated = await this.policies.update(tenantId, id, {
+      ownerEmployeeId: dto.ownerEmployeeId,
+      reviewDate: dto.reviewDate === null ? null : dto.reviewDate ? new Date(dto.reviewDate) : undefined,
+      updatedBy: actorId,
+    });
+
+    await this.audit.record({
+      tenantId,
+      actorUserId: actorId ?? null,
+      action: 'intranet.policy_updated',
+      resourceType: 'Policy',
+      resourceId: id,
+      metadata: { ownerEmployeeId: dto.ownerEmployeeId, reviewDate: dto.reviewDate },
+    });
+
+    return this.toDto(updated);
+  }
+
+  async listAll(tenantId: string): Promise<PolicyResponseDto[]> {
+    const rows = await this.policies.listAll(tenantId);
+    return rows.map((row) => this.toDto(row));
+  }
+
+  private toDto(policy: PolicyWithOwner): PolicyResponseDto {
+    return {
+      id: policy.id,
+      title: policy.title,
+      folder: policy.folder,
+      fileName: policy.fileName,
+      version: policy.version,
+      supersedesId: policy.supersedesId,
+      audienceScope: policy.audienceScope,
+      organizationId: policy.organizationId,
+      organizationUnitId: policy.organizationUnitId,
+      publishedAt: policy.publishedAt.toISOString(),
+      createdAt: policy.createdAt.toISOString(),
+      updatedAt: policy.updatedAt.toISOString(),
+      ownerEmployeeId: policy.ownerEmployeeId,
+      ownerName: policy.owner ? `${policy.owner.firstName} ${policy.owner.lastName}` : null,
+      reviewDate: policy.reviewDate ? policy.reviewDate.toISOString() : null,
+    };
   }
 
   async getViewUrl(tenantId: string, id: string): Promise<string> {

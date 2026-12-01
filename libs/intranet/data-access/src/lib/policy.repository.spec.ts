@@ -3,28 +3,39 @@ import { PolicyRepository } from './policy.repository';
 
 describe('PolicyRepository', () => {
   let repository: PolicyRepository;
-  let policyDelegate: { findFirst: jest.Mock; findMany: jest.Mock; create: jest.Mock };
+  let policyDelegate: { findFirst: jest.Mock; findMany: jest.Mock; create: jest.Mock; update: jest.Mock };
   let organizationDelegate: { findFirst: jest.Mock };
   let organizationUnitDelegate: { findFirst: jest.Mock };
+  let employeeDelegate: { findFirst: jest.Mock };
   let withTenantContext: jest.Mock;
   let prisma: {
     policy: typeof policyDelegate;
     organization: typeof organizationDelegate;
     organizationUnit: typeof organizationUnitDelegate;
+    employee: typeof employeeDelegate;
     withTenantContext: jest.Mock;
   };
 
+  const OWNER_INCLUDE = { owner: { select: { id: true, firstName: true, lastName: true } } };
+
   beforeEach(() => {
-    policyDelegate = { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn() };
+    policyDelegate = { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn() };
     organizationDelegate = { findFirst: jest.fn() };
     organizationUnitDelegate = { findFirst: jest.fn() };
+    employeeDelegate = { findFirst: jest.fn() };
     withTenantContext = jest.fn((_tenantId, fn) =>
-      fn({ policy: policyDelegate, organization: organizationDelegate, organizationUnit: organizationUnitDelegate }),
+      fn({
+        policy: policyDelegate,
+        organization: organizationDelegate,
+        organizationUnit: organizationUnitDelegate,
+        employee: employeeDelegate,
+      }),
     );
     prisma = {
       policy: policyDelegate,
       organization: organizationDelegate,
       organizationUnit: organizationUnitDelegate,
+      employee: employeeDelegate,
       withTenantContext,
     };
 
@@ -43,6 +54,8 @@ describe('PolicyRepository', () => {
         fileName: 'leave.pdf',
         version: 1,
         audienceScope: 'TENANT',
+        ownerEmployeeId: 'employee-1',
+        reviewDate: new Date('2027-01-01T00:00:00.000Z'),
         createdBy: 'actor-1',
       });
 
@@ -59,10 +72,39 @@ describe('PolicyRepository', () => {
           audienceScope: 'TENANT',
           organizationId: undefined,
           organizationUnitId: undefined,
+          ownerEmployeeId: 'employee-1',
+          reviewDate: new Date('2027-01-01T00:00:00.000Z'),
           createdBy: 'actor-1',
           updatedBy: 'actor-1',
         },
+        include: OWNER_INCLUDE,
       });
+    });
+  });
+
+  describe('update', () => {
+    it('writes only ownerEmployeeId/reviewDate/updatedBy, with the owner include', async () => {
+      policyDelegate.update.mockResolvedValue({ id: 'policy-1' });
+
+      await repository.update('tenant-1', 'policy-1', { ownerEmployeeId: 'employee-2', reviewDate: null, updatedBy: 'actor-1' });
+
+      expect(policyDelegate.update).toHaveBeenCalledWith({
+        where: { id: 'policy-1' },
+        data: { ownerEmployeeId: 'employee-2', reviewDate: null, updatedBy: 'actor-1' },
+        include: OWNER_INCLUDE,
+      });
+    });
+  });
+
+  describe('employeeExistsInTenant', () => {
+    it('returns true when found under that tenant context', async () => {
+      employeeDelegate.findFirst.mockResolvedValue({ id: 'employee-1' });
+      expect(await repository.employeeExistsInTenant('tenant-1', 'employee-1')).toBe(true);
+    });
+
+    it('returns false when not found', async () => {
+      employeeDelegate.findFirst.mockResolvedValue(null);
+      expect(await repository.employeeExistsInTenant('tenant-1', 'employee-9')).toBe(false);
     });
   });
 

@@ -4979,6 +4979,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/policies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PolicyController_update"];
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/policies/{id}/view-url": {
         parameters: {
             query?: never;
@@ -9027,6 +9043,11 @@ export interface components {
             publishedAt: string;
             createdAt: string;
             updatedAt: string;
+            /** @description The staff member responsible for keeping this policy current */
+            ownerEmployeeId?: string | null;
+            ownerName?: string | null;
+            /** @description When this policy is next due for review */
+            reviewDate?: string | null;
             acknowledgedByMe?: boolean;
         };
         PolicyViewUrlResponseDto: {
@@ -9052,10 +9073,20 @@ export interface components {
             organizationUnitId?: string;
             /** @description The earlier version this replaces, if any - that version is kept (not deleted) so its existing read receipts stay meaningful history. */
             supersedesId?: string;
+            /** @description The staff member responsible for keeping this policy current */
+            ownerEmployeeId?: string;
+            /** @description When this policy is next due for review */
+            reviewDate?: string;
         };
         CreatePolicyResponseDto: {
             uploadUrl: string;
             policyId: string;
+        };
+        UpdatePolicyDto: {
+            /** @description Set to null to clear the owner */
+            ownerEmployeeId?: string | null;
+            /** @description Set to null to clear the review date */
+            reviewDate?: string | null;
         };
         PolicyAcknowledgementResponseDto: {
             employeeId: string;
@@ -18984,6 +19015,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreatePolicyResponseDto"];
+                };
+            };
+        };
+    };
+    PolicyController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePolicyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyResponseDto"];
                 };
             };
         };

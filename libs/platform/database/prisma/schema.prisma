@@ -940,6 +940,7 @@ model Employee {
   kpiWeeklySubmissions          KpiWeeklySubmission[]
   hrCaseRecords                 HrCaseRecord[]
   assignedActionItems           ActionItem[]
+  ownedPolicies                 Policy[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -3467,6 +3468,18 @@ model Policy {
 
   publishedAt DateTime @default(now()) @map("published_at")
 
+  /// The staff member responsible for keeping this policy current -
+  /// distinct from createdBy/updatedBy (who happened to upload/edit it).
+  /// Editable after publishing (see PolicyController's PATCH route) since
+  /// ownership can change without the document itself changing.
+  ownerEmployeeId String? @map("owner_employee_id")
+  /// When this policy is next due for review. Editable without a new
+  /// version - pushing this date out is how an owner records "I re-
+  /// confirmed this is still current" without re-uploading anything.
+  /// find_policies_due_for_review() nags the owner weekly once this date
+  /// has passed (see PolicyReviewReminderService).
+  reviewDate      DateTime? @map("review_date")
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -3477,11 +3490,13 @@ model Policy {
   supersededBy     Policy?                 @relation("PolicySupersedes")
   organization     Organization?           @relation(fields: [organizationId], references: [id])
   organizationUnit OrganizationUnit?       @relation(fields: [organizationUnitId], references: [id])
+  owner            Employee?               @relation(fields: [ownerEmployeeId], references: [id])
   acknowledgements PolicyAcknowledgement[]
 
   @@index([tenantId])
   @@index([organizationId])
   @@index([organizationUnitId])
+  @@index([ownerEmployeeId])
   @@map("policies")
 }
 

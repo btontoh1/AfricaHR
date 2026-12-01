@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OrganizationPicker } from '@/features/organizations/organization-picker';
 import { OrganizationUnitPicker } from '@/features/organizations/organization-unit-picker';
+import { EmployeePicker } from '@/features/employees/employee-picker';
 
 type ContentType =
   | 'application/pdf'
@@ -59,6 +60,8 @@ export function UploadPolicyDialog({
   const [organizationId, setOrganizationId] = useState('');
   const [organizationUnitId, setOrganizationUnitId] = useState('');
   const [supersedesId, setSupersedesId] = useState('');
+  const [ownerEmployeeId, setOwnerEmployeeId] = useState('');
+  const [reviewDate, setReviewDate] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const createPolicy = useCreatePolicy(tenantId);
 
@@ -70,6 +73,8 @@ export function UploadPolicyDialog({
     setOrganizationId('');
     setOrganizationUnitId('');
     setSupersedesId('');
+    setOwnerEmployeeId('');
+    setReviewDate('');
   }
 
   async function handleSubmit() {
@@ -105,6 +110,8 @@ export function UploadPolicyDialog({
         organizationId: audienceScope === 'ORGANIZATION' ? organizationId : undefined,
         organizationUnitId: audienceScope === 'ORGANIZATION_UNIT' ? organizationUnitId : undefined,
         supersedesId: supersedesId || undefined,
+        ownerEmployeeId: ownerEmployeeId || undefined,
+        reviewDate: reviewDate || undefined,
       });
 
       // Straight to storage, not through this app's own /api/* proxy - same
@@ -204,6 +211,20 @@ export function UploadPolicyDialog({
               />
             </div>
           )}
+          <div className="space-y-1.5">
+            <Label>Owner (optional)</Label>
+            <EmployeePicker
+              tenantId={tenantId}
+              value={ownerEmployeeId}
+              onChange={setOwnerEmployeeId}
+              allowClear
+              clearLabel="No owner"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Next review date (optional)</Label>
+            <Input type="date" value={reviewDate} onChange={(e) => setReviewDate(e.target.value)} />
+          </div>
           {policies.length > 0 && (
             <div className="space-y-1.5">
               <Label>Replaces (optional)</Label>

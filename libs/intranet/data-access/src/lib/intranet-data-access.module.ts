@@ -8,6 +8,7 @@ import { WeeklyReportTemplateRepository } from './weekly-report-template.reposit
 import { WeeklyReportRepository } from './weekly-report.repository';
 import { WeeklyReportCommentRepository } from './weekly-report-comment.repository';
 import { WeeklyReportReminderRepository } from './weekly-report-reminder.repository';
+import { PolicyReviewReminderRepository } from './policy-review-reminder.repository';
 import { IntranetEmployeeRepository } from './intranet-employee.repository';
 
 const PROVIDERS = [
@@ -19,6 +20,7 @@ const PROVIDERS = [
   WeeklyReportRepository,
   WeeklyReportCommentRepository,
   WeeklyReportReminderRepository,
+  PolicyReviewReminderRepository,
   IntranetEmployeeRepository,
 ];
 

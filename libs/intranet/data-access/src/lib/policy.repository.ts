@@ -2,6 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { AudienceScope, Policy } from '@prisma/client';
 import { PrismaService } from '@africahr/platform-database';
 
+export interface PolicyOwner {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface PolicyWithOwner extends Policy {
+  owner: PolicyOwner | null;
+}
+
 export interface CreatePolicyInput {
   tenantId: string;
   title: string;
@@ -13,7 +23,15 @@ export interface CreatePolicyInput {
   audienceScope: AudienceScope;
   organizationId?: string | null;
   organizationUnitId?: string | null;
+  ownerEmployeeId?: string | null;
+  reviewDate?: Date | null;
   createdBy?: string;
+}
+
+export interface UpdatePolicyInput {
+  ownerEmployeeId?: string | null;
+  reviewDate?: Date | null;
+  updatedBy?: string;
 }
 
 export interface PolicyAudienceEmployee {
@@ -21,11 +39,14 @@ export interface PolicyAudienceEmployee {
   organizationUnitId: string | null;
 }
 
+const OWNER_SELECT = { id: true, firstName: true, lastName: true } as const;
+const INCLUDE_OWNER = { owner: { select: OWNER_SELECT } } as const;
+
 @Injectable()
 export class PolicyRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(input: CreatePolicyInput): Promise<Policy> {
+  create(input: CreatePolicyInput): Promise<PolicyWithOwner> {
     return this.prisma.withTenantContext(input.tenantId, (tx) =>
       tx.policy.create({
         data: {
@@ -39,23 +60,51 @@ export class PolicyRepository {
           audienceScope: input.audienceScope,
           organizationId: input.organizationId,
           organizationUnitId: input.organizationUnitId,
+          ownerEmployeeId: input.ownerEmployeeId,
+          reviewDate: input.reviewDate,
           createdBy: input.createdBy,
           updatedBy: input.createdBy,
         },
+        include: INCLUDE_OWNER,
       }),
     );
   }
 
-  findById(tenantId: string, id: string): Promise<Policy | null> {
+  update(tenantId: string, id: string, input: UpdatePolicyInput): Promise<PolicyWithOwner> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
-      tx.policy.findFirst({ where: { id, tenantId, deletedAt: null } }),
+      tx.policy.update({
+        where: { id },
+        data: {
+          ownerEmployeeId: input.ownerEmployeeId,
+          reviewDate: input.reviewDate,
+          updatedBy: input.updatedBy,
+        },
+        include: INCLUDE_OWNER,
+      }),
     );
   }
 
-  listAll(tenantId: string): Promise<Policy[]> {
+  findById(tenantId: string, id: string): Promise<PolicyWithOwner | null> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
-      tx.policy.findMany({ where: { tenantId, deletedAt: null }, orderBy: { publishedAt: 'desc' } }),
+      tx.policy.findFirst({ where: { id, tenantId, deletedAt: null }, include: INCLUDE_OWNER }),
     );
+  }
+
+  listAll(tenantId: string): Promise<PolicyWithOwner[]> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.policy.findMany({
+        where: { tenantId, deletedAt: null },
+        include: INCLUDE_OWNER,
+        orderBy: { publishedAt: 'desc' },
+      }),
+    );
+  }
+
+  async employeeExistsInTenant(tenantId: string, employeeId: string): Promise<boolean> {
+    const employee = await this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.employee.findFirst({ where: { id: employeeId, tenantId, deletedAt: null }, select: { id: true } }),
+    );
+    return employee !== null;
   }
 
   /**

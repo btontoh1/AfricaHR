@@ -1292,6 +1292,694 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/ceo-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CeoDashboardController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listAccounts"];
+        put?: never;
+        post: operations["FinanceController_createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["FinanceController_renameAccount"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/journal-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listJournalEntries"];
+        put?: never;
+        post: operations["FinanceController_createJournalEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/journal-entries/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_voidJournalEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/journal-entries/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_approveJournalEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/journal-entries/pending-for-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listPendingJournalEntriesForSelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/profit-and-loss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_profitAndLoss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/profit-and-loss/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_downloadProfitAndLossPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/cash-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_cashFlow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/cash-flow/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_downloadCashFlowPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/balance-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_balanceSheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/balance-sheet/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_downloadBalanceSheetPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_trialBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/trial-balance/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_downloadTrialBalancePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/reports/budget-vs-actual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_budgetVsActual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listBudgets"];
+        put?: never;
+        post: operations["FinanceController_setBudget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FinanceController_deleteBudget"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/period-close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_getPeriodClose"];
+        put?: never;
+        post: operations["FinanceController_setPeriodClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/bank-reconciliations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listReconciliations"];
+        put?: never;
+        post: operations["FinanceController_createReconciliation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_getReconciliationDetail"];
+        put?: never;
+        post?: never;
+        delete: operations["FinanceController_deleteReconciliation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}/lines/{lineId}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_toggleReconciliationLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_completeReconciliation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/recurring-journal-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listRecurringJournalEntries"];
+        put?: never;
+        post: operations["FinanceController_createRecurringJournalEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/recurring-journal-entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FinanceController_deleteRecurringJournalEntry"];
+        options?: never;
+        head?: never;
+        patch: operations["FinanceController_setRecurringJournalEntryActive"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/home-currency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_getHomeCurrency"];
+        put?: never;
+        post: operations["FinanceController_setHomeCurrency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/fx-revaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listFxRevaluations"];
+        put?: never;
+        post: operations["FinanceController_runFxRevaluation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/fixed-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listFixedAssets"];
+        put?: never;
+        post: operations["FinanceController_createFixedAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/fixed-assets/{id}/dispose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_disposeFixedAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/depreciation-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listDepreciationRuns"];
+        put?: never;
+        post: operations["FinanceController_runDepreciation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listExpenses"];
+        put?: never;
+        post: operations["FinanceController_createExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/expenses/{id}/reimburse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinanceController_reimburseExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/finance/cost-centers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FinanceController_listCostCenters"];
+        put?: never;
+        post: operations["FinanceController_createCostCenter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-scorecard-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardTemplateController_list"];
+        put?: never;
+        post: operations["KpiScorecardTemplateController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-scorecard-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardTemplateController_findById"];
+        put?: never;
+        post?: never;
+        delete: operations["KpiScorecardTemplateController_softDelete"];
+        options?: never;
+        head?: never;
+        patch: operations["KpiScorecardTemplateController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/employees/{employeeId}/kpi-scorecard-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiScorecardAssignmentController_list"];
+        put: operations["KpiScorecardAssignmentController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/me/current-week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyKpiResultController_getCurrentWeekForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyKpiResultController_list"];
+        put?: never;
+        post: operations["MyKpiResultController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultSummaryController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/kpi-results/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KpiResultController_listComments"];
+        put?: never;
+        post: operations["KpiResultController_addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/employees": {
         parameters: {
             query?: never;
@@ -3367,518 +4055,6 @@ export interface paths {
         patch: operations["HowItWorksVideoController_update"];
         trace?: never;
     };
-    "/api/tenants/{tenantId}/finance/accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listAccounts"];
-        put?: never;
-        post: operations["FinanceController_createAccount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/accounts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["FinanceController_renameAccount"];
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/journal-entries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listJournalEntries"];
-        put?: never;
-        post: operations["FinanceController_createJournalEntry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/journal-entries/{id}/void": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_voidJournalEntry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/journal-entries/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_approveJournalEntry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/journal-entries/pending-for-me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listPendingJournalEntriesForSelf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/profit-and-loss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_profitAndLoss"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/profit-and-loss/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_downloadProfitAndLossPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/cash-flow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_cashFlow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/cash-flow/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_downloadCashFlowPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/balance-sheet": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_balanceSheet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/balance-sheet/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_downloadBalanceSheetPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/trial-balance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_trialBalance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/trial-balance/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_downloadTrialBalancePdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/reports/budget-vs-actual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_budgetVsActual"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/budgets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listBudgets"];
-        put?: never;
-        post: operations["FinanceController_setBudget"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/budgets/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["FinanceController_deleteBudget"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/period-close": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_getPeriodClose"];
-        put?: never;
-        post: operations["FinanceController_setPeriodClose"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/bank-reconciliations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listReconciliations"];
-        put?: never;
-        post: operations["FinanceController_createReconciliation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_getReconciliationDetail"];
-        put?: never;
-        post?: never;
-        delete: operations["FinanceController_deleteReconciliation"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}/lines/{lineId}/toggle": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_toggleReconciliationLine"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/bank-reconciliations/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_completeReconciliation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/recurring-journal-entries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listRecurringJournalEntries"];
-        put?: never;
-        post: operations["FinanceController_createRecurringJournalEntry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/recurring-journal-entries/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["FinanceController_deleteRecurringJournalEntry"];
-        options?: never;
-        head?: never;
-        patch: operations["FinanceController_setRecurringJournalEntryActive"];
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/home-currency": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_getHomeCurrency"];
-        put?: never;
-        post: operations["FinanceController_setHomeCurrency"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/fx-revaluations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listFxRevaluations"];
-        put?: never;
-        post: operations["FinanceController_runFxRevaluation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/fixed-assets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listFixedAssets"];
-        put?: never;
-        post: operations["FinanceController_createFixedAsset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/fixed-assets/{id}/dispose": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_disposeFixedAsset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/depreciation-runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listDepreciationRuns"];
-        put?: never;
-        post: operations["FinanceController_runDepreciation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/expenses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listExpenses"];
-        put?: never;
-        post: operations["FinanceController_createExpense"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/expenses/{id}/reimburse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FinanceController_reimburseExpense"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/finance/cost-centers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FinanceController_listCostCenters"];
-        put?: never;
-        post: operations["FinanceController_createCostCenter"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/tenants/{tenantId}/vendors": {
         parameters: {
             query?: never;
@@ -5091,166 +5267,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/tenants/{tenantId}/kpi-scorecard-templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiScorecardTemplateController_list"];
-        put?: never;
-        post: operations["KpiScorecardTemplateController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-scorecard-templates/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiScorecardTemplateController_findById"];
-        put?: never;
-        post?: never;
-        delete: operations["KpiScorecardTemplateController_softDelete"];
-        options?: never;
-        head?: never;
-        patch: operations["KpiScorecardTemplateController_update"];
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/employees/{employeeId}/kpi-scorecard-assignments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiScorecardAssignmentController_list"];
-        put: operations["KpiScorecardAssignmentController_set"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/me/current-week": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MyKpiResultController_getCurrentWeekForm"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MyKpiResultController_list"];
-        put?: never;
-        post: operations["MyKpiResultController_submit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiResultSummaryController_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiResultController_getDashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiResultController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiResultController_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tenants/{tenantId}/kpi-results/{id}/comments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["KpiResultController_listComments"];
-        put?: never;
-        post: operations["KpiResultController_addComment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/tenants/{tenantId}/delegations-of-authority": {
         parameters: {
             query?: never;
@@ -6063,6 +6079,693 @@ export interface components {
         NotificationDeliveryResponseDto: {
             counts: components["schemas"]["NotificationDeliveryCountsDto"];
             failed: components["schemas"]["FailedNotificationDto"][];
+        };
+        CeoDashboardOrganizationDto: {
+            id: string;
+            legalName: string;
+        };
+        CeoDashboardFinancialSnapshotDto: {
+            organizationId: string;
+            currency: string;
+            /** @description Revenue posted so far in the current period */
+            revenue: number;
+            expenses: number;
+            netProfit: number;
+            /** @description Cash and bank balance as of now - null if this organization's chart of accounts has no activity yet */
+            cashBalance?: number | null;
+        };
+        CeoDashboardPendingApprovalDto: {
+            /** @enum {string} */
+            source: "FINANCE_JOURNAL_ENTRY" | "LEAVE_REQUEST";
+            id: string;
+            organizationId: string;
+            description: string;
+            createdAt: string;
+            /** @description Frontend route where this can be acted on */
+            linkPath: string;
+        };
+        CeoDashboardKpiSnapshotDto: {
+            organizationId: string;
+            /** @description This period's average KPI achievement score (0-100) across employees with a submitted result - null if no one has submitted yet */
+            averageScore?: number | null;
+            /** @description How many employees contributed to averageScore */
+            employeeCount: number;
+        };
+        CeoDashboardOutstandingDto: {
+            organizationId: string;
+            currency: string;
+            /** @description Total unpaid customer invoices */
+            receivablesTotal: number;
+            /** @description Portion of receivablesTotal already past its due date */
+            receivablesOverdue: number;
+            /** @description Total unpaid/partially-paid vendor bills */
+            payablesTotal: number;
+            /** @description Portion of payablesTotal already past its due date */
+            payablesOverdue: number;
+        };
+        CeoDashboardResponseDto: {
+            /** @description When this snapshot was computed */
+            generatedAt: string;
+            /** @description Start of the current-month period used for revenue/expense figures */
+            periodFrom: string;
+            /** @description End of the current-month period (now) */
+            periodTo: string;
+            organizations: components["schemas"]["CeoDashboardOrganizationDto"][];
+            /** @description Whether the Finance add-on is enabled - financial/pendingApprovals(FINANCE_JOURNAL_ENTRY) are empty when false */
+            financeEnabled: boolean;
+            financial: components["schemas"]["CeoDashboardFinancialSnapshotDto"][];
+            pendingApprovals: components["schemas"]["CeoDashboardPendingApprovalDto"][];
+            /** @description Whether the Performance add-on is enabled - kpiSnapshot is empty when false */
+            performanceEnabled: boolean;
+            kpiSnapshot: components["schemas"]["CeoDashboardKpiSnapshotDto"][];
+            /** @description Whether the Invoicing add-on is enabled - outstanding.receivables* are 0 when false (payables are always available) */
+            invoicingEnabled: boolean;
+            outstanding: components["schemas"]["CeoDashboardOutstandingDto"][];
+        };
+        GlAccountResponseDto: {
+            id: string;
+            code: string;
+            name: string;
+            type: string;
+        };
+        CreateGlAccountDto: {
+            /**
+             * @description Unique per tenant - not tied to any numbering convention
+             * @example 5100
+             */
+            code: string;
+            /** @example Rent Expense */
+            name: string;
+            /** @enum {string} */
+            type: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
+        };
+        UpdateGlAccountDto: {
+            /** @description Display name only - the account code and type are fixed. */
+            name: string;
+        };
+        ManualJournalEntryLineDto: {
+            /** @enum {string} */
+            accountCode: "1000" | "1100" | "2000" | "2100" | "2200" | "4000" | "5000" | "5900" | "4900" | "1500" | "1550" | "5200" | "5300" | "2300";
+            /** @description Set exactly one of debit/credit per line, never both. */
+            debit?: number;
+            credit?: number;
+        };
+        CreateManualJournalEntryDto: {
+            organizationId: string;
+            entryDate: string;
+            description: string;
+            /** @example GHS */
+            currency: string;
+            lines: components["schemas"]["ManualJournalEntryLineDto"][];
+            /** @description Department this entry belongs to - an OrganizationUnit id. */
+            organizationUnitId?: string;
+            /** @description Cost center this entry belongs to. */
+            costCenterId?: string;
+        };
+        JournalEntryLineResponseDto: {
+            accountCode: string;
+            accountName: string;
+            debit: string;
+            credit: string;
+        };
+        JournalEntryResponseDto: {
+            id: string;
+            organizationId: string;
+            entryDate: string;
+            description: string;
+            currency: string;
+            sourceType: string;
+            sourceId: string;
+            /** @description Set once this entry has been voided by a reversal. */
+            voidedAt: string | null;
+            /** @description Set when this entry is itself the reversal of another. */
+            reversalOfId: string | null;
+            /**
+             * @description PENDING manual entries are excluded from every GL report and from bank reconciliation until approved. Automatic postings are always APPROVED.
+             * @enum {string}
+             */
+            status: "PENDING" | "APPROVED";
+            createdAt: string;
+            /** @description "System" for automatic postings, the preparer's name for manual entries. */
+            preparedByName: string | null;
+            /** @description Null until approved - see status. */
+            approvedAt: string | null;
+            approvedByName: string | null;
+            organizationUnitId: string | null;
+            /** @description Department this entry is tagged with, if any. */
+            organizationUnitName: string | null;
+            costCenterId: string | null;
+            costCenterName: string | null;
+            lines: components["schemas"]["JournalEntryLineResponseDto"][];
+        };
+        ProfitAndLossByCurrencyDto: {
+            currency: string;
+            /** @description Only reflects revenue/expense actually posted so far - payroll disbursement and customer invoicing today, plus whatever manual journal entries have been recorded. Not a complete P&L until other expense sources (rent, subscriptions, etc) are also entered. */
+            totalRevenue: number;
+            totalExpense: number;
+            netIncome: number;
+        };
+        ProfitAndLossResponseDto: {
+            organizationId?: string;
+            from: string;
+            to: string;
+            /** @description One entry per currency the tenant has posted activity in - never blended together, since summing different currencies into one number would be meaningless. */
+            byCurrency: components["schemas"]["ProfitAndLossByCurrencyDto"][];
+        };
+        CashFlowByCurrencyDto: {
+            currency: string;
+            /** @description Net change in Cash and Bank over the period, classified entirely as Operating - there is no AP/investing/financing activity yet to split out into the other standard cash-flow sections. */
+            netCashChange: number;
+        };
+        CashFlowResponseDto: {
+            organizationId?: string;
+            from: string;
+            to: string;
+            /** @description One entry per currency the tenant has posted cash activity in - never blended together. */
+            byCurrency: components["schemas"]["CashFlowByCurrencyDto"][];
+        };
+        BalanceSheetByCurrencyDto: {
+            currency: string;
+            totalAssets: number;
+            totalLiabilities: number;
+            /** @description Retained earnings since inception (cumulative revenue minus cumulative expense as of the balance sheet date) - there is no dedicated Equity account in the default chart of accounts. */
+            totalEquity: number;
+        };
+        BalanceSheetResponseDto: {
+            organizationId?: string;
+            /** @description The balance sheet date - a snapshot as of this point in time, not a period */
+            asOf: string;
+            /** @description One entry per currency the tenant has posted activity in - never blended together. */
+            byCurrency: components["schemas"]["BalanceSheetByCurrencyDto"][];
+        };
+        TrialBalanceAccountRowDto: {
+            accountCode: string;
+            accountName: string;
+            debit: number;
+            credit: number;
+        };
+        TrialBalanceByCurrencyDto: {
+            currency: string;
+            /** @description Only accounts with any activity - not every account in the chart of accounts */
+            accounts: components["schemas"]["TrialBalanceAccountRowDto"][];
+            /** @description Always equal to totalCredit - proves the ledger balances as of this date */
+            totalDebit: number;
+            totalCredit: number;
+        };
+        TrialBalanceResponseDto: {
+            organizationId?: string;
+            /** @description A snapshot as of this point in time, not a period */
+            asOf: string;
+            /** @description One entry per currency the tenant has posted activity in - never blended together. */
+            byCurrency: components["schemas"]["TrialBalanceByCurrencyDto"][];
+        };
+        BudgetVsActualRowDto: {
+            accountCode: string;
+            accountName: string;
+            budgetAmount: number;
+            actualAmount: number;
+            /** @description actualAmount - budgetAmount - positive means over budget */
+            varianceAmount: number;
+            /** @description Null when budgetAmount is 0 */
+            variancePercent: number | null;
+        };
+        BudgetVsActualByCurrencyDto: {
+            currency: string;
+            /** @description Only accounts that have a budget set for this year - not every account in the chart of accounts */
+            rows: components["schemas"]["BudgetVsActualRowDto"][];
+            totalBudget: number;
+            totalActual: number;
+            totalVariance: number;
+        };
+        BudgetVsActualResponseDto: {
+            organizationId?: string;
+            fiscalYear: number;
+            /** @description One entry per currency that has a budget set for this year - never blended together. */
+            byCurrency: components["schemas"]["BudgetVsActualByCurrencyDto"][];
+        };
+        BudgetResponseDto: {
+            id: string;
+            organizationId: string;
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            fiscalYear: number;
+            currency: string;
+            amount: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+        SetBudgetDto: {
+            organizationId: string;
+            /** @description A GlAccount id from this tenant's chart of accounts */
+            accountId: string;
+            /**
+             * @description Calendar year (Jan 1 - Dec 31) - no custom fiscal-year-start support
+             * @example 2026
+             */
+            fiscalYear: number;
+            /** @example GHS */
+            currency: string;
+            /** @description Setting a budget again for the same account/year/currency overwrites this amount */
+            amount: number;
+        };
+        PeriodCloseResponseDto: {
+            organizationId: string;
+            /** @description Null if this organization has never been closed - every manual entry date is postable/voidable */
+            closedThrough?: string;
+            closedAt?: string;
+            closedBy?: string;
+        };
+        SetPeriodCloseDto: {
+            organizationId: string;
+            /** @description Manual journal entries dated on or before this date can no longer be posted or voided */
+            closedThrough: string;
+        };
+        BankReconciliationResponseDto: {
+            id: string;
+            organizationId: string;
+            currency: string;
+            statementDate: string;
+            statementEndingBalance: string;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "COMPLETED";
+            completedAt?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+        CreateBankReconciliationDto: {
+            organizationId: string;
+            /** @example GHS */
+            currency: string;
+            /** @description The bank statement date - every Cash and Bank line on or before this date is eligible to clear */
+            statementDate: string;
+            /** @description The bank statement's own ending balance - what the reconciliation's cleared lines must sum to before it can be completed */
+            statementEndingBalance: number;
+        };
+        BankReconciliationLineResponseDto: {
+            id: string;
+            entryDate: string;
+            description: string;
+            debit: string;
+            credit: string;
+            /** @description Whether this line is cleared in this reconciliation */
+            cleared: boolean;
+        };
+        BankReconciliationDetailResponseDto: {
+            id: string;
+            organizationId: string;
+            currency: string;
+            statementDate: string;
+            statementEndingBalance: string;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "COMPLETED";
+            completedAt?: string;
+            createdAt: string;
+            updatedAt: string;
+            /** @description Every Cash and Bank line on or before the statement date that is unclaimed or claimed by this reconciliation */
+            lines: components["schemas"]["BankReconciliationLineResponseDto"][];
+            /** @description Net balance of every line currently marked cleared */
+            clearedBalance: number;
+            /** @description clearedBalance - statementEndingBalance - zero when balanced */
+            difference: number;
+            isBalanced: boolean;
+        };
+        RecurringJournalEntryLineResponseDto: {
+            id: string;
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            debit: string;
+            credit: string;
+        };
+        RecurringJournalEntryResponseDto: {
+            id: string;
+            organizationId: string;
+            description: string;
+            currency: string;
+            dayOfMonth: number;
+            startDate: string;
+            endDate?: string;
+            nextRunDate: string;
+            lastRunDate?: string;
+            isActive: boolean;
+            lines: components["schemas"]["RecurringJournalEntryLineResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        RecurringJournalEntryLineDto: {
+            /** @description A GlAccount id from this tenant's chart of accounts */
+            accountId: string;
+            /** @description Set exactly one of debit/credit per line, never both. */
+            debit?: number;
+            credit?: number;
+        };
+        CreateRecurringJournalEntryDto: {
+            organizationId: string;
+            description: string;
+            /** @example GHS */
+            currency: string;
+            /**
+             * @description Day of the month this posts on - capped at 28 so every month has that day
+             * @example 5
+             */
+            dayOfMonth: number;
+            /** @description The first run is the first occurrence of dayOfMonth on or after this date */
+            startDate: string;
+            /** @description Once a scheduled run would fall after this date, the template deactivates itself instead of posting */
+            endDate?: string;
+            lines: components["schemas"]["RecurringJournalEntryLineDto"][];
+        };
+        UpdateRecurringJournalEntryDto: {
+            isActive: boolean;
+        };
+        HomeCurrencyResponseDto: {
+            organizationId: string;
+            /** @description Null if this organization has never had a home currency set - FX revaluation cannot run for it yet */
+            currency?: string;
+        };
+        SetHomeCurrencyDto: {
+            organizationId: string;
+            /**
+             * @description The currency every FX revaluation for this organization converts foreign balances into
+             * @example GHS
+             */
+            currency: string;
+        };
+        FxRevaluationResponseDto: {
+            id: string;
+            organizationId: string;
+            currency: string;
+            asOfDate: string;
+            rate: string;
+            /** @description Null on the very first revaluation ever run for this organization/currency - it only establishes the baseline rate */
+            previousRate?: string;
+            /** @description Home-currency amount; null when previousRate is null, or 0 when no monetary balance in this currency existed as of asOfDate */
+            gainLoss?: string;
+            /** @description Null when nothing was posted (first run, or every monetary balance was zero) */
+            journalEntryId?: string;
+            createdAt: string;
+        };
+        RunFxRevaluationDto: {
+            organizationId: string;
+            /**
+             * @description The foreign currency being revalued - must differ from the organization's home currency
+             * @example USD
+             */
+            currency: string;
+            /** @description Every monetary account balance in this currency is revalued as of this date */
+            asOfDate: string;
+            /** @description Units of the home currency per 1 unit of currency, as of asOfDate */
+            rate: number;
+        };
+        FixedAssetResponseDto: {
+            id: string;
+            organizationId: string;
+            description: string;
+            currency: string;
+            cost: string;
+            salvageValue: string;
+            usefulLifeMonths: number;
+            acquisitionDate: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "FULLY_DEPRECIATED" | "DISPOSED";
+            accumulatedDepreciation: string;
+            /** @description cost minus accumulatedDepreciation - not persisted, computed on read */
+            netBookValue: string;
+            /** @description Null once FULLY_DEPRECIATED or DISPOSED */
+            nextDepreciationDate?: string;
+            /** @description Null until the first depreciation run includes this asset */
+            lastDepreciationDate?: string;
+            /** @description Set only once status is DISPOSED */
+            disposedAt?: string;
+            createdAt: string;
+        };
+        CreateFixedAssetDto: {
+            organizationId: string;
+            description: string;
+            /** @example GHS */
+            currency: string;
+            /** @description Historical acquisition cost - posts Dr FIXED_ASSETS / Cr CASH_AND_BANK for this amount immediately */
+            cost: number;
+            /**
+             * @description Estimated residual value at the end of usefulLifeMonths - depreciation never reduces the asset below this
+             * @default 0
+             */
+            salvageValue: number;
+            /** @description Straight-line depreciation is spread evenly across this many months */
+            usefulLifeMonths: number;
+            /** @description The depreciation posting day-of-month is derived from this date (capped at 28) */
+            acquisitionDate: string;
+        };
+        DisposeFixedAssetDto: {
+            /** @description Defaults to now if omitted */
+            disposedAt?: string;
+        };
+        DepreciationRunResponseDto: {
+            id: string;
+            organizationId: string;
+            currency: string;
+            asOfDate: string;
+            totalDepreciation: string;
+            /** @description How many assets were due and included in this run */
+            assetCount: number;
+            /** @description Null when nothing was due (assetCount 0) */
+            journalEntryId?: string;
+            createdAt: string;
+        };
+        RunDepreciationDto: {
+            organizationId: string;
+            /** @example GHS */
+            currency: string;
+            /** @description Every ACTIVE asset in this organization/currency whose schedule is due by this date is depreciated for one period */
+            asOfDate: string;
+        };
+        ExpenseResponseDto: {
+            id: string;
+            organizationId: string;
+            description: string;
+            category: string;
+            currency: string;
+            amount: string;
+            expenseDate: string;
+            /** @enum {string} */
+            paidBy: "COMPANY" | "EMPLOYEE";
+            /** @description Set only once an EMPLOYEE-paid expense has been reimbursed */
+            reimbursedAt?: string;
+            notes?: string;
+            createdAt: string;
+        };
+        CreateExpenseDto: {
+            organizationId: string;
+            description: string;
+            /**
+             * @description A reporting tag only - every expense still posts to the one General Expense account
+             * @enum {string}
+             */
+            category: "OFFICE_SUPPLIES" | "TRAVEL" | "UTILITIES" | "MEALS_AND_ENTERTAINMENT" | "PROFESSIONAL_SERVICES" | "RENT" | "OTHER";
+            /** @example GHS */
+            currency: string;
+            amount: number;
+            expenseDate: string;
+            /**
+             * @description COMPANY credits Cash and Bank immediately; EMPLOYEE credits Expense Reimbursements Payable until reimbursed
+             * @enum {string}
+             */
+            paidBy: "COMPANY" | "EMPLOYEE";
+            notes?: string;
+        };
+        ReimburseExpenseDto: {
+            /** @description Defaults to now if omitted */
+            reimbursedAt?: string;
+        };
+        CostCenterResponseDto: {
+            id: string;
+            organizationId: string;
+            name: string;
+            code?: string | null;
+        };
+        CreateCostCenterDto: {
+            organizationId: string;
+            name: string;
+            code?: string;
+        };
+        KpiScorecardLineDto: {
+            /** @example Sales target achievement */
+            name: string;
+            /** @example Actual booking value ÷ assigned target */
+            measurementMethod: string;
+            /** @example At least 100% */
+            targetDescription: string;
+            /**
+             * @description Percentage weight within this scorecard - all lines' weights must sum to 100
+             * @example 25
+             */
+            weight: number;
+            /** @default true */
+            evidenceRequired: boolean;
+            /**
+             * @description Whether a result against this line counts toward the officer's score by default - set false for lines routinely affected by causes outside their control (e.g. embassy decisions, airline-controlled delays)
+             * @default true
+             */
+            attributableToStaffByDefault: boolean;
+        };
+        CreateKpiScorecardTemplateDto: {
+            organizationId: string;
+            /** @example Sales Officer */
+            name: string;
+            description?: string;
+            /**
+             * @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced.
+             * @example Can approve expenses up to GHS 500. Discounts and payment plans need Director sign-off.
+             */
+            authorityNotes?: string;
+            lines: components["schemas"]["KpiScorecardLineDto"][];
+        };
+        KpiScorecardLineResponseDto: {
+            id: string;
+            sortOrder: number;
+            name: string;
+            measurementMethod: string;
+            targetDescription: string;
+            weight: number;
+            evidenceRequired: boolean;
+            attributableToStaffByDefault?: boolean;
+        };
+        KpiScorecardTemplateResponseDto: {
+            id: string;
+            organizationId: string;
+            name: string;
+            description?: string;
+            authorityNotes?: string;
+            lines: components["schemas"]["KpiScorecardLineResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateKpiScorecardTemplateDto: {
+            name?: string;
+            description?: string;
+            /** @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced. */
+            authorityNotes?: string;
+            /** @description When provided, replaces the whole line set - omit to leave the existing lines unchanged */
+            lines?: components["schemas"]["KpiScorecardLineDto"][];
+        };
+        KpiScorecardAssignmentResponseDto: {
+            id: string;
+            templateId: string;
+            templateName: string;
+            weight: number;
+            effectiveFrom: string;
+            effectiveTo?: string;
+        };
+        KpiScorecardAssignmentInputDto: {
+            templateId: string;
+            /**
+             * @description This scorecard's share of the employee's overall appraisal score - every assignment's weight must sum to 100 (e.g. 60/40 for a combined role)
+             * @example 100
+             */
+            weight: number;
+        };
+        SetKpiScorecardAssignmentsDto: {
+            assignments: components["schemas"]["KpiScorecardAssignmentInputDto"][];
+        };
+        KpiResultLineResponseDto: {
+            /** @description Which scorecard this line belongs to - looked up live from the assignment. */
+            templateName?: string;
+            /** @description The scorecard's current authority & ownership notes (Phase D) - looked up live, so this reflects the officer's delegated authority today, not at submission time. */
+            authorityNotes?: string | null;
+            assignmentId: string;
+            /** @description Best-effort reference to the live KpiScorecardLine - absent if the template has since changed. */
+            scorecardLineId?: string | null;
+            kpiName: string;
+            measurementMethod: string;
+            targetDescription: string;
+            weight: number;
+            evidenceRequired: boolean;
+            countsTowardScore: boolean;
+            /** @description Empty on the blank current-week form; filled once a result is submitted. */
+            actualResult?: string;
+            achievementPercent?: number;
+            evidence?: string;
+            explanation?: string;
+            nextAction?: string;
+            nextActionDueDate?: string;
+        };
+        KpiResultFormResponseDto: {
+            weekStart: string;
+            lines: components["schemas"]["KpiResultLineResponseDto"][];
+        };
+        KpiWeeklySubmissionResponseDto: {
+            id: string;
+            employeeId: string;
+            employeeName?: string;
+            organizationUnitId?: string | null;
+            weekStart: string;
+            submittedAt?: string | null;
+            isLate: boolean;
+            createdAt: string;
+            /** @description Weighted average achievement across all countable, answered result lines - null until at least one line with an achievement percentage is submitted. */
+            score?: number | null;
+            results: components["schemas"]["KpiResultLineResponseDto"][];
+        };
+        SubmitKpiResultLineDto: {
+            /** @description The live KpiScorecardLine id this result measures - looked up and snapshotted server-side. */
+            scorecardLineId: string;
+            /** @example 92% of monthly target */
+            actualResult: string;
+            /**
+             * @description Self-assessed achievement percentage - may exceed 100 for over-achievement.
+             * @example 92
+             */
+            achievementPercent?: number;
+            /** @description Required when the KPI line has evidenceRequired set. */
+            evidence?: string;
+            explanation?: string;
+            nextAction?: string;
+            nextActionDueDate?: string;
+            /** @description Overrides the line's attributableToStaffByDefault for this specific week - set false when this result was genuinely outside the officer's control (e.g. an embassy decision). */
+            countsTowardScore?: boolean;
+        };
+        SubmitKpiResultsDto: {
+            /**
+             * @description Any date within the current week - must be this week's.
+             * @example 2026-11-23
+             */
+            weekStart: string;
+            results: components["schemas"]["SubmitKpiResultLineDto"][];
+        };
+        KpiDashboardWeekDto: {
+            weekStart: string;
+            score?: number | null;
+        };
+        KpiCycleSummaryResponseDto: {
+            employeeId: string;
+            /** @description Mean of the weeks in range that have a score. */
+            averageScore?: number | null;
+            /** @description How many week-start boundaries fall within the requested range. */
+            weeksInRange: number;
+            /** @description How many of those weeks have a submission with a computable score. */
+            weeksSubmitted: number;
+            /** @description Oldest to newest. */
+            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
+        };
+        KpiDashboardEntryDto: {
+            employeeId: string;
+            employeeName: string;
+            organizationUnitId?: string | null;
+            /** @description The most recent week's score. */
+            currentScore?: number | null;
+            /** @description Oldest to newest, up to the requested number of weeks. */
+            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
+        };
+        KpiResultCommentResponseDto: {
+            id: string;
+            authorName: string;
+            body: string;
+            createdAt: string;
+        };
+        AddKpiResultCommentDto: {
+            /** @example Great improvement on collections this week - keep it up. */
+            body: string;
         };
         FamilyMemberDto: {
             /** @enum {string} */
@@ -7621,453 +8324,6 @@ export interface components {
             /** @description Lower numbers appear first */
             sortOrder?: number;
         };
-        GlAccountResponseDto: {
-            id: string;
-            code: string;
-            name: string;
-            type: string;
-        };
-        CreateGlAccountDto: {
-            /**
-             * @description Unique per tenant - not tied to any numbering convention
-             * @example 5100
-             */
-            code: string;
-            /** @example Rent Expense */
-            name: string;
-            /** @enum {string} */
-            type: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
-        };
-        UpdateGlAccountDto: {
-            /** @description Display name only - the account code and type are fixed. */
-            name: string;
-        };
-        ManualJournalEntryLineDto: {
-            /** @enum {string} */
-            accountCode: "1000" | "1100" | "2000" | "2100" | "2200" | "4000" | "5000" | "5900" | "4900" | "1500" | "1550" | "5200" | "5300" | "2300";
-            /** @description Set exactly one of debit/credit per line, never both. */
-            debit?: number;
-            credit?: number;
-        };
-        CreateManualJournalEntryDto: {
-            organizationId: string;
-            entryDate: string;
-            description: string;
-            /** @example GHS */
-            currency: string;
-            lines: components["schemas"]["ManualJournalEntryLineDto"][];
-            /** @description Department this entry belongs to - an OrganizationUnit id. */
-            organizationUnitId?: string;
-            /** @description Cost center this entry belongs to. */
-            costCenterId?: string;
-        };
-        JournalEntryLineResponseDto: {
-            accountCode: string;
-            accountName: string;
-            debit: string;
-            credit: string;
-        };
-        JournalEntryResponseDto: {
-            id: string;
-            organizationId: string;
-            entryDate: string;
-            description: string;
-            currency: string;
-            sourceType: string;
-            sourceId: string;
-            /** @description Set once this entry has been voided by a reversal. */
-            voidedAt: string | null;
-            /** @description Set when this entry is itself the reversal of another. */
-            reversalOfId: string | null;
-            /**
-             * @description PENDING manual entries are excluded from every GL report and from bank reconciliation until approved. Automatic postings are always APPROVED.
-             * @enum {string}
-             */
-            status: "PENDING" | "APPROVED";
-            createdAt: string;
-            /** @description "System" for automatic postings, the preparer's name for manual entries. */
-            preparedByName: string | null;
-            /** @description Null until approved - see status. */
-            approvedAt: string | null;
-            approvedByName: string | null;
-            organizationUnitId: string | null;
-            /** @description Department this entry is tagged with, if any. */
-            organizationUnitName: string | null;
-            costCenterId: string | null;
-            costCenterName: string | null;
-            lines: components["schemas"]["JournalEntryLineResponseDto"][];
-        };
-        ProfitAndLossByCurrencyDto: {
-            currency: string;
-            /** @description Only reflects revenue/expense actually posted so far - payroll disbursement and customer invoicing today, plus whatever manual journal entries have been recorded. Not a complete P&L until other expense sources (rent, subscriptions, etc) are also entered. */
-            totalRevenue: number;
-            totalExpense: number;
-            netIncome: number;
-        };
-        ProfitAndLossResponseDto: {
-            organizationId?: string;
-            from: string;
-            to: string;
-            /** @description One entry per currency the tenant has posted activity in - never blended together, since summing different currencies into one number would be meaningless. */
-            byCurrency: components["schemas"]["ProfitAndLossByCurrencyDto"][];
-        };
-        CashFlowByCurrencyDto: {
-            currency: string;
-            /** @description Net change in Cash and Bank over the period, classified entirely as Operating - there is no AP/investing/financing activity yet to split out into the other standard cash-flow sections. */
-            netCashChange: number;
-        };
-        CashFlowResponseDto: {
-            organizationId?: string;
-            from: string;
-            to: string;
-            /** @description One entry per currency the tenant has posted cash activity in - never blended together. */
-            byCurrency: components["schemas"]["CashFlowByCurrencyDto"][];
-        };
-        BalanceSheetByCurrencyDto: {
-            currency: string;
-            totalAssets: number;
-            totalLiabilities: number;
-            /** @description Retained earnings since inception (cumulative revenue minus cumulative expense as of the balance sheet date) - there is no dedicated Equity account in the default chart of accounts. */
-            totalEquity: number;
-        };
-        BalanceSheetResponseDto: {
-            organizationId?: string;
-            /** @description The balance sheet date - a snapshot as of this point in time, not a period */
-            asOf: string;
-            /** @description One entry per currency the tenant has posted activity in - never blended together. */
-            byCurrency: components["schemas"]["BalanceSheetByCurrencyDto"][];
-        };
-        TrialBalanceAccountRowDto: {
-            accountCode: string;
-            accountName: string;
-            debit: number;
-            credit: number;
-        };
-        TrialBalanceByCurrencyDto: {
-            currency: string;
-            /** @description Only accounts with any activity - not every account in the chart of accounts */
-            accounts: components["schemas"]["TrialBalanceAccountRowDto"][];
-            /** @description Always equal to totalCredit - proves the ledger balances as of this date */
-            totalDebit: number;
-            totalCredit: number;
-        };
-        TrialBalanceResponseDto: {
-            organizationId?: string;
-            /** @description A snapshot as of this point in time, not a period */
-            asOf: string;
-            /** @description One entry per currency the tenant has posted activity in - never blended together. */
-            byCurrency: components["schemas"]["TrialBalanceByCurrencyDto"][];
-        };
-        BudgetVsActualRowDto: {
-            accountCode: string;
-            accountName: string;
-            budgetAmount: number;
-            actualAmount: number;
-            /** @description actualAmount - budgetAmount - positive means over budget */
-            varianceAmount: number;
-            /** @description Null when budgetAmount is 0 */
-            variancePercent: number | null;
-        };
-        BudgetVsActualByCurrencyDto: {
-            currency: string;
-            /** @description Only accounts that have a budget set for this year - not every account in the chart of accounts */
-            rows: components["schemas"]["BudgetVsActualRowDto"][];
-            totalBudget: number;
-            totalActual: number;
-            totalVariance: number;
-        };
-        BudgetVsActualResponseDto: {
-            organizationId?: string;
-            fiscalYear: number;
-            /** @description One entry per currency that has a budget set for this year - never blended together. */
-            byCurrency: components["schemas"]["BudgetVsActualByCurrencyDto"][];
-        };
-        BudgetResponseDto: {
-            id: string;
-            organizationId: string;
-            accountId: string;
-            accountCode: string;
-            accountName: string;
-            fiscalYear: number;
-            currency: string;
-            amount: string;
-            createdAt: string;
-            updatedAt: string;
-        };
-        SetBudgetDto: {
-            organizationId: string;
-            /** @description A GlAccount id from this tenant's chart of accounts */
-            accountId: string;
-            /**
-             * @description Calendar year (Jan 1 - Dec 31) - no custom fiscal-year-start support
-             * @example 2026
-             */
-            fiscalYear: number;
-            /** @example GHS */
-            currency: string;
-            /** @description Setting a budget again for the same account/year/currency overwrites this amount */
-            amount: number;
-        };
-        PeriodCloseResponseDto: {
-            organizationId: string;
-            /** @description Null if this organization has never been closed - every manual entry date is postable/voidable */
-            closedThrough?: string;
-            closedAt?: string;
-            closedBy?: string;
-        };
-        SetPeriodCloseDto: {
-            organizationId: string;
-            /** @description Manual journal entries dated on or before this date can no longer be posted or voided */
-            closedThrough: string;
-        };
-        BankReconciliationResponseDto: {
-            id: string;
-            organizationId: string;
-            currency: string;
-            statementDate: string;
-            statementEndingBalance: string;
-            /** @enum {string} */
-            status: "IN_PROGRESS" | "COMPLETED";
-            completedAt?: string;
-            createdAt: string;
-            updatedAt: string;
-        };
-        CreateBankReconciliationDto: {
-            organizationId: string;
-            /** @example GHS */
-            currency: string;
-            /** @description The bank statement date - every Cash and Bank line on or before this date is eligible to clear */
-            statementDate: string;
-            /** @description The bank statement's own ending balance - what the reconciliation's cleared lines must sum to before it can be completed */
-            statementEndingBalance: number;
-        };
-        BankReconciliationLineResponseDto: {
-            id: string;
-            entryDate: string;
-            description: string;
-            debit: string;
-            credit: string;
-            /** @description Whether this line is cleared in this reconciliation */
-            cleared: boolean;
-        };
-        BankReconciliationDetailResponseDto: {
-            id: string;
-            organizationId: string;
-            currency: string;
-            statementDate: string;
-            statementEndingBalance: string;
-            /** @enum {string} */
-            status: "IN_PROGRESS" | "COMPLETED";
-            completedAt?: string;
-            createdAt: string;
-            updatedAt: string;
-            /** @description Every Cash and Bank line on or before the statement date that is unclaimed or claimed by this reconciliation */
-            lines: components["schemas"]["BankReconciliationLineResponseDto"][];
-            /** @description Net balance of every line currently marked cleared */
-            clearedBalance: number;
-            /** @description clearedBalance - statementEndingBalance - zero when balanced */
-            difference: number;
-            isBalanced: boolean;
-        };
-        RecurringJournalEntryLineResponseDto: {
-            id: string;
-            accountId: string;
-            accountCode: string;
-            accountName: string;
-            debit: string;
-            credit: string;
-        };
-        RecurringJournalEntryResponseDto: {
-            id: string;
-            organizationId: string;
-            description: string;
-            currency: string;
-            dayOfMonth: number;
-            startDate: string;
-            endDate?: string;
-            nextRunDate: string;
-            lastRunDate?: string;
-            isActive: boolean;
-            lines: components["schemas"]["RecurringJournalEntryLineResponseDto"][];
-            createdAt: string;
-            updatedAt: string;
-        };
-        RecurringJournalEntryLineDto: {
-            /** @description A GlAccount id from this tenant's chart of accounts */
-            accountId: string;
-            /** @description Set exactly one of debit/credit per line, never both. */
-            debit?: number;
-            credit?: number;
-        };
-        CreateRecurringJournalEntryDto: {
-            organizationId: string;
-            description: string;
-            /** @example GHS */
-            currency: string;
-            /**
-             * @description Day of the month this posts on - capped at 28 so every month has that day
-             * @example 5
-             */
-            dayOfMonth: number;
-            /** @description The first run is the first occurrence of dayOfMonth on or after this date */
-            startDate: string;
-            /** @description Once a scheduled run would fall after this date, the template deactivates itself instead of posting */
-            endDate?: string;
-            lines: components["schemas"]["RecurringJournalEntryLineDto"][];
-        };
-        UpdateRecurringJournalEntryDto: {
-            isActive: boolean;
-        };
-        HomeCurrencyResponseDto: {
-            organizationId: string;
-            /** @description Null if this organization has never had a home currency set - FX revaluation cannot run for it yet */
-            currency?: string;
-        };
-        SetHomeCurrencyDto: {
-            organizationId: string;
-            /**
-             * @description The currency every FX revaluation for this organization converts foreign balances into
-             * @example GHS
-             */
-            currency: string;
-        };
-        FxRevaluationResponseDto: {
-            id: string;
-            organizationId: string;
-            currency: string;
-            asOfDate: string;
-            rate: string;
-            /** @description Null on the very first revaluation ever run for this organization/currency - it only establishes the baseline rate */
-            previousRate?: string;
-            /** @description Home-currency amount; null when previousRate is null, or 0 when no monetary balance in this currency existed as of asOfDate */
-            gainLoss?: string;
-            /** @description Null when nothing was posted (first run, or every monetary balance was zero) */
-            journalEntryId?: string;
-            createdAt: string;
-        };
-        RunFxRevaluationDto: {
-            organizationId: string;
-            /**
-             * @description The foreign currency being revalued - must differ from the organization's home currency
-             * @example USD
-             */
-            currency: string;
-            /** @description Every monetary account balance in this currency is revalued as of this date */
-            asOfDate: string;
-            /** @description Units of the home currency per 1 unit of currency, as of asOfDate */
-            rate: number;
-        };
-        FixedAssetResponseDto: {
-            id: string;
-            organizationId: string;
-            description: string;
-            currency: string;
-            cost: string;
-            salvageValue: string;
-            usefulLifeMonths: number;
-            acquisitionDate: string;
-            /** @enum {string} */
-            status: "ACTIVE" | "FULLY_DEPRECIATED" | "DISPOSED";
-            accumulatedDepreciation: string;
-            /** @description cost minus accumulatedDepreciation - not persisted, computed on read */
-            netBookValue: string;
-            /** @description Null once FULLY_DEPRECIATED or DISPOSED */
-            nextDepreciationDate?: string;
-            /** @description Null until the first depreciation run includes this asset */
-            lastDepreciationDate?: string;
-            /** @description Set only once status is DISPOSED */
-            disposedAt?: string;
-            createdAt: string;
-        };
-        CreateFixedAssetDto: {
-            organizationId: string;
-            description: string;
-            /** @example GHS */
-            currency: string;
-            /** @description Historical acquisition cost - posts Dr FIXED_ASSETS / Cr CASH_AND_BANK for this amount immediately */
-            cost: number;
-            /**
-             * @description Estimated residual value at the end of usefulLifeMonths - depreciation never reduces the asset below this
-             * @default 0
-             */
-            salvageValue: number;
-            /** @description Straight-line depreciation is spread evenly across this many months */
-            usefulLifeMonths: number;
-            /** @description The depreciation posting day-of-month is derived from this date (capped at 28) */
-            acquisitionDate: string;
-        };
-        DisposeFixedAssetDto: {
-            /** @description Defaults to now if omitted */
-            disposedAt?: string;
-        };
-        DepreciationRunResponseDto: {
-            id: string;
-            organizationId: string;
-            currency: string;
-            asOfDate: string;
-            totalDepreciation: string;
-            /** @description How many assets were due and included in this run */
-            assetCount: number;
-            /** @description Null when nothing was due (assetCount 0) */
-            journalEntryId?: string;
-            createdAt: string;
-        };
-        RunDepreciationDto: {
-            organizationId: string;
-            /** @example GHS */
-            currency: string;
-            /** @description Every ACTIVE asset in this organization/currency whose schedule is due by this date is depreciated for one period */
-            asOfDate: string;
-        };
-        ExpenseResponseDto: {
-            id: string;
-            organizationId: string;
-            description: string;
-            category: string;
-            currency: string;
-            amount: string;
-            expenseDate: string;
-            /** @enum {string} */
-            paidBy: "COMPANY" | "EMPLOYEE";
-            /** @description Set only once an EMPLOYEE-paid expense has been reimbursed */
-            reimbursedAt?: string;
-            notes?: string;
-            createdAt: string;
-        };
-        CreateExpenseDto: {
-            organizationId: string;
-            description: string;
-            /**
-             * @description A reporting tag only - every expense still posts to the one General Expense account
-             * @enum {string}
-             */
-            category: "OFFICE_SUPPLIES" | "TRAVEL" | "UTILITIES" | "MEALS_AND_ENTERTAINMENT" | "PROFESSIONAL_SERVICES" | "RENT" | "OTHER";
-            /** @example GHS */
-            currency: string;
-            amount: number;
-            expenseDate: string;
-            /**
-             * @description COMPANY credits Cash and Bank immediately; EMPLOYEE credits Expense Reimbursements Payable until reimbursed
-             * @enum {string}
-             */
-            paidBy: "COMPANY" | "EMPLOYEE";
-            notes?: string;
-        };
-        ReimburseExpenseDto: {
-            /** @description Defaults to now if omitted */
-            reimbursedAt?: string;
-        };
-        CostCenterResponseDto: {
-            id: string;
-            organizationId: string;
-            name: string;
-            code?: string | null;
-        };
-        CreateCostCenterDto: {
-            organizationId: string;
-            name: string;
-            code?: string;
-        };
         CreateVendorDto: {
             organizationId: string;
             name: string;
@@ -8753,184 +9009,6 @@ export interface components {
         };
         AddWeeklyReportCommentDto: {
             /** @example Great progress this week - keep it up. */
-            body: string;
-        };
-        KpiScorecardLineDto: {
-            /** @example Sales target achievement */
-            name: string;
-            /** @example Actual booking value ÷ assigned target */
-            measurementMethod: string;
-            /** @example At least 100% */
-            targetDescription: string;
-            /**
-             * @description Percentage weight within this scorecard - all lines' weights must sum to 100
-             * @example 25
-             */
-            weight: number;
-            /** @default true */
-            evidenceRequired: boolean;
-            /**
-             * @description Whether a result against this line counts toward the officer's score by default - set false for lines routinely affected by causes outside their control (e.g. embassy decisions, airline-controlled delays)
-             * @default true
-             */
-            attributableToStaffByDefault: boolean;
-        };
-        CreateKpiScorecardTemplateDto: {
-            organizationId: string;
-            /** @example Sales Officer */
-            name: string;
-            description?: string;
-            /**
-             * @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced.
-             * @example Can approve expenses up to GHS 500. Discounts and payment plans need Director sign-off.
-             */
-            authorityNotes?: string;
-            lines: components["schemas"]["KpiScorecardLineDto"][];
-        };
-        KpiScorecardLineResponseDto: {
-            id: string;
-            sortOrder: number;
-            name: string;
-            measurementMethod: string;
-            targetDescription: string;
-            weight: number;
-            evidenceRequired: boolean;
-            attributableToStaffByDefault?: boolean;
-        };
-        KpiScorecardTemplateResponseDto: {
-            id: string;
-            organizationId: string;
-            name: string;
-            description?: string;
-            authorityNotes?: string;
-            lines: components["schemas"]["KpiScorecardLineResponseDto"][];
-            createdAt: string;
-            updatedAt: string;
-        };
-        UpdateKpiScorecardTemplateDto: {
-            name?: string;
-            description?: string;
-            /** @description What this role can approve on its own, what needs sign-off, and which lines are shared with another role - informational only, never enforced. */
-            authorityNotes?: string;
-            /** @description When provided, replaces the whole line set - omit to leave the existing lines unchanged */
-            lines?: components["schemas"]["KpiScorecardLineDto"][];
-        };
-        KpiScorecardAssignmentResponseDto: {
-            id: string;
-            templateId: string;
-            templateName: string;
-            weight: number;
-            effectiveFrom: string;
-            effectiveTo?: string;
-        };
-        KpiScorecardAssignmentInputDto: {
-            templateId: string;
-            /**
-             * @description This scorecard's share of the employee's overall appraisal score - every assignment's weight must sum to 100 (e.g. 60/40 for a combined role)
-             * @example 100
-             */
-            weight: number;
-        };
-        SetKpiScorecardAssignmentsDto: {
-            assignments: components["schemas"]["KpiScorecardAssignmentInputDto"][];
-        };
-        KpiResultLineResponseDto: {
-            /** @description Which scorecard this line belongs to - looked up live from the assignment. */
-            templateName?: string;
-            /** @description The scorecard's current authority & ownership notes (Phase D) - looked up live, so this reflects the officer's delegated authority today, not at submission time. */
-            authorityNotes?: string | null;
-            assignmentId: string;
-            /** @description Best-effort reference to the live KpiScorecardLine - absent if the template has since changed. */
-            scorecardLineId?: string | null;
-            kpiName: string;
-            measurementMethod: string;
-            targetDescription: string;
-            weight: number;
-            evidenceRequired: boolean;
-            countsTowardScore: boolean;
-            /** @description Empty on the blank current-week form; filled once a result is submitted. */
-            actualResult?: string;
-            achievementPercent?: number;
-            evidence?: string;
-            explanation?: string;
-            nextAction?: string;
-            nextActionDueDate?: string;
-        };
-        KpiResultFormResponseDto: {
-            weekStart: string;
-            lines: components["schemas"]["KpiResultLineResponseDto"][];
-        };
-        KpiWeeklySubmissionResponseDto: {
-            id: string;
-            employeeId: string;
-            employeeName?: string;
-            organizationUnitId?: string | null;
-            weekStart: string;
-            submittedAt?: string | null;
-            isLate: boolean;
-            createdAt: string;
-            /** @description Weighted average achievement across all countable, answered result lines - null until at least one line with an achievement percentage is submitted. */
-            score?: number | null;
-            results: components["schemas"]["KpiResultLineResponseDto"][];
-        };
-        SubmitKpiResultLineDto: {
-            /** @description The live KpiScorecardLine id this result measures - looked up and snapshotted server-side. */
-            scorecardLineId: string;
-            /** @example 92% of monthly target */
-            actualResult: string;
-            /**
-             * @description Self-assessed achievement percentage - may exceed 100 for over-achievement.
-             * @example 92
-             */
-            achievementPercent?: number;
-            /** @description Required when the KPI line has evidenceRequired set. */
-            evidence?: string;
-            explanation?: string;
-            nextAction?: string;
-            nextActionDueDate?: string;
-            /** @description Overrides the line's attributableToStaffByDefault for this specific week - set false when this result was genuinely outside the officer's control (e.g. an embassy decision). */
-            countsTowardScore?: boolean;
-        };
-        SubmitKpiResultsDto: {
-            /**
-             * @description Any date within the current week - must be this week's.
-             * @example 2026-11-23
-             */
-            weekStart: string;
-            results: components["schemas"]["SubmitKpiResultLineDto"][];
-        };
-        KpiDashboardWeekDto: {
-            weekStart: string;
-            score?: number | null;
-        };
-        KpiCycleSummaryResponseDto: {
-            employeeId: string;
-            /** @description Mean of the weeks in range that have a score. */
-            averageScore?: number | null;
-            /** @description How many week-start boundaries fall within the requested range. */
-            weeksInRange: number;
-            /** @description How many of those weeks have a submission with a computable score. */
-            weeksSubmitted: number;
-            /** @description Oldest to newest. */
-            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
-        };
-        KpiDashboardEntryDto: {
-            employeeId: string;
-            employeeName: string;
-            organizationUnitId?: string | null;
-            /** @description The most recent week's score. */
-            currentScore?: number | null;
-            /** @description Oldest to newest, up to the requested number of weeks. */
-            weeklyScores: components["schemas"]["KpiDashboardWeekDto"][];
-        };
-        KpiResultCommentResponseDto: {
-            id: string;
-            authorName: string;
-            body: string;
-            createdAt: string;
-        };
-        AddKpiResultCommentDto: {
-            /** @example Great improvement on collections this week - keep it up. */
             body: string;
         };
         DelegationOfAuthorityLimitDto: {
@@ -11393,6 +11471,1490 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationDeliveryResponseDto"];
+                };
+            };
+        };
+    };
+    CeoDashboardController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CeoDashboardResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlAccountResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGlAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlAccountResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_renameAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGlAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlAccountResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listJournalEntries: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createJournalEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManualJournalEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_voidJournalEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_approveJournalEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listPendingJournalEntriesForSelf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_profitAndLoss: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfitAndLossResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_downloadProfitAndLossPdf: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId: string;
+                download: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_cashFlow: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashFlowResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_downloadCashFlowPdf: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId: string;
+                download: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_balanceSheet: {
+        parameters: {
+            query: {
+                asOf: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceSheetResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_downloadBalanceSheetPdf: {
+        parameters: {
+            query: {
+                asOf: string;
+                organizationId: string;
+                download: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_trialBalance: {
+        parameters: {
+            query: {
+                asOf: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialBalanceResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_downloadTrialBalancePdf: {
+        parameters: {
+            query: {
+                asOf: string;
+                organizationId: string;
+                download: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_budgetVsActual: {
+        parameters: {
+            query: {
+                fiscalYear: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetVsActualResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listBudgets: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+                fiscalYear?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_setBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBudgetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_deleteBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_getPeriodClose: {
+        parameters: {
+            query: {
+                organizationId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodCloseResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_setPeriodClose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPeriodCloseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodCloseResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listReconciliations: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankReconciliationResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createReconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBankReconciliationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankReconciliationResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_getReconciliationDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankReconciliationDetailResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_deleteReconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_toggleReconciliationLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_completeReconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankReconciliationResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listRecurringJournalEntries: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createRecurringJournalEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecurringJournalEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_deleteRecurringJournalEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FinanceController_setRecurringJournalEntryActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurringJournalEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_getHomeCurrency: {
+        parameters: {
+            query: {
+                organizationId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeCurrencyResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_setHomeCurrency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetHomeCurrencyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeCurrencyResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listFxRevaluations: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxRevaluationResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_runFxRevaluation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunFxRevaluationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxRevaluationResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listFixedAssets: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedAssetResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createFixedAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFixedAssetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedAssetResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_disposeFixedAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposeFixedAssetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedAssetResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listDepreciationRuns: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepreciationRunResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_runDepreciation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunDepreciationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepreciationRunResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listExpenses: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_reimburseExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReimburseExpenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponseDto"];
+                };
+            };
+        };
+    };
+    FinanceController_listCostCenters: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCenterResponseDto"][];
+                };
+            };
+        };
+    };
+    FinanceController_createCostCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCostCenterDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCenterResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_list: {
+        parameters: {
+            query: {
+                organizationId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKpiScorecardTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardTemplateController_softDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KpiScorecardTemplateController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKpiScorecardTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
+                };
+            };
+        };
+    };
+    KpiScorecardAssignmentController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiScorecardAssignmentController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetKpiScorecardAssignmentsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
+                };
+            };
+        };
+    };
+    MyKpiResultController_getCurrentWeekForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultFormResponseDto"];
+                };
+            };
+        };
+    };
+    MyKpiResultController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
+                };
+            };
+        };
+    };
+    MyKpiResultController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitKpiResultsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultSummaryController_get: {
+        parameters: {
+            query: {
+                employeeId: string;
+                /** @description YYYY-MM-DD */
+                from: string;
+                /** @description YYYY-MM-DD */
+                to: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiCycleSummaryResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultController_getDashboard: {
+        parameters: {
+            query?: {
+                organizationUnitId?: string;
+                /** @description How many recent weeks of trend to include - defaults to 8. */
+                weeks?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDashboardEntryDto"][];
+                };
+            };
+        };
+    };
+    KpiResultController_list: {
+        parameters: {
+            query?: {
+                organizationUnitId?: string;
+                /** @description Any date within the week - omit for every week. */
+                weekStart?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiResultController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
+                };
+            };
+        };
+    };
+    KpiResultController_listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultCommentResponseDto"][];
+                };
+            };
+        };
+    };
+    KpiResultController_addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddKpiResultCommentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiResultCommentResponseDto"];
                 };
             };
         };
@@ -15390,1091 +16952,6 @@ export interface operations {
             };
         };
     };
-    FinanceController_listAccounts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GlAccountResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateGlAccountDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GlAccountResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_renameAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGlAccountDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GlAccountResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listJournalEntries: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JournalEntryResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createJournalEntry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateManualJournalEntryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JournalEntryResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_voidJournalEntry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JournalEntryResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_approveJournalEntry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JournalEntryResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listPendingJournalEntriesForSelf: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JournalEntryResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_profitAndLoss: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfitAndLossResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_downloadProfitAndLossPdf: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                organizationId: string;
-                download: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_cashFlow: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CashFlowResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_downloadCashFlowPdf: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                organizationId: string;
-                download: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_balanceSheet: {
-        parameters: {
-            query: {
-                asOf: string;
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BalanceSheetResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_downloadBalanceSheetPdf: {
-        parameters: {
-            query: {
-                asOf: string;
-                organizationId: string;
-                download: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_trialBalance: {
-        parameters: {
-            query: {
-                asOf: string;
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TrialBalanceResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_downloadTrialBalancePdf: {
-        parameters: {
-            query: {
-                asOf: string;
-                organizationId: string;
-                download: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_budgetVsActual: {
-        parameters: {
-            query: {
-                fiscalYear: string;
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BudgetVsActualResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listBudgets: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-                fiscalYear?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BudgetResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_setBudget: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetBudgetDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BudgetResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_deleteBudget: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_getPeriodClose: {
-        parameters: {
-            query: {
-                organizationId: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PeriodCloseResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_setPeriodClose: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetPeriodCloseDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PeriodCloseResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listReconciliations: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankReconciliationResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createReconciliation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBankReconciliationDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankReconciliationResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_getReconciliationDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankReconciliationDetailResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_deleteReconciliation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_toggleReconciliationLine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-                lineId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_completeReconciliation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankReconciliationResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listRecurringJournalEntries: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createRecurringJournalEntry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateRecurringJournalEntryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_deleteRecurringJournalEntry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_setRecurringJournalEntryActive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateRecurringJournalEntryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecurringJournalEntryResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_getHomeCurrency: {
-        parameters: {
-            query: {
-                organizationId: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeCurrencyResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_setHomeCurrency: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetHomeCurrencyDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeCurrencyResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listFxRevaluations: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FxRevaluationResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_runFxRevaluation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RunFxRevaluationDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FxRevaluationResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listFixedAssets: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FixedAssetResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createFixedAsset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateFixedAssetDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FixedAssetResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_disposeFixedAsset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DisposeFixedAssetDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FixedAssetResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listDepreciationRuns: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepreciationRunResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_runDepreciation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RunDepreciationDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepreciationRunResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listExpenses: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createExpense: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExpenseDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_reimburseExpense: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReimburseExpenseDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseResponseDto"];
-                };
-            };
-        };
-    };
-    FinanceController_listCostCenters: {
-        parameters: {
-            query?: {
-                organizationId?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CostCenterResponseDto"][];
-                };
-            };
-        };
-    };
-    FinanceController_createCostCenter: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCostCenterDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CostCenterResponseDto"];
-                };
-            };
-        };
-    };
     VendorController_list: {
         parameters: {
             query?: {
@@ -18843,384 +19320,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyReportCommentResponseDto"];
-                };
-            };
-        };
-    };
-    KpiScorecardTemplateController_list: {
-        parameters: {
-            query: {
-                organizationId: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"][];
-                };
-            };
-        };
-    };
-    KpiScorecardTemplateController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateKpiScorecardTemplateDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
-                };
-            };
-        };
-    };
-    KpiScorecardTemplateController_findById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
-                };
-            };
-        };
-    };
-    KpiScorecardTemplateController_softDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    KpiScorecardTemplateController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateKpiScorecardTemplateDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardTemplateResponseDto"];
-                };
-            };
-        };
-    };
-    KpiScorecardAssignmentController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                employeeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
-                };
-            };
-        };
-    };
-    KpiScorecardAssignmentController_set: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                employeeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetKpiScorecardAssignmentsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiScorecardAssignmentResponseDto"][];
-                };
-            };
-        };
-    };
-    MyKpiResultController_getCurrentWeekForm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiResultFormResponseDto"];
-                };
-            };
-        };
-    };
-    MyKpiResultController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
-                };
-            };
-        };
-    };
-    MyKpiResultController_submit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitKpiResultsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
-                };
-            };
-        };
-    };
-    KpiResultSummaryController_get: {
-        parameters: {
-            query: {
-                employeeId: string;
-                /** @description YYYY-MM-DD */
-                from: string;
-                /** @description YYYY-MM-DD */
-                to: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiCycleSummaryResponseDto"];
-                };
-            };
-        };
-    };
-    KpiResultController_getDashboard: {
-        parameters: {
-            query?: {
-                organizationUnitId?: string;
-                /** @description How many recent weeks of trend to include - defaults to 8. */
-                weeks?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiDashboardEntryDto"][];
-                };
-            };
-        };
-    };
-    KpiResultController_list: {
-        parameters: {
-            query?: {
-                organizationUnitId?: string;
-                /** @description Any date within the week - omit for every week. */
-                weekStart?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"][];
-                };
-            };
-        };
-    };
-    KpiResultController_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiWeeklySubmissionResponseDto"];
-                };
-            };
-        };
-    };
-    KpiResultController_listComments: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiResultCommentResponseDto"][];
-                };
-            };
-        };
-    };
-    KpiResultController_addComment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddKpiResultCommentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiResultCommentResponseDto"];
                 };
             };
         };

@@ -9,20 +9,23 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const DEFAULT_VALUES: ReviewCycleFormValues = { name: '', type: 'STANDARD', startDate: '', endDate: '' };
 
 export function CreateReviewCycleForm({ tenantId }: { tenantId: string }) {
   const createCycle = useCreateReviewCycle(tenantId);
 
   const form = useForm<ReviewCycleFormValues>({
     resolver: zodResolver(reviewCycleFormSchema),
-    defaultValues: { name: '', startDate: '', endDate: '' },
+    defaultValues: DEFAULT_VALUES,
   });
 
   async function onSubmit(values: ReviewCycleFormValues) {
     try {
       await createCycle.mutateAsync(values);
       toast.success('Review cycle created');
-      form.reset({ name: '', startDate: '', endDate: '' });
+      form.reset(DEFAULT_VALUES);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to create review cycle'));
     }
@@ -40,6 +43,27 @@ export function CreateReviewCycleForm({ tenantId }: { tenantId: string }) {
               <FormControl>
                 <Input placeholder="Q1 2026 Review" className="w-56" {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Type</FormLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="STANDARD">Standard</SelectItem>
+                  <SelectItem value="PROBATION">Probation</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}

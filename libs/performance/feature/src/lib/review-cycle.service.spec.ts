@@ -14,6 +14,7 @@ describe('ReviewCycleService', () => {
       id: 'cycle-1',
       tenantId: 'tenant-1',
       name: 'Q1 2026 Review',
+      type: 'STANDARD',
       startDate: new Date('2026-01-01'),
       endDate: new Date('2026-03-31'),
       status: 'UPCOMING',
@@ -66,6 +67,19 @@ describe('ReviewCycleService', () => {
       expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'performance.cycle.created', resourceId: created.id }),
       );
+    });
+
+    it('passes a PROBATION type through to the repository', async () => {
+      cycles.create.mockResolvedValue(makeCycle({ type: 'PROBATION' }));
+
+      await service.create('tenant-1', {
+        name: 'Ama Owusu - End of Probation',
+        type: 'PROBATION',
+        startDate: '2026-01-01',
+        endDate: '2026-03-31',
+      });
+
+      expect(cycles.create).toHaveBeenCalledWith('tenant-1', expect.objectContaining({ type: 'PROBATION' }));
     });
   });
 

@@ -3069,6 +3069,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/performance-reviews/me/{id}/response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyPerformanceReviewController_submitResponse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/performance-reviews/team": {
         parameters: {
             query?: never;
@@ -7677,6 +7693,11 @@ export interface components {
         CreateReviewCycleDto: {
             /** @example Q1 2026 Review */
             name: string;
+            /**
+             * @description Defaults to STANDARD. PROBATION is for a one-off end-of-probation review.
+             * @enum {string}
+             */
+            type?: "STANDARD" | "PROBATION";
             startDate: string;
             endDate: string;
         };
@@ -7684,6 +7705,8 @@ export interface components {
             id: string;
             tenantId: string;
             name: string;
+            /** @enum {string} */
+            type: "STANDARD" | "PROBATION";
             startDate: string;
             endDate: string;
             /** @enum {string} */
@@ -7712,6 +7735,13 @@ export interface components {
             managerComments?: string | null;
             managerUserId?: string | null;
             managerReviewedAt?: string | null;
+            /** @description Areas to develop, identified by the manager */
+            trainingNeeds?: string | null;
+            /** @description The concrete plan for addressing trainingNeeds */
+            developmentPlan?: string | null;
+            /** @description The employee's formal right of response - written only once, after status is COMPLETED */
+            employeeResponse?: string | null;
+            employeeRespondedAt?: string | null;
             createdAt: string;
             updatedAt: string;
         };
@@ -7721,6 +7751,10 @@ export interface components {
         SubmitSelfAssessmentDto: {
             selfRating: number;
             selfComments?: string;
+        };
+        SubmitEmployeeResponseDto: {
+            /** @description The employee's response to their manager's rating and comments */
+            response: string;
         };
         TeamPerformanceReviewResponseDto: {
             id: string;
@@ -7736,6 +7770,13 @@ export interface components {
             managerComments?: string | null;
             managerUserId?: string | null;
             managerReviewedAt?: string | null;
+            /** @description Areas to develop, identified by the manager */
+            trainingNeeds?: string | null;
+            /** @description The concrete plan for addressing trainingNeeds */
+            developmentPlan?: string | null;
+            /** @description The employee's formal right of response - written only once, after status is COMPLETED */
+            employeeResponse?: string | null;
+            employeeRespondedAt?: string | null;
             createdAt: string;
             updatedAt: string;
             employeeName: string;
@@ -7743,6 +7784,10 @@ export interface components {
         SubmitManagerAssessmentDto: {
             managerRating: number;
             managerComments?: string;
+            /** @description Areas to develop, identified by the manager */
+            trainingNeeds?: string;
+            /** @description The concrete plan for addressing trainingNeeds (courses, stretch assignments, etc) */
+            developmentPlan?: string;
         };
         StartReviewForEmployeeDto: {
             employeeId: string;
@@ -15272,6 +15317,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SubmitSelfAssessmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceReviewResponseDto"];
+                };
+            };
+        };
+    };
+    MyPerformanceReviewController_submitResponse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitEmployeeResponseDto"];
             };
         };
         responses: {

@@ -4,8 +4,10 @@ import { Printer } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAllReview, useCancelReview, useMyReview, useReviewCycles, useTeamReview } from './queries';
 import { ReviewStatusBadge } from './review-status-badge';
+import { ReviewCycleTypeBadge } from './review-cycle-type-badge';
 import { SelfAssessmentForm } from './self-assessment-form';
 import { ManagerAssessmentForm } from './manager-assessment-form';
+import { EmployeeResponseForm } from './employee-response-form';
 import { KpiCycleSummary } from '@/features/kpi-results/kpi-cycle-summary';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
@@ -64,6 +66,7 @@ export function ReviewDetail({
   const canSubmitManager =
     tier === 'manager' && review.status !== 'COMPLETED' && review.status !== 'CANCELLED';
   const canCancel = tier === 'hr' && (review.status === 'DRAFT' || review.status === 'SELF_SUBMITTED');
+  const canSubmitResponse = tier === 'self' && review.status === 'COMPLETED' && !review.employeeRespondedAt;
   const backHref =
     tier === 'self'
       ? '/performance/reviews'
@@ -79,6 +82,7 @@ export function ReviewDetail({
         action={
           <div className="flex items-center gap-3">
             <ReviewStatusBadge status={review.status} />
+            {cycle && <ReviewCycleTypeBadge type={cycle.type} />}
             {canCancel && (
               <Button
                 variant="outline"
@@ -118,8 +122,27 @@ export function ReviewDetail({
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Rating" value={review.managerRating} />
           <Field label="Comments" value={review.managerComments} />
+          <Field label="Training needs" value={review.trainingNeeds} />
+          <Field label="Development plan" value={review.developmentPlan} />
         </CardContent>
       </Card>
+
+      {(review.employeeResponse || canSubmitResponse) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Employee response</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {review.employeeResponse ? (
+              <Field label="Response" value={review.employeeResponse} />
+            ) : (
+              <div className="print:hidden">
+                <EmployeeResponseForm tenantId={tenantId} reviewId={reviewId} />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {canSubmitSelf && (
         <div className="print:hidden">

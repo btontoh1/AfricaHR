@@ -1665,6 +1665,16 @@ enum PerformanceReviewCycleStatus {
   CLOSED
 }
 
+/// STANDARD is the regular recurring cycle (e.g. "Q1 2026 Review");
+/// PROBATION is a one-off cycle created for a single new hire's
+/// end-of-probation review. A whole cycle is designated one or the other
+/// (not a per-review flag) since cycles are already the admin-managed
+/// category employees/managers pick from.
+enum PerformanceReviewCycleType {
+  STANDARD
+  PROBATION
+}
+
 /// The tenant's own review-period catalog (e.g. "Q1 2026 Review").
 /// Tenant-owned business policy, TENANT_ADMIN/HR_MANAGER managed — same
 /// governance model as LeaveType.
@@ -1672,6 +1682,7 @@ model PerformanceReviewCycle {
   id        String                       @id @default(uuid())
   tenantId  String                       @map("tenant_id")
   name      String
+  type      PerformanceReviewCycleType   @default(STANDARD)
   startDate DateTime                     @map("start_date")
   endDate   DateTime                     @map("end_date")
   status    PerformanceReviewCycleStatus @default(UPCOMING)
@@ -1718,6 +1729,18 @@ model PerformanceReview {
   managerComments   String?   @map("manager_comments")
   managerUserId     String?   @map("manager_user_id")
   managerReviewedAt DateTime? @map("manager_reviewed_at")
+  /// Set by the manager alongside managerRating/managerComments - areas to
+  /// develop and the concrete plan for getting there (training courses,
+  /// stretch assignments, etc).
+  trainingNeeds     String?   @map("training_needs")
+  developmentPlan   String?   @map("development_plan")
+
+  /// The employee's formal right of response, written only after the
+  /// review is COMPLETED (a one-shot statement, not a comment thread - see
+  /// PerformanceReviewService.submitResponseForSelf). Distinct from
+  /// selfComments, which is written *before* the manager ever rates.
+  employeeResponse     String?   @map("employee_response")
+  employeeRespondedAt  DateTime? @map("employee_responded_at")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")

@@ -42,6 +42,20 @@ describe('PerformanceReviewCycleRepository', () => {
     });
   });
 
+  it('creates a PROBATION cycle when type is given', async () => {
+    await repository.create('tenant-1', {
+      name: 'Ama Owusu - End of Probation',
+      type: 'PROBATION',
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-03-31'),
+      createdBy: 'hr-1',
+    });
+
+    expect(tx.performanceReviewCycle.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: 'PROBATION' }),
+    });
+  });
+
   it('lists cycles filtered by status, most recent first', async () => {
     await repository.list('tenant-1', { status: 'ACTIVE' });
 

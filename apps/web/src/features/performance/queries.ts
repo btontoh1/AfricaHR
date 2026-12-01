@@ -8,6 +8,7 @@ import type {
   PerformanceGoalStatus,
   PerformanceReviewStatus,
   StartReviewForEmployeeInput,
+  SubmitEmployeeResponseInput,
   SubmitManagerAssessmentInput,
   SubmitSelfAssessmentInput,
   UpdatePerformanceGoalInput,
@@ -191,6 +192,24 @@ export function useSubmitSelfAssessment(tenantId: string, id: string) {
     mutationFn: async (input: SubmitSelfAssessmentInput) => {
       const { data, error } = await apiClient.POST(
         '/api/tenants/{tenantId}/performance-reviews/me/{id}/self-assessment',
+        { params: { path: { tenantId, id } }, body: input },
+      );
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: myReviewsKey(tenantId) });
+      queryClient.invalidateQueries({ queryKey: myReviewKey(tenantId, id) });
+    },
+  });
+}
+
+export function useSubmitEmployeeResponse(tenantId: string, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SubmitEmployeeResponseInput) => {
+      const { data, error } = await apiClient.POST(
+        '/api/tenants/{tenantId}/performance-reviews/me/{id}/response',
         { params: { path: { tenantId, id } }, body: input },
       );
       if (error) throw error;

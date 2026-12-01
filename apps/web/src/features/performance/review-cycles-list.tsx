@@ -4,6 +4,7 @@ import { CalendarRange } from 'lucide-react';
 import { toast } from 'sonner';
 import { useReviewCycles, useUpdateReviewCycle } from './queries';
 import { ReviewCycleStatusBadge } from './review-cycle-status-badge';
+import { ReviewCycleTypeBadge } from './review-cycle-type-badge';
 import { EditReviewCycleDialog } from './edit-review-cycle-dialog';
 import { getApiErrorMessage } from '@/lib/api-error';
 import type { ReviewCycleStatus } from './types';
@@ -87,7 +88,12 @@ export function ReviewCyclesList({ tenantId }: { tenantId: string }) {
         <TableBody>
           {cycles.map((cycle) => (
             <TableRow key={cycle.id}>
-              <TableCell className="font-medium">{cycle.name}</TableCell>
+              <TableCell className="font-medium">
+                <div className="flex items-center gap-2">
+                  {cycle.name}
+                  <ReviewCycleTypeBadge type={cycle.type} />
+                </div>
+              </TableCell>
               <TableCell className="text-muted-foreground">{cycle.startDate.slice(0, 10)}</TableCell>
               <TableCell className="text-muted-foreground">{cycle.endDate.slice(0, 10)}</TableCell>
               <TableCell>

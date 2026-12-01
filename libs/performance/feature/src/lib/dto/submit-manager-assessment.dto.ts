@@ -13,4 +13,16 @@ export class SubmitManagerAssessmentDto {
   @IsString()
   @Length(0, 2000)
   managerComments?: string;
+
+  @ApiPropertyOptional({ description: 'Areas to develop, identified by the manager' })
+  @IsOptional()
+  @IsString()
+  @Length(0, 2000)
+  trainingNeeds?: string;
+
+  @ApiPropertyOptional({ description: 'The concrete plan for addressing trainingNeeds (courses, stretch assignments, etc)' })
+  @IsOptional()
+  @IsString()
+  @Length(0, 2000)
+  developmentPlan?: string;
 }

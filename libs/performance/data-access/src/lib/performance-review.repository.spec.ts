@@ -90,4 +90,32 @@ describe('PerformanceReviewRepository', () => {
       }),
     });
   });
+
+  it('updates with trainingNeeds/developmentPlan alongside the manager assessment', async () => {
+    await repository.update('tenant-1', 'rev-1', {
+      trainingNeeds: 'Public speaking',
+      developmentPlan: 'Toastmasters course',
+      updatedBy: 'mgr-user-1',
+    });
+
+    expect(tx.performanceReview.update).toHaveBeenCalledWith({
+      where: { id: 'rev-1' },
+      data: expect.objectContaining({ trainingNeeds: 'Public speaking', developmentPlan: 'Toastmasters course' }),
+    });
+  });
+
+  it('updates with the employee response', async () => {
+    const employeeRespondedAt = new Date('2026-02-10');
+
+    await repository.update('tenant-1', 'rev-1', {
+      employeeResponse: 'I disagree with the rating',
+      employeeRespondedAt,
+      updatedBy: 'emp-1-user',
+    });
+
+    expect(tx.performanceReview.update).toHaveBeenCalledWith({
+      where: { id: 'rev-1' },
+      data: expect.objectContaining({ employeeResponse: 'I disagree with the rating', employeeRespondedAt }),
+    });
+  });
 });

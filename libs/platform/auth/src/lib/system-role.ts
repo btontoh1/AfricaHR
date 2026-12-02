@@ -259,6 +259,14 @@ export const Permission = {
   // via the self-service "my action items" route, unpermissioned like
   // every other "my X" surface in this app.
   ACTION_ITEM_MANAGE: 'action-item:manage',
+  // "Management reporting" from the Josh Group Connect proposal - meeting
+  // minutes (with decisions recorded against them) and a correspondence
+  // log, both company-scoped. Same distribution as ACTION_ITEM_MANAGE:
+  // TENANT_ADMIN manages any company's records, ORG_ADMIN only their own
+  // (assertOrganizationScope). No self-service "my X" tier - unlike Action
+  // Register, these are internal management records, not something every
+  // employee needs a personal view into.
+  MANAGEMENT_REPORTING_MANAGE: 'management-reporting:manage',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -363,6 +371,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.CEO_DASHBOARD_VIEW,
     Permission.COMPANY_WORKSPACE_VIEW,
     Permission.ACTION_ITEM_MANAGE,
+    Permission.MANAGEMENT_REPORTING_MANAGE,
   ],
   [SystemRole.HR_MANAGER]: [
     Permission.ORGANIZATION_READ,
@@ -441,6 +450,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
     Permission.AP_READ,
     Permission.COMPANY_WORKSPACE_VIEW,
     Permission.ACTION_ITEM_MANAGE,
+    Permission.MANAGEMENT_REPORTING_MANAGE,
   ],
   // Scoped to one OrganizationUnit (assertOrganizationUnitScope), narrower
   // than ORG_ADMIN above. ORGANIZATION_READ is needed to resolve their own

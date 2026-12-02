@@ -23,6 +23,7 @@ import { KpiFeatureModule } from '@africahr/kpi-feature';
 import { AuthorityFeatureModule } from '@africahr/authority-feature';
 import { HrCasesFeatureModule } from '@africahr/hr-cases-feature';
 import { ActionItemsFeatureModule } from '@africahr/action-items-feature';
+import { ManagementReportingFeatureModule } from '@africahr/management-reporting-feature';
 import { SetupModule } from './setup/setup.module';
 import { TenantAuthModule } from './tenant-auth/tenant-auth.module';
 import { PlatformBroadcastModule } from './platform-broadcast/platform-broadcast.module';
@@ -64,6 +65,7 @@ import { CompanyWorkspaceModule } from './company-workspace/company-workspace.mo
     AuthorityFeatureModule,
     HrCasesFeatureModule,
     ActionItemsFeatureModule,
+    ManagementReportingFeatureModule,
   ],
 })
 export class AppModule {}

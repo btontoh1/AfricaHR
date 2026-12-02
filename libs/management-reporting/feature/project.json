@@ -1,0 +1,19 @@
+{
+  "name": "management-reporting-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/management-reporting/feature/src",
+  "projectType": "library",
+  "tags": ["scope:management-reporting", "type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/management-reporting/feature",
+        "main": "libs/management-reporting/feature/src/index.ts",
+        "tsConfig": "libs/management-reporting/feature/tsconfig.lib.json",
+        "assets": ["libs/management-reporting/feature/*.md"]
+      }
+    }
+  }
+}

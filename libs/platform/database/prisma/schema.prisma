@@ -529,6 +529,8 @@ model Organization {
   /// see DelegationOfAuthority.organizationId.
   delegationsOfAuthority  DelegationOfAuthority[]
   actionItems             ActionItem[]
+  meetingMinutes          MeetingMinutes[]
+  correspondence          Correspondence[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -941,6 +943,8 @@ model Employee {
   hrCaseRecords                 HrCaseRecord[]
   assignedActionItems           ActionItem[]
   ownedPolicies                 Policy[]
+  ownedDecisions                Decision[]
+  ownedCorrespondence           Correspondence[]
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId])
@@ -4062,4 +4066,105 @@ model ActionItem {
   @@index([organizationId])
   @@index([assignedToEmployeeId])
   @@map("action_items")
+}
+
+enum DecisionStatus {
+  OPEN
+  DONE
+}
+
+enum CorrespondenceDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CorrespondenceStatus {
+  OPEN
+  CLOSED
+}
+
+/// The "management reporting" module from the Josh Group Connect proposal -
+/// a record of a meeting with free-text notes, scoped to one company (same
+/// visibility convention as ActionItem/CompanyWorkspaceController). Separate
+/// from Weekly Reports, which already cover the periodic reporting cadence -
+/// this is for ad hoc/scheduled meetings and the decisions made in them.
+model MeetingMinutes {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  organizationId String   @map("organization_id")
+  title          String
+  meetingDate    DateTime @map("meeting_date")
+  attendees      String?
+  notes          String?
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  decisions    Decision[]
+
+  @@index([tenantId])
+  @@index([organizationId])
+  @@map("meeting_minutes")
+}
+
+/// A decision recorded against one MeetingMinutes entry - optionally given
+/// an owner and a due date so it can be tracked through to done, the same
+/// "owner" pattern as Policy.ownerEmployeeId.
+model Decision {
+  id               String         @id @default(uuid())
+  tenantId         String         @map("tenant_id")
+  meetingMinutesId String         @map("meeting_minutes_id")
+  decisionText     String         @map("decision_text")
+  ownerEmployeeId  String?        @map("owner_employee_id")
+  dueDate          DateTime?      @map("due_date")
+  status           DecisionStatus @default(OPEN)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  meetingMinutes MeetingMinutes @relation(fields: [meetingMinutesId], references: [id])
+  owner          Employee?      @relation(fields: [ownerEmployeeId], references: [id])
+
+  @@index([tenantId])
+  @@index([meetingMinutesId])
+  @@index([ownerEmployeeId])
+  @@map("decisions")
+}
+
+/// Correspondence tracking from the Josh Group Connect proposal - a log of
+/// notable inbound/outbound correspondence with an external party, scoped to
+/// one company. "counterpart" is free text (the external party's name/org),
+/// not a system entity - correspondents aren't modeled anywhere else in the app.
+model Correspondence {
+  id                 String                  @id @default(uuid())
+  tenantId           String                  @map("tenant_id")
+  organizationId     String                  @map("organization_id")
+  direction          CorrespondenceDirection
+  counterpart        String
+  subject            String
+  correspondenceDate DateTime                @map("correspondence_date")
+  summary            String?
+  ownerEmployeeId    String?                 @map("owner_employee_id")
+  status             CorrespondenceStatus    @default(OPEN)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  owner        Employee?    @relation(fields: [ownerEmployeeId], references: [id])
+
+  @@index([tenantId])
+  @@index([organizationId])
+  @@index([ownerEmployeeId])
+  @@map("correspondence")
 }

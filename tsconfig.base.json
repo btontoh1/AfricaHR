@@ -138,6 +138,12 @@
       ],
       "@africahr/action-items-feature": [
         "./libs/action-items/feature/src/index.ts"
+      ],
+      "@africahr/management-reporting-data-access": [
+        "./libs/management-reporting/data-access/src/index.ts"
+      ],
+      "@africahr/management-reporting-feature": [
+        "./libs/management-reporting/feature/src/index.ts"
       ]
     }
   },

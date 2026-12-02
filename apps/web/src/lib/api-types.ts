@@ -5539,6 +5539,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/meeting-minutes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeetingMinutesItemController_findById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MeetingMinutesItemController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/meeting-minutes/{id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MeetingMinutesItemController_addDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/meeting-minutes/{id}/decisions/{decisionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MeetingMinutesItemController_updateDecision"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/organizations/{organizationId}/meeting-minutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeetingMinutesController_list"];
+        put?: never;
+        post: operations["MeetingMinutesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/correspondence/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CorrespondenceItemController_findById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CorrespondenceItemController_update"];
+        trace?: never;
+    };
+    "/api/tenants/{tenantId}/organizations/{organizationId}/correspondence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CorrespondenceController_list"];
+        put?: never;
+        post: operations["CorrespondenceController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9358,6 +9454,104 @@ export interface components {
             /** @description The employee responsible for this action */
             assignedToEmployeeId: string;
             dueDate: string;
+        };
+        DecisionResponseDto: {
+            id: string;
+            meetingMinutesId: string;
+            decisionText: string;
+            ownerEmployeeId?: string | null;
+            ownerName?: string | null;
+            dueDate?: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "DONE";
+            /** @description status is OPEN and dueDate has already passed */
+            isOverdue: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        MeetingMinutesResponseDto: {
+            id: string;
+            organizationId: string;
+            title: string;
+            meetingDate: string;
+            attendees?: string | null;
+            notes?: string | null;
+            decisions: components["schemas"]["DecisionResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateMeetingMinutesDto: {
+            title?: string;
+            meetingDate?: string;
+            attendees?: string;
+            notes?: string;
+        };
+        CreateDecisionDto: {
+            /** @example Approve the new vendor contract */
+            decisionText: string;
+            /** @description The employee responsible for following through on this decision */
+            ownerEmployeeId?: string;
+            dueDate?: string;
+        };
+        UpdateDecisionDto: {
+            decisionText?: string;
+            /** @description The employee responsible for following through. Set to null to clear. */
+            ownerEmployeeId?: string | null;
+            /** @description Set to null to clear. */
+            dueDate?: string | null;
+            /** @enum {string} */
+            status?: "OPEN" | "DONE";
+        };
+        CreateMeetingMinutesDto: {
+            /** @example Weekly ops review */
+            title: string;
+            meetingDate: string;
+            /** @example Jane Doe, John Smith */
+            attendees?: string;
+            notes?: string;
+        };
+        CorrespondenceResponseDto: {
+            id: string;
+            organizationId: string;
+            /** @enum {string} */
+            direction: "INBOUND" | "OUTBOUND";
+            counterpart: string;
+            subject: string;
+            correspondenceDate: string;
+            summary?: string | null;
+            ownerEmployeeId?: string | null;
+            ownerName?: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED";
+            createdAt: string;
+            updatedAt: string;
+        };
+        UpdateCorrespondenceDto: {
+            /** @enum {string} */
+            direction?: "INBOUND" | "OUTBOUND";
+            counterpart?: string;
+            subject?: string;
+            correspondenceDate?: string;
+            summary?: string;
+            /** @description The employee who handled this correspondence. Set to null to clear. */
+            ownerEmployeeId?: string | null;
+            /** @enum {string} */
+            status?: "OPEN" | "CLOSED";
+        };
+        CreateCorrespondenceDto: {
+            /** @enum {string} */
+            direction: "INBOUND" | "OUTBOUND";
+            /**
+             * @description The external party's name/organization
+             * @example Accra City Hotel
+             */
+            counterpart: string;
+            /** @example Conference room booking for the Q1 retreat */
+            subject: string;
+            correspondenceDate: string;
+            summary?: string;
+            /** @description The employee who handled this correspondence */
+            ownerEmployeeId?: string;
         };
     };
     responses: never;
@@ -20166,6 +20360,251 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionItemResponseDto"];
+                };
+            };
+        };
+    };
+    MeetingMinutesItemController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingMinutesResponseDto"];
+                };
+            };
+        };
+    };
+    MeetingMinutesItemController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeetingMinutesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingMinutesResponseDto"];
+                };
+            };
+        };
+    };
+    MeetingMinutesItemController_addDecision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResponseDto"];
+                };
+            };
+        };
+    };
+    MeetingMinutesItemController_updateDecision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+                decisionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResponseDto"];
+                };
+            };
+        };
+    };
+    MeetingMinutesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingMinutesResponseDto"][];
+                };
+            };
+        };
+    };
+    MeetingMinutesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMeetingMinutesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingMinutesResponseDto"];
+                };
+            };
+        };
+    };
+    CorrespondenceItemController_findById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrespondenceResponseDto"];
+                };
+            };
+        };
+    };
+    CorrespondenceItemController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCorrespondenceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrespondenceResponseDto"];
+                };
+            };
+        };
+    };
+    CorrespondenceController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrespondenceResponseDto"][];
+                };
+            };
+        };
+    };
+    CorrespondenceController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCorrespondenceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrespondenceResponseDto"];
                 };
             };
         };

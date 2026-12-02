@@ -1,0 +1,19 @@
+{
+  "name": "management-reporting-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/management-reporting/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:management-reporting", "type:data-access"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/management-reporting/data-access",
+        "main": "libs/management-reporting/data-access/src/index.ts",
+        "tsConfig": "libs/management-reporting/data-access/tsconfig.lib.json",
+        "assets": ["libs/management-reporting/data-access/*.md"]
+      }
+    }
+  }
+}

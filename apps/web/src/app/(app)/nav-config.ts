@@ -72,6 +72,8 @@ import {
   ShieldAlert,
   CheckCircle2,
   ListTodo,
+  CalendarClock,
+  Mail,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/session';
 
@@ -221,6 +223,11 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // now (TENANT_ADMIN manages any company, ORG_ADMIN only their own).
   // Unlike hasEmployeesAccess, HR_MANAGER/UNIT_ADMIN/etc hold neither.
   const hasActionItemAdminAccess = isTenantMember && (user.role === 'TENANT_ADMIN' || isOrgAdmin);
+  // Matches Permission.MANAGEMENT_REPORTING_MANAGE exactly - same company-
+  // level-only split as hasActionItemAdminAccess above. No self-service
+  // tier: meeting minutes and correspondence are internal management
+  // records, not something every employee needs a personal view into.
+  const hasManagementReportingAdminAccess = isTenantMember && (user.role === 'TENANT_ADMIN' || isOrgAdmin);
 
   const groups: NavGroup[] = [
     {
@@ -320,6 +327,12 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         // register itself (see hasActionItemAdminAccess above).
         ...(isEmployeeSelfService
           ? [{ label: 'My Actions', href: '/action-items/mine', icon: ListTodo }]
+          : []),
+        ...(hasManagementReportingAdminAccess
+          ? [
+              { label: 'Meeting Minutes', href: '/management-reporting/meeting-minutes', icon: CalendarClock },
+              { label: 'Correspondence', href: '/management-reporting/correspondence', icon: Mail },
+            ]
           : []),
       ],
     },

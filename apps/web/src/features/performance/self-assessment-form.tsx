@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export function SelfAssessmentForm({ tenantId, reviewId }: { tenantId: string; reviewId: string }) {
   const submitAssessment = useSubmitSelfAssessment(tenantId, reviewId);
@@ -32,36 +33,38 @@ export function SelfAssessmentForm({ tenantId, reviewId }: { tenantId: string; r
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-wrap items-end gap-3">
-        <FormField
-          control={form.control}
-          name="rating"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Self rating (1-5)</FormLabel>
-              <FormControl>
-                <Input type="number" min={1} max={5} className="w-24" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <FormField
+            control={form.control}
+            name="rating"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Self rating (1-5)</FormLabel>
+                <FormControl>
+                  <Input type="number" min={1} max={5} className="w-24" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? 'Submitting…' : 'Submit self-assessment'}
+          </Button>
+        </div>
         <FormField
           control={form.control}
           name="comments"
           render={({ field }) => (
-            <FormItem className="flex-1">
+            <FormItem>
               <FormLabel>Comments</FormLabel>
               <FormControl>
-                <Input placeholder="Optional" {...field} />
+                <Textarea placeholder="Optional" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? 'Submitting…' : 'Submit self-assessment'}
-        </Button>
       </form>
     </Form>
   );

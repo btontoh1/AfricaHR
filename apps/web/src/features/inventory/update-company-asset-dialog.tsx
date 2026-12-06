@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const updateFormSchema = z.object({
   name: z.string().min(1, 'Required').max(300),
@@ -143,7 +144,7 @@ export function UpdateCompanyAssetDialog({ tenantId, asset }: { tenantId: string
                 <FormItem>
                   <FormLabel>Notes (optional)</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Textarea {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

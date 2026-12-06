@@ -13,6 +13,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -118,7 +119,7 @@ export function CreateNotificationTemplateForm({ tenantId }: { tenantId: string 
             <FormItem className="w-full">
               <FormLabel>Body template</FormLabel>
               <FormControl>
-                <Input placeholder="Hi {{firstName}}, your leave from {{startDate}} to {{endDate}} was approved." {...field} />
+                <Textarea rows={6} placeholder="Hi {{firstName}}, your leave from {{startDate}} to {{endDate}} was approved." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

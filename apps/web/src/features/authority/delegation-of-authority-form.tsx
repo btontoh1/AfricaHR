@@ -265,7 +265,7 @@ export function DelegationOfAuthorityForm({
                       <FormItem>
                         <FormLabel>Notes (optional)</FormLabel>
                         <FormControl>
-                          <Input placeholder="Needs Director sign-off above the limit" {...notesField} />
+                          <Textarea placeholder="Needs Director sign-off above the limit" {...notesField} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

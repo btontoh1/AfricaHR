@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const transferStockFormSchema = z
   .object({
@@ -163,7 +164,7 @@ export function TransferStockDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Note (optional)</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Textarea {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

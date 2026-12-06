@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const kpiScorecardLineFormSchema = z.object({
   name: z.string().min(1, 'Name is required').max(200),
   measurementMethod: z.string().min(1, 'Measurement method is required').max(500),
-  targetDescription: z.string().min(1, 'Target is required').max(500),
+  targetDescription: z.string().min(1, 'Target is required').max(200),
   weight: z.string().min(1, 'Required'),
   evidenceRequired: z.boolean(),
   attributableToStaffByDefault: z.boolean(),

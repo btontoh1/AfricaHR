@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const rejectFormSchema = z.object({
   reviewNote: z.string().min(1, 'Required').max(500),
@@ -65,7 +65,7 @@ export function RejectRequisitionDialog({ tenantId, id }: { tenantId: string; id
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Over budget for this quarter" {...field} />
+                    <Textarea placeholder="Over budget for this quarter" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

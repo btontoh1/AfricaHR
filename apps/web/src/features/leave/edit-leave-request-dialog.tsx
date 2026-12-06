@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export function EditLeaveRequestDialog({ tenantId, request }: { tenantId: string; request: LeaveRequest }) {
   const [open, setOpen] = useState(false);
@@ -112,7 +113,7 @@ export function EditLeaveRequestDialog({ tenantId, request }: { tenantId: string
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Optional" {...field} />
+                    <Textarea placeholder="Optional" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

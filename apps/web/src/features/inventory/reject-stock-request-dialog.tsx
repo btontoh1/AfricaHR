@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const rejectFormSchema = z.object({
   reviewNote: z.string().min(1, 'Required').max(500),
@@ -65,7 +65,7 @@ export function RejectStockRequestDialog({ tenantId, id }: { tenantId: string; i
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Out of budget for this item" {...field} />
+                    <Textarea placeholder="Out of budget for this item" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

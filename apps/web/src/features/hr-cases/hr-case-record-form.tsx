@@ -104,7 +104,7 @@ export function HrCaseRecordForm({ tenantId, record }: { tenantId: string; recor
                 <FormItem className="sm:col-span-2">
                   <FormLabel>Summary</FormLabel>
                   <FormControl>
-                    <Input placeholder="Workplace conduct complaint raised by a colleague." {...field} />
+                    <Textarea placeholder="Workplace conduct complaint raised by a colleague." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

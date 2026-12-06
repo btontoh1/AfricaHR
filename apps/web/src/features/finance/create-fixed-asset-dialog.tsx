@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const createFixedAssetFormSchema = z
@@ -125,7 +126,7 @@ export function CreateFixedAssetDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Delivery van" {...field} />
+                    <Textarea placeholder="e.g. Delivery van" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

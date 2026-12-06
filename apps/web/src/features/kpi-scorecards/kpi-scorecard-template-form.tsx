@@ -202,7 +202,7 @@ export function KpiScorecardTemplateForm({
           <CardContent className="space-y-6">
             {lineFields.fields.map((field, index) => (
               <div key={field.id} className="space-y-2 rounded-md border border-border p-4">
-                <div className="grid gap-2 sm:grid-cols-[1fr_1fr_100px_auto] sm:items-end">
+                <div className="grid gap-2 sm:grid-cols-[1fr_100px_auto] sm:items-end">
                   <FormField
                     control={form.control}
                     name={`lines.${index}.name`}
@@ -211,19 +211,6 @@ export function KpiScorecardTemplateForm({
                         <FormLabel>KPI name</FormLabel>
                         <FormControl>
                           <Input placeholder="Sales target achievement" {...nameField} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`lines.${index}.measurementMethod`}
-                    render={({ field: methodField }) => (
-                      <FormItem>
-                        <FormLabel>Measurement method</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Actual booking value ÷ assigned target" {...methodField} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -255,12 +242,25 @@ export function KpiScorecardTemplateForm({
                 </div>
                 <FormField
                   control={form.control}
+                  name={`lines.${index}.measurementMethod`}
+                  render={({ field: methodField }) => (
+                    <FormItem>
+                      <FormLabel>Measurement method</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Actual booking value ÷ assigned target" {...methodField} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name={`lines.${index}.targetDescription`}
                   render={({ field: targetField }) => (
                     <FormItem>
                       <FormLabel>Target</FormLabel>
                       <FormControl>
-                        <Input placeholder="At least 100%" {...targetField} />
+                        <Textarea placeholder="At least 100%" {...targetField} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

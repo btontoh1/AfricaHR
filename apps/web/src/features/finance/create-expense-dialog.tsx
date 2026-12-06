@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const CATEGORIES = [
@@ -135,7 +136,7 @@ export function CreateExpenseDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Fuel for site visit" {...field} />
+                    <Textarea placeholder="e.g. Fuel for site visit" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -247,7 +248,7 @@ export function CreateExpenseDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Notes (optional)</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Textarea {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

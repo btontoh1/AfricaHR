@@ -163,7 +163,7 @@ export function KpiResultForm({ tenantId }: { tenantId: string }) {
                     <Label>
                       Evidence {line.evidenceRequired && <span className="text-destructive">*</span>}
                     </Label>
-                    <Input
+                    <Textarea
                       placeholder="File name, link, or description of supporting evidence"
                       value={value.evidence}
                       onChange={(e) => updateLine(lineId, { evidence: e.target.value })}
@@ -177,22 +177,20 @@ export function KpiResultForm({ tenantId }: { tenantId: string }) {
                       onChange={(e) => updateLine(lineId, { explanation: e.target.value })}
                     />
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label>Next action (optional)</Label>
-                      <Input
-                        value={value.nextAction}
-                        onChange={(e) => updateLine(lineId, { nextAction: e.target.value })}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label>Next action due (optional)</Label>
-                      <Input
-                        type="date"
-                        value={value.nextActionDueDate}
-                        onChange={(e) => updateLine(lineId, { nextActionDueDate: e.target.value })}
-                      />
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label>Next action (optional)</Label>
+                    <Textarea
+                      value={value.nextAction}
+                      onChange={(e) => updateLine(lineId, { nextAction: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Next action due (optional)</Label>
+                    <Input
+                      type="date"
+                      value={value.nextActionDueDate}
+                      onChange={(e) => updateLine(lineId, { nextActionDueDate: e.target.value })}
+                    />
                   </div>
                   <div className="flex items-center gap-2">
                     <Switch

@@ -11,6 +11,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -69,7 +70,7 @@ export function CreateGoalForm({ tenantId }: { tenantId: string }) {
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Input placeholder="Optional" className="w-64" {...field} />
+                <Textarea placeholder="Optional" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

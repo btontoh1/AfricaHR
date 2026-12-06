@@ -20,7 +20,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export function RejectTeamLeaveRequestDialog({ tenantId, id }: { tenantId: string; id: string }) {
   const [open, setOpen] = useState(false);
@@ -62,7 +62,7 @@ export function RejectTeamLeaveRequestDialog({ tenantId, id }: { tenantId: strin
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Insufficient team coverage" {...field} />
+                    <Textarea placeholder="Insufficient team coverage" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

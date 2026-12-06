@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const issueGoodsFormSchema = z.object({
   warehouseId: z.string().min(1, 'Required'),
@@ -127,7 +128,7 @@ export function IssueGoodsDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Why this stock is leaving the warehouse" {...field} />
+                    <Textarea placeholder="Why this stock is leaving the warehouse" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

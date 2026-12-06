@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const rejectOrganizationFormSchema = z.object({
   note: z.string().min(1, 'A reason is required').max(1000),
@@ -65,7 +65,7 @@ export function RejectOrganizationDialog({ id }: { id: string }) {
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Registration number does not match the certificate" {...field} />
+                    <Textarea placeholder="Registration number does not match the certificate" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

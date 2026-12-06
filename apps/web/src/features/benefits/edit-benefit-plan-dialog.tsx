@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -152,7 +153,7 @@ export function EditBenefitPlanDialog({ tenantId, plan }: { tenantId: string; pl
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="Optional" {...field} />
+                    <Textarea placeholder="Optional" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

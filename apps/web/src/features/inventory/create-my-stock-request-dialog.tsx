@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const createFormSchema = z.object({
   warehouseId: z.string().min(1, 'Required'),
@@ -123,7 +124,7 @@ export function CreateMyStockRequestDialog({ tenantId }: { tenantId: string }) {
                 <FormItem>
                   <FormLabel>Reason (optional)</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Textarea {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

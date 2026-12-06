@@ -13,6 +13,7 @@ import type { AttendanceRecord } from './types';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 function toDatetimeLocal(value?: string | null): string {
   if (!value) return '';
@@ -94,7 +95,7 @@ export function UpdateAttendanceRecordForm({
             <FormItem>
               <FormLabel>Notes</FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Textarea {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

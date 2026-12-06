@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const assignFormSchema = z.object({
   employeeId: z.string().min(1, 'Required'),
@@ -88,7 +88,7 @@ export function AssignAssetDialog({ tenantId, id }: { tenantId: string; id: stri
                 <FormItem>
                   <FormLabel>Note (optional)</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Textarea {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

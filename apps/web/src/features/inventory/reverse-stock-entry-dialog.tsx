@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const reverseFormSchema = z.object({
   reason: z.string().min(1, 'A reason is required').max(1000),
@@ -74,7 +74,7 @@ export function ReverseStockEntryDialog({ tenantId, entryId }: { tenantId: strin
                 <FormItem>
                   <FormLabel>Reason</FormLabel>
                   <FormControl>
-                    <Input placeholder="Why this entry is being corrected" {...field} />
+                    <Textarea placeholder="Why this entry is being corrected" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

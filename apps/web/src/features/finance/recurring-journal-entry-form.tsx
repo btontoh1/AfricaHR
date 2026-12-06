@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
@@ -134,7 +135,7 @@ export function RecurringJournalEntryForm({ tenantId }: { tenantId: string }) {
                 <FormItem className="sm:col-span-2">
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="Monthly office rent" {...field} />
+                    <Textarea placeholder="Monthly office rent" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -76,7 +76,7 @@ function NavGroups({
     <nav className="flex flex-col gap-5">
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
-          <p className="px-3 text-xs font-semibold tracking-wide text-muted-foreground/70 uppercase">
+          <p className="px-3 text-xs font-bold tracking-wider text-foreground uppercase">
             {group.label}
           </p>
           {group.items.map((item) => (

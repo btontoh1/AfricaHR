@@ -5,7 +5,7 @@ import { User } from '@prisma/client';
 import { JwtTokenService, RequestUser, SystemRole, TokenRevocationService } from '@africahr/platform-auth';
 import { AuditService } from '@africahr/platform-audit';
 import { RefreshTokenRepository, UserRepository } from '@africahr/iam-data-access';
-import { IMPERSONATION_STARTED_EVENT, UserService } from './user.service';
+import { IMPERSONATION_STARTED_EVENT, USER_ACCOUNT_CREATED_EVENT, UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 
 jest.mock('argon2');
@@ -181,6 +181,40 @@ describe('UserService', () => {
 
       expect(users.create).toHaveBeenCalledWith(
         expect.objectContaining({ tenantId: 'tenant-1', organizationId: 'org-1', role: SystemRole.ORG_ADMIN }),
+      );
+    });
+
+    it('emits USER_ACCOUNT_CREATED_EVENT with the plaintext password for a tenant-scoped user', async () => {
+      users.findByEmail.mockResolvedValue(null);
+      users.create.mockResolvedValue({
+        id: 'new-user',
+        email: 'new@acme.com',
+        firstName: 'Ama',
+        lastName: 'Owusu',
+      } as User);
+
+      await service.create(makeDto(), tenantAdmin);
+
+      expect(eventEmitter.emit).toHaveBeenCalledWith(USER_ACCOUNT_CREATED_EVENT, {
+        tenantId: 'tenant-1',
+        userId: 'new-user',
+        email: 'new@acme.com',
+        firstName: 'Ama',
+        lastName: 'Owusu',
+        password: validPassword,
+        actorId: 'actor-1',
+      });
+    });
+
+    it('does not emit USER_ACCOUNT_CREATED_EVENT for a tenantless platform admin', async () => {
+      users.findByEmail.mockResolvedValue(null);
+      users.create.mockResolvedValue({ id: 'new-platform-admin' } as User);
+
+      await service.create(makeDto({ role: SystemRole.PLATFORM_ADMIN }), platformAdmin);
+
+      expect(eventEmitter.emit).not.toHaveBeenCalledWith(
+        USER_ACCOUNT_CREATED_EVENT,
+        expect.anything(),
       );
     });
   });

@@ -53,7 +53,10 @@ function toFamilyMemberInput(dto: FamilyMemberDto): FamilyMemberInput {
  * schema, which is what has to be re-solved anyway if this module is ever
  * extracted into its own service.
  */
-function translateReferenceError(error: unknown, dto: { organizationUnitId?: string | null; managerId?: string | null; userId?: string | null }): never {
+function translateReferenceError(
+  error: unknown,
+  dto: { organizationUnitId?: string | null; managerId?: string | null; userId?: string | null; employeeNumber?: string },
+): never {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2003') {
       const field = (error.meta?.['constraint'] as string | undefined) ?? '';
@@ -69,8 +72,22 @@ function translateReferenceError(error: unknown, dto: { organizationUnitId?: str
       throw new NotFoundException('Referenced organization not found');
     }
     if (error.code === 'P2002') {
+      // Two distinct unique constraints can raise P2002 here (Employee.userId,
+      // and the (tenantId, employeeNumber) pair) - meta.target says which one
+      // actually fired, so the message names the real conflict instead of
+      // always blaming userId even when it was never set (dto.userId
+      // undefined) and the real clash is a reused employee number.
+      const target = error.meta?.['target'];
+      const fields = Array.isArray(target) ? target.map(String) : typeof target === 'string' ? [target] : [];
+      const lower = fields.map((f) => f.toLowerCase());
+      if (lower.some((f) => f.includes('employee_number') || f.includes('employeenumber'))) {
+        throw new ConflictException(`Employee number "${dto.employeeNumber}" is already in use`);
+      }
+      if (lower.some((f) => f.includes('user'))) {
+        throw new ConflictException(`User "${dto.userId}" is already linked to another employee`);
+      }
       throw new ConflictException(
-        `User "${dto.userId}" is already linked to another employee, or the employee number is already in use`,
+        'This employee conflicts with an existing one (duplicate linked user or employee number)',
       );
     }
   }

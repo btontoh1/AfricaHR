@@ -42,6 +42,31 @@ export interface ImpersonationStartedEventPayload {
   reason: string;
 }
 
+/**
+ * Emitted once a tenant-scoped login account is created, so the new user
+ * can be emailed their credentials - same decoupling as
+ * IMPERSONATION_STARTED_EVENT above (notifications-feature's
+ * AccountCreatedNotificationListener is the other half). Never emitted for
+ * createPlatformAdmin (tenantId is null there - platform staff, not a
+ * tenant employee, and NotificationService is tenant-scoped).
+ *
+ * Carries the plaintext password deliberately - the only way to tell the
+ * new user what to log in with, since this app has no self-service
+ * "set your password" link flow. The event is consumed synchronously by
+ * an in-process listener and never otherwise persisted by this emitter.
+ */
+export const USER_ACCOUNT_CREATED_EVENT = 'iam.user.account_created';
+
+export interface UserAccountCreatedEventPayload {
+  tenantId: string;
+  userId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  actorId: string;
+}
+
 @Injectable()
 export class UserService {
   constructor(
@@ -93,6 +118,18 @@ export class UserService {
       resourceType: 'User',
       resourceId: user.id,
     });
+
+    if (tenantId) {
+      this.eventEmitter.emit(USER_ACCOUNT_CREATED_EVENT, {
+        tenantId,
+        userId: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        password: dto.password,
+        actorId: actor.sub,
+      } satisfies UserAccountCreatedEventPayload);
+    }
 
     return user;
   }

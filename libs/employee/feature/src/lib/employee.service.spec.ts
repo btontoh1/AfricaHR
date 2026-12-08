@@ -182,6 +182,36 @@ describe('EmployeeService', () => {
       await expect(service.create('tenant-1', makeDto(), hrManager)).rejects.toThrow(NotFoundException);
     });
 
+    it('names the employee number, not "User undefined", when the employeeNumber unique constraint is the one that actually fired', async () => {
+      employees.count.mockResolvedValue(0);
+      employees.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('unique violation', {
+          code: 'P2002',
+          clientVersion: '7.8.0',
+          meta: { target: ['tenant_id', 'employee_number'] },
+        }),
+      );
+
+      await expect(
+        service.create('tenant-1', makeDto({ employeeNumber: 'EMP-0001' }), hrManager),
+      ).rejects.toThrow(new ConflictException('Employee number "EMP-0001" is already in use'));
+    });
+
+    it('names the user when the userId unique constraint is the one that actually fired', async () => {
+      employees.count.mockResolvedValue(0);
+      employees.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('unique violation', {
+          code: 'P2002',
+          clientVersion: '7.8.0',
+          meta: { target: ['user_id'] },
+        }),
+      );
+
+      await expect(
+        service.create('tenant-1', makeDto({ userId: 'user-9' }), hrManager),
+      ).rejects.toThrow(new ConflictException('User "user-9" is already linked to another employee'));
+    });
+
     it('rejects payslipSmsEnabled/payslipWhatsappEnabled without a phone number', async () => {
       await expect(
         service.create('tenant-1', makeDto({ payslipSmsEnabled: true }), hrManager),

@@ -44,17 +44,17 @@ Frank's proposed 3-stage build order:
 
 ## Department KPI scorecards Frank drafted (Josh Travels)
 
-None of these are in the system yet — the KPI Scorecard module can hold
-exactly this shape (KPI / measurement / target / weight), so entering them is
-primarily configuration, not new code, **except** where noted.
+The KPI Scorecard module holds exactly this shape (KPI / measurement / target
+/ weight), so entering these is primarily configuration, not new code,
+**except** where noted. Finance, Sales & Ticketing, and Marketing are now
+entered, from Frank's formal 2027 blueprint; the rest await a similar brief.
 
 | Scorecard | Status | Notes |
 |---|---|---|
-| Sales team (6 KPIs) | ❌ Not entered | Booking value and gross profit must stay separate line items (per Frank) — straightforward with existing KPI fields. |
-| Travel operations (6 KPIs) | ❌ Not entered | "Avoidable financial losses" KPI needs confirmed ticketing errors + preventable ADMs tracked separately from airline/embassy-caused delays — may need a small custom field to flag "controllable vs not." |
-| Accounts & Finance (7 KPIs) | ❌ Not entered | Ties into the Monday accounts dashboard Frank describes (cash/bank balances, collections, supplier payments due, cash-flow forecast, exceptions) — likely folds into CEO Dashboard phase 2 (org-level drill-down) rather than a standalone screen. |
-| Marketing (6 KPIs) | ❌ Not entered | Needs an agreed definition of "qualified lead" and booking attribution with Sales — a business decision, not a system gap. |
-| Tours (6 KPIs) | ❌ Not entered | "Tour readiness" and "post-tour reconciliation" are closest to existing concepts (checklist + reconciliation) but not modeled yet. |
+| Finance (8 KPIs) | ✅ Entered | From Frank's "Josh Travels Limited 2027 Departmental KPI Blueprint" (received Dec 2026), superseding the earlier draft notes below. Entered as the "Finance" KPI scorecard template under Josh Travels HQ. |
+| Sales & Ticketing (8 KPIs) | ✅ Entered | Same 2027 blueprint - supersedes the separate "Sales team"/"Travel operations" split below, which predates it. Entered as the "Sales & Ticketing" KPI scorecard template under Josh Travels HQ. |
+| Marketing (9 KPIs) | ✅ Entered | Same 2027 blueprint. Entered as the "Marketing" KPI scorecard template under Josh Travels HQ. |
+| Tours (6 KPIs) | ❌ Not entered | "Tour readiness" and "post-tour reconciliation" are closest to existing concepts (checklist + reconciliation) but not modeled yet. Not covered by the 2027 blueprint above. |
 | HR (6 KPIs) | ❌ Not entered | |
 | Administration (6 KPIs) | ❌ Not entered | "Asset and service-provider management" overlaps with Inventory's existing Company Assets register — reuse, don't duplicate. |
 | School Director (8 KPIs) | ❌ Not entered | For Josh Training Institute. Enrolment/fee-collection KPIs would need Training Institute-specific data (enrolments, fee schedules) — currently no dedicated Training Institute module; KPIs could track manually-entered figures until one exists. |

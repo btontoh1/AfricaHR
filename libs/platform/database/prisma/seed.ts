@@ -23,7 +23,7 @@ async function seedPlatformAdmin(prisma: PrismaClient): Promise<void> {
     return;
   }
 
-  const passwordHash = await argon2.hash(password);
+  const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
 
   await prisma.user.create({
     data: {

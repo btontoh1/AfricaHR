@@ -43,5 +43,12 @@ COPY --from=build /app/prisma.config.ts ./
 COPY --from=build /app/libs/platform/database/prisma ./libs/platform/database/prisma
 RUN npm install --no-save prisma@^7.8.0 dotenv@^17.4.2
 
+# Runs as the non-root `node` user baked into the base image (not root) -
+# reduces blast radius if the Node process is ever compromised. Everything
+# copied/installed above is root-owned but world-readable by default, which
+# is all `node main.js` needs; it writes nothing under /app at runtime.
+RUN chown -R node:node /app
+USER node
+
 EXPOSE 3000
 CMD ["node", "main.js"]

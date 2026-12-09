@@ -44,7 +44,7 @@ export class AttendanceKioskService {
       throw new BadRequestException(DUPLICATE_PIN_MESSAGE);
     }
 
-    const clockInPinHash = await argon2.hash(pin);
+    const clockInPinHash = await argon2.hash(pin, { type: argon2.argon2id });
     try {
       await this.employees.setClockInPinHash(tenantId, employeeId, clockInPinHash, clockInPinLookupHash);
     } catch (error) {

@@ -196,7 +196,7 @@ export class EmployeeBulkImportService {
       if (taken) {
         continue;
       }
-      const clockInPinHash = await argon2.hash(pin);
+      const clockInPinHash = await argon2.hash(pin, { type: argon2.argon2id });
       try {
         await this.employeeRepository.setClockInPinHash(tenantId, employeeId, clockInPinHash, lookupHash);
         return pin;

@@ -97,7 +97,7 @@ export class UserService {
       throw new ConflictException(`Email "${dto.email}" is already in use`);
     }
 
-    const passwordHash = await argon2.hash(dto.password);
+    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
 
     const user = await this.users.create({
       tenantId,
@@ -222,7 +222,7 @@ export class UserService {
       throw new BadRequestException(passwordErrors);
     }
 
-    const passwordHash = await argon2.hash(newPassword);
+    const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
     const user = await this.users.updatePassword(tenantId, id, passwordHash);
 
     await this.refreshTokens.revokeAllForUser(tenantId, id);
@@ -298,7 +298,7 @@ export class UserService {
       throw new BadRequestException(passwordErrors);
     }
 
-    const passwordHash = await argon2.hash(dto.newPassword);
+    const passwordHash = await argon2.hash(dto.newPassword, { type: argon2.argon2id });
     await this.users.updatePassword(actor.tenantId, actor.sub, passwordHash);
 
     await this.refreshTokens.revokeAllForUser(actor.tenantId, actor.sub);
@@ -368,7 +368,7 @@ export class UserService {
       throw new BadRequestException(passwordErrors);
     }
 
-    const passwordHash = await argon2.hash(newPassword);
+    const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
     const user = await this.users.updatePassword(tenantId, id, passwordHash);
 
     await this.refreshTokens.revokeAllForUser(tenantId, id);

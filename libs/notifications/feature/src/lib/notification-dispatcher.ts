@@ -59,7 +59,18 @@ export class SendGridNotificationDispatcher extends NotificationDispatcher {
 
   async dispatchEmail(to: string, subject: string, body: string): Promise<DispatchResult> {
     try {
-      await this.client.send({ to, from: this.fromEmail, subject, text: body });
+      await this.client.send({
+        to,
+        from: this.fromEmail,
+        subject,
+        text: body,
+        // Click tracking rewrites every link in the body through SendGrid's
+        // own ct.sendgrid.net redirect domain - harmless for marketing
+        // emails, but it turns a plain, readable link (e.g. a tenant's
+        // sign-in page) into an opaque, phishing-shaped URL, and defeats
+        // the point of a link the recipient is meant to trust at a glance.
+        trackingSettings: { clickTracking: { enable: false, enableText: false } },
+      });
       return { success: true };
     } catch (error) {
       const failureReason = error instanceof Error ? error.message : 'Unknown SendGrid error';

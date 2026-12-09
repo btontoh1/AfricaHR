@@ -134,6 +134,12 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
 
+  // Base URL of the web app, with no trailing slash - used to build
+  // absolute links (e.g. a tenant's "/login/:slug" sign-in page) in
+  // backend-generated content like emails, which have no request origin
+  // of their own to infer it from.
+  WEB_APP_URL: z.string().url().default('http://localhost:4200'),
+
   // Gates /api/docs (Swagger UI + its raw JSON/YAML document) behind HTTP
   // Basic Auth in production only - see main.ts. Optional at the schema
   // level: unset in production means the docs are disabled outright rather

@@ -31,6 +31,7 @@ import { WeeklyReportReminderModule } from './weekly-report-reminder/weekly-repo
 import { PolicyReviewReminderModule } from './policy-review-reminder/policy-review-reminder.module';
 import { CeoDashboardModule } from './ceo-dashboard/ceo-dashboard.module';
 import { CompanyWorkspaceModule } from './company-workspace/company-workspace.module';
+import { AccountCreatedNotificationModule } from './account-created-notification/account-created-notification.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { CompanyWorkspaceModule } from './company-workspace/company-workspace.mo
     PolicyReviewReminderModule,
     CeoDashboardModule,
     CompanyWorkspaceModule,
+    AccountCreatedNotificationModule,
     IamFeatureModule,
     TenancyFeatureModule,
     EmployeeFeatureModule,

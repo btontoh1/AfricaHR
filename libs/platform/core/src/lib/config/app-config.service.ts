@@ -60,6 +60,10 @@ export class AppConfigService {
     return this.configService.get('CORS_ORIGINS', { infer: true });
   }
 
+  get webAppUrl(): string {
+    return this.configService.get('WEB_APP_URL', { infer: true });
+  }
+
   get jwtAccessSecret(): string | undefined {
     return this.configService.get('JWT_ACCESS_SECRET', { infer: true });
   }

@@ -44,6 +44,7 @@ describe('SendGridNotificationDispatcher', () => {
       from: 'noreply@parothr.com',
       subject: 'Subject',
       text: 'Body',
+      trackingSettings: { clickTracking: { enable: false, enableText: false } },
     });
     expect(result).toEqual({ success: true });
   });

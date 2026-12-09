@@ -15,6 +15,7 @@ describe('validateEnv', () => {
     expect(result.REDIS_HOST).toBe('localhost');
     expect(result.REDIS_PORT).toBe(6379);
     expect(result.CORS_ORIGINS).toEqual([]);
+    expect(result.WEB_APP_URL).toBe('http://localhost:4200');
   });
 
   it('coerces PORT and REDIS_PORT to numbers', () => {

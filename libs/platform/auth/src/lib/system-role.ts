@@ -25,6 +25,12 @@ export const SystemRole = {
   // User never needs one). Tenant-wide like TENANT_ADMIN's own finance
   // access (assertOrganizationScope only restricts ORG_ADMIN).
   ACCOUNTANT: 'ACCOUNTANT',
+  // Write access to Finance/AP/Invoicing, tenant-wide - for someone who
+  // actively manages the books (journal entries, bills, invoices) across
+  // every organization in the tenant, not just one (unlike ORG_ADMIN) and
+  // not just read-only (unlike ACCOUNTANT above). No Employee record
+  // expected or required, same reasoning as ACCOUNTANT.
+  FINANCE_MANAGER: 'FINANCE_MANAGER',
   // A shared physical clock-in device (one tablet/PC at a work site), not
   // a person - holds only Permission.ATTENDANCE_KIOSK_CLOCK, nothing else,
   // so a compromised or physically exposed shared device has minimal
@@ -467,6 +473,19 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
   // Read-only Finance access and nothing else - see the role's own comment
   // above for why (no Employee record, external bookkeeper).
   [SystemRole.ACCOUNTANT]: [Permission.FINANCE_READ],
+  // Full Finance/AP/Invoicing write access, tenant-wide - see the role's
+  // own comment above for why. FINANCE_MANAGE in particular also grants
+  // the journal-entry approval override (see FinanceService.
+  // approveManualEntry) across every organization in the tenant, not just
+  // one Delegation of Authority limit at a time.
+  [SystemRole.FINANCE_MANAGER]: [
+    Permission.FINANCE_MANAGE,
+    Permission.FINANCE_READ,
+    Permission.AP_MANAGE,
+    Permission.AP_READ,
+    Permission.INVOICING_MANAGE,
+    Permission.INVOICING_READ,
+  ],
   // The only permission this role ever holds - see SystemRole.KIOSK and
   // Permission.ATTENDANCE_KIOSK_CLOCK's own comments for why.
   [SystemRole.KIOSK]: [Permission.ATTENDANCE_KIOSK_CLOCK],

@@ -24,6 +24,7 @@ export interface SessionUser {
     | 'UNIT_ADMIN'
     | 'EMPLOYEE'
     | 'ACCOUNTANT'
+    | 'FINANCE_MANAGER'
     | 'KIOSK';
   tenantId: string | null;
   organizationId: string | null;

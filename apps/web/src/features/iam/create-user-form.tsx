@@ -8,6 +8,7 @@ import { useCreateUser } from './queries';
 import {
   CREATE_ROLE_OPTIONS,
   createUserFormSchema,
+  ROLE_DESCRIPTIONS,
   type CreateUserFormValues,
 } from './team-members-form-schema';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -118,13 +119,22 @@ export function CreateUserForm() {
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger className="w-40">
-                    <SelectValue />
+                    {/* Explicit children override the trigger's closed-state
+                        display - without this, Radix mirrors the selected
+                        SelectItem's full rendered content (name + description
+                        below), not just its plain label. */}
+                    <SelectValue>{field.value?.replace('_', ' ')}</SelectValue>
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent>
+                <SelectContent className="max-w-80">
                   {CREATE_ROLE_OPTIONS.map((option) => (
                     <SelectItem key={option} value={option}>
-                      {option.replace('_', ' ')}
+                      <div className="flex flex-col py-0.5">
+                        <span>{option.replace('_', ' ')}</span>
+                        <span className="text-xs whitespace-normal text-muted-foreground">
+                          {ROLE_DESCRIPTIONS[option]}
+                        </span>
+                      </div>
                     </SelectItem>
                   ))}
                 </SelectContent>

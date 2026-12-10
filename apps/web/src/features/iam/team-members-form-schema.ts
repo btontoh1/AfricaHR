@@ -20,6 +20,10 @@ const ASSIGNABLE_ROLES = [
   // organizationId needed (tenant-wide, like TENANT_ADMIN's own finance
   // access), so it belongs here rather than alongside ORG_ADMIN below.
   'ACCOUNTANT',
+  // Write access to Finance/AP/Invoicing, tenant-wide - for someone who
+  // actively manages the books across every organization, not just one.
+  // Same no-organizationId reasoning as ACCOUNTANT above.
+  'FINANCE_MANAGER',
   // A shared physical clock-in device account, not a person - holds only
   // ATTENDANCE_KIOSK_CLOCK. No organizationId needed (tenant-wide, like
   // ACCOUNTANT above), so it belongs here too.
@@ -29,6 +33,25 @@ const ASSIGNABLE_ROLES = [
 // CreateUserForm's role picker, unlike the inline one above, also offers
 // ORG_ADMIN - it already has a form to collect organizationId alongside it.
 const CREATE_ROLES = [...ASSIGNABLE_ROLES, 'ORG_ADMIN'] as const;
+
+// Plain-language summary of what each role can actually do, shown right in
+// the role picker (see create-user-form.tsx / team-members-list.tsx) so a
+// non-technical admin can tell at a glance, without needing this explained
+// separately. Keep in sync with ROLE_PERMISSIONS in system-role.ts
+// (platform-auth) - this is deliberately a human-readable gloss of that
+// permission list, not a generated one, since "what this role is for" reads
+// better in prose than as a list of permission keys.
+export const ROLE_DESCRIPTIONS: Record<(typeof CREATE_ROLES)[number], string> = {
+  TENANT_ADMIN: 'Full control over this company and every organization in it',
+  HR_MANAGER: 'Manages employees, leave, performance, and recruitment',
+  PAYROLL_MANAGER: 'Prepares, approves, and releases payroll',
+  PAYROLL_OFFICER: 'Prepares payroll, but cannot approve or release payment',
+  EMPLOYEE: 'Self-service only - own profile, leave, payslips',
+  ACCOUNTANT: 'Read-only view of Finance reports, across all organizations',
+  FINANCE_MANAGER: 'Manages Finance, Accounts Payable, and Invoicing, across all organizations',
+  KIOSK: 'A shared clock-in device, not a person - clocks employees in/out only',
+  ORG_ADMIN: 'Full control, but only within the one organization chosen below',
+};
 
 // Mirrors CreateUserDto (libs/iam/feature/src/lib/dto/create-user.dto.ts).
 export const createUserFormSchema = z

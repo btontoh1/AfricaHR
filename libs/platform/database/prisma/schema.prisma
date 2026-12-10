@@ -633,6 +633,13 @@ enum SystemRole {
   /// Employee record expected or required. See SystemRole.ts (platform-auth)
   /// for the full reasoning.
   ACCOUNTANT
+  /// Write access to Finance/AP/Invoicing, tenant-wide - for someone who
+  /// actively manages the books (journal entries, bills, invoices) across
+  /// every organization in the tenant, not just one (unlike ORG_ADMIN) and
+  /// not just read-only (unlike ACCOUNTANT). No Employee record expected
+  /// or required, same reasoning as ACCOUNTANT above. See SystemRole.ts
+  /// (platform-auth) for the full permission list.
+  FINANCE_MANAGER
   /// A shared physical clock-in device (one tablet/PC at a work site), not
   /// a person - holds only the ability to clock an employee in/out by PIN
   /// (Permission.ATTENDANCE_KIOSK_CLOCK), nothing else, so a compromised or

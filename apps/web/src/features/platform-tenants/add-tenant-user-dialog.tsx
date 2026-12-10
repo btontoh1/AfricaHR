@@ -30,6 +30,7 @@ const ROLE_LABEL: Record<AddTenantUserFormValues['role'], string> = {
   PAYROLL_OFFICER: 'Payroll Officer',
   EMPLOYEE: 'Employee',
   ACCOUNTANT: 'Accountant',
+  FINANCE_MANAGER: 'Finance Manager',
 };
 
 export function AddTenantUserDialog({ tenantId }: { tenantId: string }) {

@@ -3,7 +3,7 @@
 import { Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSetUserActive, useUpdateUserRole, useUsers } from './queries';
-import { ASSIGNABLE_ROLE_OPTIONS } from './team-members-form-schema';
+import { ASSIGNABLE_ROLE_OPTIONS, ROLE_DESCRIPTIONS } from './team-members-form-schema';
 import type { SystemRole } from './types';
 import { EditUserProfileDialog } from './edit-user-profile-dialog';
 import { ResetUserPasswordDialog } from './reset-user-password-dialog';
@@ -67,12 +67,21 @@ function RoleControl({ id, role }: { id: string; role: SystemRole }) {
   return (
     <Select value={role} onValueChange={handleChange} disabled={updateRole.isPending}>
       <SelectTrigger className="w-40">
-        <SelectValue />
+        {/* Explicit children override the trigger's closed-state display -
+            without this, Radix mirrors the selected SelectItem's full
+            rendered content (name + description below), not just its plain
+            label. */}
+        <SelectValue>{role.replace('_', ' ')}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="max-w-80">
         {ASSIGNABLE_ROLE_OPTIONS.map((option) => (
           <SelectItem key={option} value={option}>
-            {option.replace('_', ' ')}
+            <div className="flex flex-col py-0.5">
+              <span>{option.replace('_', ' ')}</span>
+              <span className="text-xs whitespace-normal text-muted-foreground">
+                {ROLE_DESCRIPTIONS[option]}
+              </span>
+            </div>
           </SelectItem>
         ))}
       </SelectContent>

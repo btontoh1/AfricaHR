@@ -46,6 +46,7 @@ const ROLE_LABEL: Record<Exclude<SystemRole, 'PLATFORM_ADMIN'>, string> = {
   UNIT_ADMIN: 'Unit Admin',
   EMPLOYEE: 'Employee',
   ACCOUNTANT: 'Accountant',
+  FINANCE_MANAGER: 'Finance Manager',
   KIOSK: 'Kiosk device',
 };
 

@@ -107,27 +107,37 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // exclusion-based (role !== EMPLOYEE) and would otherwise treat a brand
   // new role as admin-ish by default.
   const isAccountant = user.role === 'ACCOUNTANT';
-  // ORG_ADMIN and ACCOUNTANT are deliberately excluded from the tenant-wide
-  // admin surface (Organizations, Team Members, Payroll, Reports, ...) -
-  // ORG_ADMIN only gets Employees scoped to its own organization (see
-  // hasEmployeesAccess), and ACCOUNTANT only gets Finance (see
-  // hasFinanceAccess below).
-  const hasAdminAccess = isTenantMember && user.role !== 'EMPLOYEE' && !isOrgAdmin && !isAccountant;
-  // General ledger reports (FINANCE_READ) are TENANT_ADMIN/ACCOUNTANT-only -
-  // unlike most of the "Reports" group, HR_MANAGER/PAYROLL_MANAGER/
-  // PAYROLL_OFFICER don't hold this permission (see system-role.ts), so
-  // hasAdminAccess alone would be too broad here. Also gated behind the
-  // tenant's paid FINANCE add-on (see AddOnGuard) - role alone isn't enough,
-  // same enforcement the backend applies on FinanceController.
+  // Write access to Finance/AP/Invoicing, tenant-wide - the FINANCE_MANAGE
+  // counterpart to ACCOUNTANT's read-only access. Same exclusions as
+  // ACCOUNTANT below (no general admin surface, no Employee-linked
+  // self-service) for the same reasons.
+  const isFinanceManager = user.role === 'FINANCE_MANAGER';
+  // ORG_ADMIN, ACCOUNTANT, and FINANCE_MANAGER are deliberately excluded
+  // from the tenant-wide admin surface (Organizations, Team Members,
+  // Payroll, Reports, ...) - ORG_ADMIN only gets Employees scoped to its
+  // own organization (see hasEmployeesAccess), and ACCOUNTANT/
+  // FINANCE_MANAGER only get Finance (see hasFinanceAccess below).
+  const hasAdminAccess =
+    isTenantMember && user.role !== 'EMPLOYEE' && !isOrgAdmin && !isAccountant && !isFinanceManager;
+  // General ledger reports (FINANCE_READ) are TENANT_ADMIN/ACCOUNTANT/
+  // FINANCE_MANAGER-only - unlike most of the "Reports" group, HR_MANAGER/
+  // PAYROLL_MANAGER/PAYROLL_OFFICER don't hold this permission (see
+  // system-role.ts), so hasAdminAccess alone would be too broad here. Also
+  // gated behind the tenant's paid FINANCE add-on (see AddOnGuard) - role
+  // alone isn't enough, same enforcement the backend applies on
+  // FinanceController.
   const hasFinanceAccess =
-    isTenantMember && (user.role === 'TENANT_ADMIN' || isAccountant) && enabledAddOns.includes('FINANCE');
+    isTenantMember &&
+    (user.role === 'TENANT_ADMIN' || isAccountant || isFinanceManager) &&
+    enabledAddOns.includes('FINANCE');
   const hasFinanceAddOn = enabledAddOns.includes('FINANCE');
   // Self-service items assume an Employee record (payslips, benefits, leave
-  // balance, ...) - an Accountant typically has none (see UserService.create),
-  // so it's excluded from these even though it's otherwise a tenant member.
-  // Notifications/My Account stay isTenantMember-only below since those are
-  // generic account features, not Employee-linked data.
-  const isEmployeeSelfService = isTenantMember && !isAccountant;
+  // balance, ...) - an Accountant/Finance Manager typically has none (see
+  // UserService.create), so both are excluded from these even though
+  // they're otherwise tenant members. Notifications/My Account stay
+  // isTenantMember-only below since those are generic account features,
+  // not Employee-linked data.
+  const isEmployeeSelfService = isTenantMember && !isAccountant && !isFinanceManager;
   const hasEmployeesAccess = hasAdminAccess || isOrgAdmin;
   // PAYROLL_MANAGER is admin-ish but doesn't hold LEAVE_READ/LEAVE_MANAGE.
   const hasLeaveAdminAccess =
@@ -158,7 +168,7 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // role alone isn't enough, same enforcement the backend applies.
   const hasInvoicingAccess =
     isTenantMember &&
-    (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER' || isOrgAdmin) &&
+    (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER' || isOrgAdmin || isFinanceManager) &&
     enabledAddOns.includes('INVOICING');
   // Accounts Payable (vendor bills) - the AP mirror of hasInvoicingAccess,
   // same role distribution (see Permission.AP_MANAGE/AP_READ). Gated behind
@@ -167,7 +177,7 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // separate purchase, and its postings land in the same GL either way.
   const hasApAccess =
     isTenantMember &&
-    (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER' || isOrgAdmin) &&
+    (user.role === 'TENANT_ADMIN' || user.role === 'HR_MANAGER' || isOrgAdmin || isFinanceManager) &&
     enabledAddOns.includes('FINANCE');
   // Unlike INVOICING, these gate an entire nav group (including the
   // self-service items every tenant member would otherwise see

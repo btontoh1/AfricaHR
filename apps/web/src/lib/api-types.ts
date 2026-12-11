@@ -3601,6 +3601,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/reports/statutory-remittance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StatutoryRemittanceReportController_generate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/reports/leave-utilization": {
         parameters: {
             query?: never;
@@ -8093,6 +8109,26 @@ export interface components {
             totalNetPay: number;
             totalDeductions: number;
             totalEmployerCost: number;
+        };
+        StatutoryRemittanceLineDto: {
+            employeeId: string;
+            employeeName: string;
+            ssnitEmployee: number;
+            ssnitEmployer: number;
+            ssnitTotal: number;
+            payeTax: number;
+            ghanaTier2PensionEmployer: number;
+        };
+        StatutoryRemittanceByCountryDto: {
+            countryCode: string;
+            currency: string;
+            payslipCount: number;
+            totalSsnitEmployee: number;
+            totalSsnitEmployer: number;
+            totalSsnit: number;
+            totalPayeTax: number;
+            totalGhanaTier2PensionEmployer: number;
+            lines: components["schemas"]["StatutoryRemittanceLineDto"][];
         };
         LeaveUtilizationReportEntryResponseDto: {
             leaveTypeId: string;
@@ -16477,6 +16513,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayrollCostByCurrencyDto"][];
+                };
+            };
+        };
+    };
+    StatutoryRemittanceReportController_generate: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                organizationId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatutoryRemittanceByCountryDto"][];
                 };
             };
         };

@@ -580,6 +580,9 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
           ? [{ label: 'Payroll Cost', href: '/reports/payroll-cost', icon: Wallet }]
           : []),
         ...(hasAdminAccess
+          ? [{ label: 'Statutory Remittance', href: '/reports/statutory-remittance', icon: Landmark }]
+          : []),
+        ...(hasAdminAccess
           ? [{ label: 'Leave Utilization', href: '/reports/leave-utilization', icon: CalendarRange }]
           : []),
         ...(hasAdminAccess

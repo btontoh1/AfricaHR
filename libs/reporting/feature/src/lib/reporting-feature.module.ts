@@ -5,6 +5,8 @@ import { HeadcountReportService } from './headcount-report.service';
 import { HeadcountReportController } from './headcount-report.controller';
 import { PayrollCostReportService } from './payroll-cost-report.service';
 import { PayrollCostReportController } from './payroll-cost-report.controller';
+import { StatutoryRemittanceReportService } from './statutory-remittance-report.service';
+import { StatutoryRemittanceReportController } from './statutory-remittance-report.controller';
 import { LeaveUtilizationReportService } from './leave-utilization-report.service';
 import { LeaveUtilizationReportController } from './leave-utilization-report.controller';
 import { AttendanceReportService } from './attendance-report.service';
@@ -29,6 +31,7 @@ import { AssetRegisterReportController } from './asset-register-report.controlle
   controllers: [
     HeadcountReportController,
     PayrollCostReportController,
+    StatutoryRemittanceReportController,
     LeaveUtilizationReportController,
     AttendanceReportController,
     RecruitmentPipelineReportController,
@@ -40,6 +43,7 @@ import { AssetRegisterReportController } from './asset-register-report.controlle
   providers: [
     HeadcountReportService,
     PayrollCostReportService,
+    StatutoryRemittanceReportService,
     LeaveUtilizationReportService,
     AttendanceReportService,
     RecruitmentPipelineReportService,
@@ -51,6 +55,7 @@ import { AssetRegisterReportController } from './asset-register-report.controlle
   exports: [
     HeadcountReportService,
     PayrollCostReportService,
+    StatutoryRemittanceReportService,
     LeaveUtilizationReportService,
     AttendanceReportService,
     RecruitmentPipelineReportService,

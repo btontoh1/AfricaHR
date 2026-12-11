@@ -46,6 +46,7 @@ import {
   Presentation,
   Contact,
   PlayCircle,
+  GraduationCap,
   Truck,
   FileMinus2,
   PiggyBank,
@@ -266,6 +267,11 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
         // membership, same as "My Account" below - it's platform-wide
         // reference content curated by PLATFORM_ADMIN, not gated by role.
         { label: 'How it works', href: '/how-it-works', icon: PlayCircle },
+        // Same unconditional visibility as "How it works" above - a
+        // self-contained static training simulator (apps/web/public/
+        // training-simulator.html, embedded via iframe), not gated by
+        // role since every role has its own track inside it.
+        { label: 'Staff Training', href: '/training', icon: GraduationCap },
       ],
     },
     {

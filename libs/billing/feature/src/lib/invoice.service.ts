@@ -45,6 +45,26 @@ export interface PaystackTransferUpdatedEvent {
   status: 'success' | 'failed';
 }
 
+/**
+ * Emitted whenever generate() actually mints a new invoice, whether
+ * triggered by a platform admin clicking "Generate Invoice" or by
+ * InvoiceAutoGenerator's daily sweep - notifications-feature's
+ * InvoiceGeneratedNotificationListener is the other half, since
+ * scope:billing cannot depend on scope:notifications (Nx module
+ * boundary), same decoupling as PAYSTACK_TRANSFER_UPDATED_EVENT above.
+ */
+export const BILLING_INVOICE_GENERATED_EVENT = 'billing.invoice.generated';
+
+export interface BillingInvoiceGeneratedEventPayload {
+  tenantId: string;
+  adminUserId: string;
+  invoiceId: string;
+  amount: number;
+  currency: string;
+  dueDate: string;
+  checkoutUrl: string | null;
+}
+
 const TRANSFER_EVENT_STATUS: Record<string, 'success' | 'failed'> = {
   'transfer.success': 'success',
   'transfer.failed': 'failed',
@@ -131,6 +151,24 @@ export class InvoiceService {
       resourceType: 'Invoice',
       resourceId: invoice.id,
     });
+
+    // adminEmail above confirms a TENANT_ADMIN exists, but the
+    // notification needs their id, not their email - a second lookup
+    // rather than threading it through, same posture as
+    // findCurrency/findName being their own calls in this repository.
+    const adminUserId = await this.tenantContacts.findAdminUserId(tenantId);
+    if (adminUserId) {
+      const payload: BillingInvoiceGeneratedEventPayload = {
+        tenantId,
+        adminUserId,
+        invoiceId: invoice.id,
+        amount,
+        currency: subscription.currency,
+        dueDate: invoice.dueDate.toISOString(),
+        checkoutUrl: invoice.checkoutUrl,
+      };
+      this.eventEmitter.emit(BILLING_INVOICE_GENERATED_EVENT, payload);
+    }
 
     return invoice;
   }

@@ -35,3 +35,14 @@ export function isExpiringSoon(currentPeriodEnd: Date, now: Date, withinDays = 7
   }
   return msUntilExpiry <= withinDays * 24 * 60 * 60 * 1000;
 }
+
+/**
+ * A subscription is due for its next invoice once its current period has
+ * actually ended - not before, since InvoiceService.generate bills at the
+ * tenant's headcount as of the call, and billing a still-open period early
+ * would charge for a period that hasn't finished yet. See
+ * InvoiceAutoGenerator (billing-feature), the only caller.
+ */
+export function isDueForInvoicing(currentPeriodEnd: Date, now: Date): boolean {
+  return currentPeriodEnd.getTime() <= now.getTime();
+}

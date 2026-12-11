@@ -26,6 +26,7 @@ import { PayrollDisbursementStuckNotificationListener } from './payroll-disburse
 import { AttendanceRecordAdjustedNotificationListener } from './attendance-record-adjusted-notification.listener';
 import { ImpersonationNotificationListener } from './impersonation-notification.listener';
 import { AnnouncementNotificationListener } from './announcement-notification.listener';
+import { BillingInvoiceGeneratedNotificationListener } from './billing-invoice-generated-notification.listener';
 import {
   LogNotificationDispatcher,
   NotificationDispatcher,
@@ -65,6 +66,7 @@ import {
     AttendanceRecordAdjustedNotificationListener,
     ImpersonationNotificationListener,
     AnnouncementNotificationListener,
+    BillingInvoiceGeneratedNotificationListener,
     {
       provide: NotificationDispatcher,
       inject: [AppConfigService],

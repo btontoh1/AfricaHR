@@ -7,6 +7,7 @@ import { SubscriptionService } from './subscription.service';
 import { SubscriptionController } from './subscription.controller';
 import { InvoiceService } from './invoice.service';
 import { InvoiceController } from './invoice.controller';
+import { InvoiceAutoGenerator } from './invoice-auto-generator';
 import { PaystackWebhookController } from './paystack-webhook.controller';
 import { PlatformBillingService } from './platform-billing.service';
 import { PlatformBillingController } from './platform-billing.controller';
@@ -33,6 +34,7 @@ import { PaystackFeeScheduleController } from './paystack-fee-schedule.controlle
   providers: [
     SubscriptionService,
     InvoiceService,
+    InvoiceAutoGenerator,
     PlatformBillingService,
     PlatformSaasMetricsService,
     PlatformOperatingCostService,

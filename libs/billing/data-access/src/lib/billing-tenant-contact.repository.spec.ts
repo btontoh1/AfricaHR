@@ -34,6 +34,27 @@ describe('BillingTenantContactRepository', () => {
     await expect(repository.findAdminEmail('tenant-1')).resolves.toBeNull();
   });
 
+  describe('findAdminUserId', () => {
+    it('returns the earliest-created active TENANT_ADMIN id', async () => {
+      tx.user.findFirst.mockResolvedValue({ id: 'user-1' });
+
+      const result = await repository.findAdminUserId('tenant-1');
+
+      expect(result).toBe('user-1');
+      expect(tx.user.findFirst).toHaveBeenCalledWith({
+        where: { tenantId: 'tenant-1', role: 'TENANT_ADMIN', deletedAt: null, isActive: true },
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+      });
+    });
+
+    it('returns null when the tenant has no active admin', async () => {
+      tx.user.findFirst.mockResolvedValue(null);
+
+      await expect(repository.findAdminUserId('tenant-1')).resolves.toBeNull();
+    });
+  });
+
   describe('findCurrency', () => {
     it("returns the tenant's operating currency", async () => {
       prisma.tenant.findFirst.mockResolvedValue({ currency: 'GHS' });

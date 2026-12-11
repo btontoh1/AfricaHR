@@ -25,6 +25,18 @@ export class BillingTenantContactRepository {
     return admin?.email ?? null;
   }
 
+  /** Same lookup as findAdminEmail, but the user id - needed to address the in-app/email notification InvoiceService sends on invoice generation (NotificationService.send takes a userId, not an email). */
+  async findAdminUserId(tenantId: string): Promise<string | null> {
+    const admin = await this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.user.findFirst({
+        where: { tenantId, role: 'TENANT_ADMIN', deletedAt: null, isActive: true },
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+    );
+    return admin?.id ?? null;
+  }
+
   /**
    * The "tenants" table is the root of tenant isolation, not a tenant_id-
    * scoped child table - it has no RLS policy and no withTenantContext

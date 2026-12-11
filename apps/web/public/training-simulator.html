@@ -399,7 +399,7 @@
       isLogin: true,
       coachEyebrow: "Step 1 of " + opts.total,
       coachTitle: "Sign in",
-      coachBody: "Every ParotHR session starts here, at " + location.hostname.replace(/^www\./, "") + "/login (or your company's own sign-in page). " + opts.who + " signs in with the email ParotHR sent them when their account was created.",
+      coachBody: "<strong>Click the \"Log in\" button below.</strong><br>The email and password boxes are already filled in for this practice, so you don't need to type anything. In the real app, " + opts.who + " would type in the email and password ParotHR sent when the account was created, then press this same button.",
       render: function (root, done) {
         root.appendChild(el(
           '<div class="login-wrap"><div class="login-card">' +
@@ -447,7 +447,7 @@
       nav: "My Account",
       coachEyebrow: "Step 2 of 9",
       coachTitle: "Change your temporary password",
-      coachBody: "The first time you sign in, you're using the temporary password HR emailed you when your account was created. ParotHR makes you set your own password before you can go any further — this is that screen.",
+      coachBody: "<strong>Click the \"Set password\" button.</strong><br>The boxes are already filled in for this practice. In the real app, the first time you sign in you type the temporary password HR emailed you, then choose and type your own new password here before you can continue.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("My Account", "You must set a new password before continuing") +
@@ -468,7 +468,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 3 of 9",
       coachTitle: "Your dashboard",
-      coachBody: "This is the first thing you see after signing in. Every task you'll use day to day is one tap away — no digging through menus.",
+      coachBody: "<strong>Click the \"My Attendance\" box in the middle of the screen.</strong><br>This Dashboard is the first thing you see every time you sign in. Everything you use often — Attendance, Leave, Payslips — is right here, so you never have to hunt through menus.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dashboard", "Good morning, Kwame") +
@@ -486,7 +486,7 @@
       nav: "My Attendance",
       coachEyebrow: "Step 4 of 9",
       coachTitle: "Clock in for your shift",
-      coachBody: "Clocking in records your start time for the day. Payroll uses this to pay overtime correctly — so do it as soon as you arrive.",
+      coachBody: "<strong>Click \"My Attendance\" in the left menu, then click the \"Clock in\" button.</strong><br>Do this as soon as you arrive at work. It records your start time, which Payroll uses to pay any overtime correctly.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("My Attendance", "Friday, 2 January 2026") +
@@ -508,7 +508,7 @@
       nav: "My Leave",
       coachEyebrow: "Step 5 of 9",
       coachTitle: "Request time off",
-      coachBody: "Submit a leave request here with your dates and type. Your manager gets notified immediately and approves it from their own dashboard.",
+      coachBody: "<strong>Click \"My Leave\" in the left menu, then click the \"Submit request\" button.</strong><br>The Type, From and To boxes are already filled in for this practice — in the real app you would choose your own leave type and dates first. Your manager is told right away and approves it from their own screen.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("My Leave", "Annual balance: 14 of 15 days remaining") +
@@ -533,7 +533,7 @@
       nav: "My Payslips",
       coachEyebrow: "Step 6 of 9",
       coachTitle: "View a payslip",
-      coachBody: "Every pay run creates a payslip here with the full breakdown — what you earned, what was deducted for SSNIT and tax, and what actually lands in your account.",
+      coachBody: "<strong>Click \"My Payslips\" in the left menu, then click the \"View\" button next to the December 2026 row.</strong><br>Every time you're paid, a payslip appears here with the full breakdown: what you earned, what was taken out for SSNIT and tax, and what actually lands in your account.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("My Payslips", "") +
@@ -567,7 +567,7 @@
       nav: "Payment Details",
       coachEyebrow: "Step 7 of 9",
       coachTitle: "Set how you get paid",
-      coachBody: "Add your mobile money number or bank account once, and every future payslip is paid straight there automatically.",
+      coachBody: "<strong>Click \"Payment Details\" in the left menu, then click the \"Save\" button.</strong><br>Add your mobile money number or bank account just once — every future payslip is then paid straight there automatically.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Payment Details", "") +
@@ -587,7 +587,7 @@
       nav: "Benefits",
       coachEyebrow: "Step 8 of 9",
       coachTitle: "Check your benefits",
-      coachBody: "Any benefit plan HR has enrolled you in — health cover, a pension top-up — shows up here with what it covers and what (if anything) comes out of your pay for it.",
+      coachBody: "<strong>Click \"Benefits\" in the left menu, then click the \"Got it\" button.</strong><br>Any benefit plan HR has enrolled you in — such as health cover — shows up here, along with what it covers and what (if anything) comes out of your pay for it.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Benefits", "") +
@@ -602,7 +602,7 @@
       nav: "Notifications",
       coachEyebrow: "Step 9 of 9",
       coachTitle: "Check your notifications",
-      coachBody: "Leave approvals, payslips, and company announcements all land here too, not just in your email — worth a glance any time you sign in.",
+      coachBody: "<strong>Click \"Notifications\" in the left menu, then click the \"Finish\" button.</strong><br>Leave approvals, new payslips, and company announcements all land here too, not just in your email — it's worth a quick glance every time you sign in.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Notifications", "") +
@@ -652,7 +652,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 9",
       coachTitle: "Your dashboard",
-      coachBody: "As HR Manager, your dashboard surfaces what needs your attention — headcount, open positions, and anything waiting for approval.",
+      coachBody: "<strong>Click the \"Continue\" box in the middle of the screen.</strong><br>As HR Manager, your Dashboard is the first thing you see every time you sign in. It shows what needs your attention — headcount, open positions, and anything waiting for approval.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dashboard", "Sunrise Home Care") +
@@ -670,7 +670,7 @@
       nav: "Employees",
       coachEyebrow: "Step 3 of 9",
       coachTitle: "Add a new employee record",
-      coachBody: "Every hire starts here, as an HR record with their job details and Employment Status set to Active. This alone doesn't give them access to the system yet — that's a separate step, right after this one.",
+      coachBody: "<strong>Click \"Employees\" in the left menu, then click the \"Add employee\" button.</strong> A form opens with the details already filled in for this practice — click the \"Save employee\" button at the bottom to finish.<br>Every new hire starts here, as an HR record with Employment Status set to Active. This alone does not give them access to the system yet — that is a separate step, right after this one.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Employees", "42 active") +
@@ -700,7 +700,7 @@
       nav: "Team Members",
       coachEyebrow: "Step 4 of 9",
       coachTitle: "Grant portal access",
-      coachBody: "This is the step that actually lets Kwasi into the system. Creating a login account here (with a role) sends them a temporary password by email, which they must change the first time they sign in. An employee record without this step can't log in at all — both parts are required.",
+      coachBody: "<strong>Click \"Team Members\" in the left menu, then click the \"Create account\" button.</strong> A form opens already filled in — click the \"Create\" button at the bottom to finish.<br>This is the step that actually lets Kwasi into the system. It sends a temporary password by email, which Kwasi must change the first time they sign in. Without this step, the employee record you just created cannot sign in at all — both steps are required.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Team Members", "42 active") +
@@ -735,7 +735,7 @@
       nav: "Organizations",
       coachEyebrow: "Step 5 of 9",
       coachTitle: "Manage your organizations",
-      coachBody: "If the business runs more than one branch or legal entity, each one is set up here as its own organization — this is what lets you run payroll and reports separately per branch while still seeing everyone together as HR Manager.",
+      coachBody: "<strong>Click \"Organizations\" in the left menu, then click the \"Add organization\" button.</strong> A form opens already filled in — click the \"Save\" button to finish.<br>If the business runs more than one branch, each one is set up here as its own organization. This lets you run payroll and reports separately per branch, while still seeing everyone together as HR Manager.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Organizations", "") +
@@ -761,7 +761,7 @@
       nav: "Delegation of Authority",
       coachEyebrow: "Step 6 of 9",
       coachTitle: "Check spending and approval limits",
-      coachBody: "This sets how much each role can approve on their own before it needs to go up to the CEO — e.g. a Payroll Manager can approve vendor payments up to a limit, and anything above that escalates automatically.",
+      coachBody: "<strong>Click \"Delegation of Authority\" in the left menu, then click the \"Continue\" button.</strong><br>This table shows how much each role can approve on their own before it needs to go up to the CEO. For example, a Payroll Manager can approve vendor payments up to a set limit — anything above that is sent up automatically.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Delegation of Authority", "") +
@@ -778,7 +778,7 @@
       nav: "HR Case Records",
       coachEyebrow: "Step 7 of 9",
       coachTitle: "Log a confidential HR case",
-      coachBody: "Grievances, conduct issues, and other sensitive matters go here instead of anywhere else in the system — access is restricted to only the people you explicitly share it with, not every HR Manager automatically.",
+      coachBody: "<strong>Click \"HR Case Records\" in the left menu, then click the \"New case\" button.</strong> A form opens already filled in — click the \"Save case\" button to finish.<br>Grievances, conduct issues, and other sensitive matters go here instead of anywhere else in the system. Only the people you specifically choose can see it — not every HR Manager automatically.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("HR Case Records", "") +
@@ -805,7 +805,7 @@
       nav: "Leave Types",
       coachEyebrow: "Step 8 of 9",
       coachTitle: "Set up a leave policy",
-      coachBody: "Before anyone can request time off, the kinds of leave they can take — Annual, Sick, Maternity — need to exist here, with how many days each gives and whether unused days carry over.",
+      coachBody: "<strong>Click \"Leave Types\" in the left menu, then click the \"Add leave type\" button.</strong> A form opens already filled in — click the \"Save\" button to finish.<br>Before anyone can request time off, the kinds of leave they can take — Annual, Sick, Maternity — need to exist here, along with how many days each gives.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Leave Types", "") +
@@ -832,7 +832,7 @@
       nav: "Leave Requests",
       coachEyebrow: "Step 9 of 9",
       coachTitle: "Approve a leave request",
-      coachBody: "Pending requests land here. Approving (or declining) one notifies the employee immediately.",
+      coachBody: "<strong>Click \"Leave Requests\" in the left menu, then click the \"Approve\" button next to Ama Serwaa's request.</strong><br>Every pending request lands here. Approving — or declining — one tells the employee right away.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Leave Requests", "") +
@@ -882,7 +882,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 6",
       coachTitle: "Your dashboard",
-      coachBody: "Your dashboard flags when the next pay run is due and how much is sitting in the payroll wallet ready to disburse.",
+      coachBody: "<strong>Click the \"Continue\" box in the middle of the screen.</strong><br>Your Dashboard flags when the next pay run is due and how much is sitting in the payroll wallet, ready to pay out.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dashboard", "Sunrise Home Care") +
@@ -899,7 +899,7 @@
       nav: "Payroll",
       coachEyebrow: "Step 3 of 6",
       coachTitle: "Start a pay run",
-      coachBody: "Pick the pay period and ParotHR calculates every payslip automatically — basic pay, overtime, PAYE tax, SSNIT, the lot.",
+      coachBody: "<strong>Click \"Payroll\" in the left menu, then click the \"Calculate pay run\" button.</strong><br>Pick the pay period and ParotHR works out every payslip automatically — basic pay, overtime, tax, and SSNIT, all in one go.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Payroll", "") +
@@ -926,7 +926,7 @@
       nav: "Payroll",
       coachEyebrow: "Step 4 of 6",
       coachTitle: "Review and approve",
-      coachBody: "Someone other than the person who processed the pay run usually approves it — a second pair of eyes before real money moves.",
+      coachBody: "<strong>Click the \"Approve\" button.</strong><br>In most companies, someone other than the person who calculated the pay run approves it — a second pair of eyes before real money moves.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dec 2026 Pay Run", "42 employees · Gross " + money(68400) + " · Net " + money(57800)) +
@@ -947,7 +947,7 @@
       nav: "Payroll Wallet",
       coachEyebrow: "Step 5 of 6",
       coachTitle: "Fund the payroll wallet",
-      coachBody: "Payment is disbursed from this wallet, not straight from a bank account — so before you release a pay run, check there's enough in it and top it up if there isn't.",
+      coachBody: "<strong>Click \"Payroll Wallet\" in the left menu, then click the \"Top up wallet\" button.</strong><br>Payroll is paid out of this wallet, not straight from a bank account — so before you release a pay run, always check there is enough in it, and top it up if there is not.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Payroll Wallet", "") +
@@ -973,7 +973,7 @@
       nav: "Payroll",
       coachEyebrow: "Step 6 of 6",
       coachTitle: "Release payment",
-      coachBody: "Marking a pay run paid sends real money to every employee's mobile money or bank account automatically — there's no separate step to pay each person one by one.",
+      coachBody: "<strong>Click the \"Mark paid &amp; disburse\" button.</strong><br>This sends real money straight to every employee's mobile money or bank account automatically — there is no separate step to pay each person one by one.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dec 2026 Pay Run", "") +
@@ -1007,7 +1007,7 @@
     nav: "Reports",
     coachEyebrow: "Bonus",
     coachTitle: "Check what's owed to SSNIT and GRA",
-    coachBody: "After every pay run, open the Statutory Remittance report. It totals exactly how much to pay SSNIT and the tax authority this month — submit those totals on their own portals.",
+    coachBody: "<strong>Click \"Reports\" in the left menu, then click the \"Got it\" button.</strong><br>After every pay run, open the Statutory Remittance report. It adds up exactly how much to pay SSNIT and the tax authority this month, so you can submit those totals on their own portals.",
     render: function (root, done) {
       root.appendChild(el(
         screenHead("Statutory Remittance", "GH · GHS · 42 payslips") +
@@ -1045,7 +1045,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 5",
       coachTitle: "Your dashboard",
-      coachBody: "Finance's dashboard surfaces what's owed to you and what you owe — outstanding invoices and unpaid bills, at a glance.",
+      coachBody: "<strong>Click the \"Continue\" box in the middle of the screen.</strong><br>Your Dashboard shows what is owed to you and what you owe — outstanding invoices and unpaid bills, all at a glance.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dashboard", "Sunrise Home Care") +
@@ -1062,7 +1062,7 @@
       nav: "Vendor Bills",
       coachEyebrow: "Step 3 of 5",
       coachTitle: "Record a vendor bill",
-      coachBody: "Every supplier invoice you receive gets logged here first, so it's tracked before it's paid.",
+      coachBody: "<strong>Click \"Vendor Bills\" in the left menu, then click the \"New bill\" button.</strong> A form opens already filled in — click the \"Save bill\" button to finish.<br>Every supplier invoice you receive gets logged here first, so it is tracked before it is paid.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Vendor Bills", "") +
@@ -1088,7 +1088,7 @@
       nav: "Vendor Payments",
       coachEyebrow: "Step 4 of 5",
       coachTitle: "Approve and pay a bill",
-      coachBody: "Once a bill is due, approve and pay it from here — same segregation-of-duties idea as payroll: whoever entered it usually isn't the only one who signs off on paying it.",
+      coachBody: "<strong>Click \"Vendor Payments\" in the left menu, then click the \"Approve &amp; pay\" button.</strong><br>Once a bill is due, approve and pay it from here. Like payroll, whoever entered the bill is usually not the only one who signs off on paying it.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Vendor Payments", "") +
@@ -1108,7 +1108,7 @@
       nav: "Invoices",
       coachEyebrow: "Step 5 of 5",
       coachTitle: "Send a customer invoice",
-      coachBody: "Invoices you send to your own customers are tracked here, with a payment link emailed to them automatically.",
+      coachBody: "<strong>Click \"Invoices\" in the left menu, then click the \"New invoice\" button.</strong> A form opens already filled in — click the \"Send invoice\" button to finish.<br>Invoices you send to your own customers are tracked here, with a payment link emailed to them automatically.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Invoices", "") +
@@ -1140,7 +1140,7 @@
     nav: "Reports",
     coachEyebrow: "Bonus",
     coachTitle: "Read the Profit & Loss report",
-    coachBody: "This is the one report to check regularly — revenue against expenses, month by month, so you always know where the business stands.",
+    coachBody: "<strong>Click \"Reports\" in the left menu, then click the \"Finish\" button.</strong><br>This is the one report worth checking regularly — revenue against expenses, month by month — so you always know where the business stands.",
     render: function (root, done) {
       root.appendChild(el(
         screenHead("Profit & Loss", "Last 3 months") +
@@ -1175,7 +1175,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 4",
       coachTitle: "Your dashboard",
-      coachBody: "Notice there's nothing to create or edit here — Accountant is a read-only role on purpose, so the same person checking the books isn't the one who entered them.",
+      coachBody: "<strong>Click the \"Continue\" button.</strong><br>Notice there is nothing to create or edit here — Accountant is a read-only role on purpose, so the same person checking the books is not the one who entered them.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Dashboard", "Sunrise Home Care") +
@@ -1193,7 +1193,7 @@
       nav: "Reports",
       coachEyebrow: "Step 3 of 4",
       coachTitle: "Review the Profit & Loss report",
-      coachBody: "Open this every month and check it against what you'd expect — if a number looks off, it's easier to catch here than after it's been reported somewhere else.",
+      coachBody: "<strong>Click \"Reports\" in the left menu, then click the \"Next report\" button.</strong><br>Open this every month and check it against what you would expect. If a number looks off, it is easier to catch here than after it has been reported somewhere else.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Profit & Loss", "Last 3 months") +
@@ -1207,7 +1207,7 @@
       nav: "Reports",
       coachEyebrow: "Step 4 of 4",
       coachTitle: "Review the Trial Balance",
-      coachBody: "This is where you confirm the books actually balance — every account's debits against its credits — before anyone reports the numbers further.",
+      coachBody: "<strong>Click the \"Finish\" button.</strong><br>This is where you confirm the books actually balance — every account's debits against its credits — before anyone reports the numbers any further.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Trial Balance", "As at 31 Dec 2026") +
@@ -1252,7 +1252,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 5",
       coachTitle: "Your CEO dashboard",
-      coachBody: "One screen for the whole company — revenue, headcount, cash, and anything waiting on your approval. Everyone else's dashboard only shows their own corner of the business; yours shows all of it. (If you own one company rather than the whole group, your real equivalent of this screen is Company Workspace, up next.)",
+      coachBody: "<strong>Click the \"Waiting on you\" box in the middle of the screen.</strong><br>This is one screen for the whole company — revenue, headcount, cash, and anything waiting on your approval. Everyone else's dashboard only shows their own corner of the business; yours shows all of it. (If you own one company rather than the whole group, your real equivalent of this screen is Company Workspace, up next.)",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("CEO Dashboard", "Sunrise Home Care · all organizations") +
@@ -1270,7 +1270,7 @@
       nav: "Company Workspace",
       coachEyebrow: "Step 3 of 5",
       coachTitle: "Check the Company Workspace",
-      coachBody: "A deeper snapshot than the dashboard — finance, KPIs, and outstanding invoices/bills for your company in one place. If you own a single company inside a larger group, this page (not CEO Dashboard) is the one you'll actually land on.",
+      coachBody: "<strong>Click \"Company Workspace\" in the left menu, then click the \"Continue\" button.</strong><br>This is a deeper snapshot than the Dashboard — finance, KPIs, and outstanding invoices and bills for your company, all in one place. If you own a single company inside a larger group, this page (not CEO Dashboard) is the one you will actually land on.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Company Workspace", "") +
@@ -1289,7 +1289,7 @@
       nav: "Approvals",
       coachEyebrow: "Step 4 of 5",
       coachTitle: "Approve what's above everyone else's limit",
-      coachBody: "Every role has an authority limit for spending — anything above it lands here, on your desk, instead of going through unchecked.",
+      coachBody: "<strong>Click \"Approvals\" in the left menu, then click the \"Approve\" button.</strong><br>Every role has a spending limit of its own — anything above that limit lands here, on your desk, instead of going through unchecked.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Approvals", "") +
@@ -1309,7 +1309,7 @@
       nav: "Announcements",
       coachEyebrow: "Step 5 of 5",
       coachTitle: "Send a company-wide update",
-      coachBody: "Anything every employee needs to hear from you directly — a holiday notice, a results update — goes out from here to every member of staff at once.",
+      coachBody: "<strong>Click \"Announcements\" in the left menu.</strong> The Title and Message boxes are already filled in for this practice — click the \"Send to all staff\" button to finish.<br>Anything every employee needs to hear from you directly — a holiday notice, a results update — goes out from here to everyone at once.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Announcements", "") +

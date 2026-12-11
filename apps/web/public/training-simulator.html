@@ -424,7 +424,10 @@
 
   /* ---------------- Employee role ---------------- */
 
-  var employeeNav = ["Dashboard", "My Attendance", "My Leave", "My Payslips", "Payment Details"];
+  var employeeNav = [
+    "Dashboard", "My Account", "My Attendance", "My Leave", "My Payslips",
+    "Payment Details", "Benefits", "Notifications"
+  ];
 
   var employeeRole = {
     key: "employee",
@@ -439,10 +442,31 @@
     steps: []
   };
   employeeRole.steps = [
-    loginStep({ total: 6, who: "Kwame", email: employeeRole.user.email, company: employeeRole.company }),
+    loginStep({ total: 9, who: "Kwame", email: employeeRole.user.email, company: employeeRole.company }),
+    {
+      nav: "My Account",
+      coachEyebrow: "Step 2 of 9",
+      coachTitle: "Change your temporary password",
+      coachBody: "The first time you sign in, you're using the temporary password HR emailed you when your account was created. ParotHR makes you set your own password before you can go any further — this is that screen.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("My Account", "You must set a new password before continuing") +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Temporary password</label><input type="password" value="••••••••" readonly></div>' +
+          '<div class="field"><label>New password</label><input type="password" value="••••••••••••"></div>' +
+          '<div class="field"><label>Confirm new password</label><input type="password" value="••••••••••••"></div>' +
+          '</div>' +
+          '<button class="btn primary" id="setPw">Set password</button>'
+        ));
+        root.querySelector("#setPw").addEventListener("click", function () {
+          toast("Password set. You're in — this is your account from now on.");
+          done();
+        });
+      }
+    },
     {
       nav: "Dashboard",
-      coachEyebrow: "Step 2 of 6",
+      coachEyebrow: "Step 3 of 9",
       coachTitle: "Your dashboard",
       coachBody: "This is the first thing you see after signing in. Every task you'll use day to day is one tap away — no digging through menus.",
       render: function (root, done) {
@@ -460,7 +484,7 @@
     },
     {
       nav: "My Attendance",
-      coachEyebrow: "Step 3 of 6",
+      coachEyebrow: "Step 4 of 9",
       coachTitle: "Clock in for your shift",
       coachBody: "Clocking in records your start time for the day. Payroll uses this to pay overtime correctly — so do it as soon as you arrive.",
       render: function (root, done) {
@@ -482,7 +506,7 @@
     },
     {
       nav: "My Leave",
-      coachEyebrow: "Step 4 of 6",
+      coachEyebrow: "Step 5 of 9",
       coachTitle: "Request time off",
       coachBody: "Submit a leave request here with your dates and type. Your manager gets notified immediately and approves it from their own dashboard.",
       render: function (root, done) {
@@ -507,7 +531,7 @@
     },
     {
       nav: "My Payslips",
-      coachEyebrow: "Step 5 of 6",
+      coachEyebrow: "Step 6 of 9",
       coachTitle: "View a payslip",
       coachBody: "Every pay run creates a payslip here with the full breakdown — what you earned, what was deducted for SSNIT and tax, and what actually lands in your account.",
       render: function (root, done) {
@@ -541,7 +565,7 @@
     },
     {
       nav: "Payment Details",
-      coachEyebrow: "Step 6 of 6",
+      coachEyebrow: "Step 7 of 9",
       coachTitle: "Set how you get paid",
       coachBody: "Add your mobile money number or bank account once, and every future payslip is paid straight there automatically.",
       render: function (root, done) {
@@ -558,19 +582,57 @@
           done();
         });
       }
+    },
+    {
+      nav: "Benefits",
+      coachEyebrow: "Step 8 of 9",
+      coachTitle: "Check your benefits",
+      coachBody: "Any benefit plan HR has enrolled you in — health cover, a pension top-up — shows up here with what it covers and what (if anything) comes out of your pay for it.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Benefits", "") +
+          '<div class="table-wrap"><table><thead><tr><th>Plan</th><th>Coverage</th><th>Your contribution</th></tr></thead>' +
+          '<tbody><tr><td>Sunrise Health Cover</td><td>Employee + 2 dependants</td><td>' + money(45) + ' / month</td></tr></tbody></table></div>' +
+          '<button class="btn primary" id="gotBenefits" style="margin-top:14px;">Got it</button>'
+        ));
+        root.querySelector("#gotBenefits").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "Notifications",
+      coachEyebrow: "Step 9 of 9",
+      coachTitle: "Check your notifications",
+      coachBody: "Leave approvals, payslips, and company announcements all land here too, not just in your email — worth a glance any time you sign in.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Notifications", "") +
+          '<div class="table-wrap"><table><tbody>' +
+          '<tr><td>Your leave request (12–13 Jan) was approved</td><td class="muted" style="white-space:nowrap;">2m ago</td></tr>' +
+          '<tr><td>Your December payslip is ready</td><td class="muted" style="white-space:nowrap;">1d ago</td></tr>' +
+          '</tbody></table></div>' +
+          '<button class="btn primary" id="finishEmp" style="margin-top:14px;">Finish</button>'
+        ));
+        root.querySelector("#finishEmp").addEventListener("click", done);
+      }
     }
   ];
   employeeRole.recap = [
-    "Signed in and found your way around the dashboard",
+    "Signed in and changed your temporary password",
+    "Found your way around the dashboard",
     "Clocked in for a shift",
     "Submitted a leave request",
     "Opened a payslip and read its breakdown",
-    "Set up how you get paid"
+    "Set up how you get paid",
+    "Checked your benefits",
+    "Checked your notifications"
   ];
 
   /* ---------------- HR Manager role ---------------- */
 
-  var hrNav = ["Dashboard", "Team Members", "Leave Requests", "Announcements", "Reports"];
+  var hrNav = [
+    "Dashboard", "Employees", "Organizations", "Team Members", "Delegation of Authority",
+    "HR Case Records", "Leave Types", "Leave Requests", "Announcements", "Reports"
+  ];
 
   var hrRole = {
     key: "hr",
@@ -585,10 +647,10 @@
     steps: []
   };
   hrRole.steps = [
-    loginStep({ total: 4, who: "Efua", email: hrRole.user.email, company: hrRole.company }),
+    loginStep({ total: 9, who: "Efua", email: hrRole.user.email, company: hrRole.company }),
     {
       nav: "Dashboard",
-      coachEyebrow: "Step 2 of 4",
+      coachEyebrow: "Step 2 of 9",
       coachTitle: "Your dashboard",
       coachBody: "As HR Manager, your dashboard surfaces what needs your attention — headcount, open positions, and anything waiting for approval.",
       render: function (root, done) {
@@ -605,10 +667,40 @@
       }
     },
     {
+      nav: "Employees",
+      coachEyebrow: "Step 3 of 9",
+      coachTitle: "Add a new employee record",
+      coachBody: "Every hire starts here, as an HR record with their job details and Employment Status set to Active. This alone doesn't give them access to the system yet — that's a separate step, right after this one.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Employees", "42 active") +
+          '<button class="btn primary" id="openEmp" style="margin-bottom:12px;">Add employee</button>' +
+          '<div class="panel" id="empForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>First name</label><input value="Kwasi"></div>' +
+          '<div class="field"><label>Last name</label><input value="Appiah"></div>' +
+          '<div class="field"><label>Job title</label><input value="Kitchen Assistant"></div>' +
+          '<div class="field"><label>Department</label><input value="Facilities"></div>' +
+          '<div class="field"><label>Employment status</label><select><option>Active</option><option>On leave</option></select></div>' +
+          '</div><button class="btn primary" id="saveEmp">Save employee</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Name</th><th>Job title</th><th>Status</th></tr></thead>' +
+          '<tbody id="empRows"><tr><td>Kwame Owusu</td><td>Housekeeping Aide</td><td><span class="pill success">Active</span></td></tr>' +
+          '<tr><td>Ama Serwaa</td><td>Care Assistant</td><td><span class="pill success">Active</span></td></tr></tbody></table></div>'
+        ));
+        root.querySelector("#openEmp").addEventListener("click", function () { root.querySelector("#empForm").hidden = false; });
+        root.querySelector("#saveEmp").addEventListener("click", function () {
+          root.querySelector("#empRows").insertAdjacentHTML("beforeend",
+            '<tr><td>Kwasi Appiah</td><td>Kitchen Assistant</td><td><span class="pill success">Active</span> <span class="pill neutral">No portal access yet</span></td></tr>');
+          toast("Employee record created. Kwasi can't sign in yet — that's the next step.");
+          done();
+        });
+      }
+    },
+    {
       nav: "Team Members",
-      coachEyebrow: "Step 3 of 4",
-      coachTitle: "Add a new employee",
-      coachBody: "Create an account for every new hire here. Pick their role carefully — each one shows exactly what that person will be able to do, right in the list.",
+      coachEyebrow: "Step 4 of 9",
+      coachTitle: "Grant portal access",
+      coachBody: "This is the step that actually lets Kwasi into the system. Creating a login account here (with a role) sends them a temporary password by email, which they must change the first time they sign in. An employee record without this step can't log in at all — both parts are required.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Team Members", "42 active") +
@@ -622,8 +714,9 @@
           '</div>' +
           '<button class="btn primary" id="createBtn">Create</button>' +
           '</div>' +
-          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Name</th><th>Role</th></tr></thead>' +
-          '<tbody id="teamRows"><tr><td>Ama Serwaa</td><td>Employee</td></tr><tr><td>Yaw Boateng</td><td>Payroll Manager</td></tr></tbody></table></div>'
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Name</th><th>Role</th><th>Portal access</th></tr></thead>' +
+          '<tbody id="teamRows"><tr><td>Ama Serwaa</td><td>Employee</td><td><span class="pill success">Active</span></td></tr>' +
+          '<tr><td>Yaw Boateng</td><td>Payroll Manager</td><td><span class="pill success">Active</span></td></tr></tbody></table></div>'
         ));
         root.querySelector("#openCreate").addEventListener("click", function () {
           root.querySelector("#createForm").hidden = false;
@@ -632,15 +725,112 @@
         root.querySelector("#createBtn").addEventListener("click", function () {
           var role = root.querySelector(".role-select-trigger .rname").textContent;
           root.querySelector("#teamRows").insertAdjacentHTML("beforeend",
-            "<tr><td>Kwasi Appiah</td><td>" + role + "</td></tr>");
-          toast("Account created — Kwasi will get a welcome email with sign-in instructions.");
+            '<tr><td>Kwasi Appiah</td><td>' + role + '</td><td><span class="pill success">Active</span></td></tr>');
+          toast("Portal access granted — Kwasi gets a temporary password by email and must change it on first sign-in.");
+          done();
+        });
+      }
+    },
+    {
+      nav: "Organizations",
+      coachEyebrow: "Step 5 of 9",
+      coachTitle: "Manage your organizations",
+      coachBody: "If the business runs more than one branch or legal entity, each one is set up here as its own organization — this is what lets you run payroll and reports separately per branch while still seeing everyone together as HR Manager.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Organizations", "") +
+          '<button class="btn primary" id="openOrg" style="margin-bottom:12px;">Add organization</button>' +
+          '<div class="panel" id="orgForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Legal name</label><input value="Sunrise Home Care — Kumasi Branch"></div>' +
+          '<div class="field"><label>Location</label><input value="Kumasi"></div>' +
+          '</div><button class="btn primary" id="saveOrg">Save</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Organization</th><th>Location</th></tr></thead>' +
+          '<tbody id="orgRows"><tr><td>Sunrise Home Care HQ</td><td>Accra</td></tr></tbody></table></div>'
+        ));
+        root.querySelector("#openOrg").addEventListener("click", function () { root.querySelector("#orgForm").hidden = false; });
+        root.querySelector("#saveOrg").addEventListener("click", function () {
+          root.querySelector("#orgRows").insertAdjacentHTML("beforeend",
+            "<tr><td>Sunrise Home Care — Kumasi Branch</td><td>Kumasi</td></tr>");
+          toast("Organization added.");
+          done();
+        });
+      }
+    },
+    {
+      nav: "Delegation of Authority",
+      coachEyebrow: "Step 6 of 9",
+      coachTitle: "Check spending and approval limits",
+      coachBody: "This sets how much each role can approve on their own before it needs to go up to the CEO — e.g. a Payroll Manager can approve vendor payments up to a limit, and anything above that escalates automatically.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Delegation of Authority", "") +
+          '<div class="table-wrap"><table><thead><tr><th>Role</th><th>Approval limit</th></tr></thead>' +
+          '<tbody><tr><td>HR Manager</td><td>' + money(5000) + '</td></tr>' +
+          '<tr><td>Payroll Manager</td><td>' + money(10000) + '</td></tr>' +
+          '<tr><td>Finance Manager</td><td>' + money(10000) + '</td></tr></tbody></table></div>' +
+          '<button class="btn primary" id="doaCont" style="margin-top:14px;">Continue</button>'
+        ));
+        root.querySelector("#doaCont").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "HR Case Records",
+      coachEyebrow: "Step 7 of 9",
+      coachTitle: "Log a confidential HR case",
+      coachBody: "Grievances, conduct issues, and other sensitive matters go here instead of anywhere else in the system — access is restricted to only the people you explicitly share it with, not every HR Manager automatically.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("HR Case Records", "") +
+          '<button class="btn primary" id="openCase" style="margin-bottom:12px;">New case</button>' +
+          '<div class="panel" id="caseForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Case type</label><select><option>Grievance</option></select></div>' +
+          '<div class="field"><label>Employee involved</label><input value="Kwame Owusu"></div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:12px;"><label>Details</label><input value="Conduct complaint raised by a colleague"></div>' +
+          '<button class="btn primary" id="saveCase">Save case</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Case</th><th>Status</th></tr></thead><tbody id="caseRows"></tbody></table></div>'
+        ));
+        root.querySelector("#openCase").addEventListener("click", function () { root.querySelector("#caseForm").hidden = false; });
+        root.querySelector("#saveCase").addEventListener("click", function () {
+          root.querySelector("#caseRows").insertAdjacentHTML("beforeend",
+            '<tr><td>Grievance — Kwame Owusu</td><td><span class="pill warning">Open</span> <span class="pill neutral">Confidential</span></td></tr>');
+          toast("Case logged — only visible to people you share it with.");
+          done();
+        });
+      }
+    },
+    {
+      nav: "Leave Types",
+      coachEyebrow: "Step 8 of 9",
+      coachTitle: "Set up a leave policy",
+      coachBody: "Before anyone can request time off, the kinds of leave they can take — Annual, Sick, Maternity — need to exist here, with how many days each gives and whether unused days carry over.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Leave Types", "") +
+          '<button class="btn primary" id="openLt" style="margin-bottom:12px;">Add leave type</button>' +
+          '<div class="panel" id="ltForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Name</label><input value="Compassionate Leave"></div>' +
+          '<div class="field"><label>Days per year</label><input value="5"></div>' +
+          '<div class="field"><label>Carries over</label><select><option>No</option><option>Yes</option></select></div>' +
+          '</div><button class="btn primary" id="saveLt">Save</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Type</th><th>Days/year</th></tr></thead>' +
+          '<tbody id="ltRows"><tr><td>Annual</td><td>15</td></tr><tr><td>Sick</td><td>10</td></tr></tbody></table></div>'
+        ));
+        root.querySelector("#openLt").addEventListener("click", function () { root.querySelector("#ltForm").hidden = false; });
+        root.querySelector("#saveLt").addEventListener("click", function () {
+          root.querySelector("#ltRows").insertAdjacentHTML("beforeend",
+            "<tr><td>Compassionate Leave</td><td>5</td></tr>");
+          toast("Leave type added — staff can now request it.");
           done();
         });
       }
     },
     {
       nav: "Leave Requests",
-      coachEyebrow: "Step 4 of 4",
+      coachEyebrow: "Step 9 of 9",
       coachTitle: "Approve a leave request",
       coachBody: "Pending requests land here. Approving (or declining) one notifies the employee immediately.",
       render: function (root, done) {
@@ -661,13 +851,18 @@
   ];
   hrRole.recap = [
     "Checked the admin dashboard",
+    "Browsed the employee directory",
+    "Set up an organization",
     "Created a new employee account with a role",
+    "Checked Delegation of Authority approval limits",
+    "Logged a confidential HR case",
+    "Set up a leave policy",
     "Approved a pending leave request"
   ];
 
   /* ---------------- Payroll role ---------------- */
 
-  var payrollNav = ["Dashboard", "Payroll", "Reports"];
+  var payrollNav = ["Dashboard", "Payroll", "Payroll Wallet", "Reports"];
 
   var payrollRole = {
     key: "payroll",
@@ -682,10 +877,10 @@
     steps: []
   };
   payrollRole.steps = [
-    loginStep({ total: 5, who: "Yaw", email: payrollRole.user.email, company: payrollRole.company }),
+    loginStep({ total: 6, who: "Yaw", email: payrollRole.user.email, company: payrollRole.company }),
     {
       nav: "Dashboard",
-      coachEyebrow: "Step 2 of 5",
+      coachEyebrow: "Step 2 of 6",
       coachTitle: "Your dashboard",
       coachBody: "Your dashboard flags when the next pay run is due and how much is sitting in the payroll wallet ready to disburse.",
       render: function (root, done) {
@@ -702,7 +897,7 @@
     },
     {
       nav: "Payroll",
-      coachEyebrow: "Step 3 of 5",
+      coachEyebrow: "Step 3 of 6",
       coachTitle: "Start a pay run",
       coachBody: "Pick the pay period and ParotHR calculates every payslip automatically — basic pay, overtime, PAYE tax, SSNIT, the lot.",
       render: function (root, done) {
@@ -729,7 +924,7 @@
     },
     {
       nav: "Payroll",
-      coachEyebrow: "Step 4 of 5",
+      coachEyebrow: "Step 4 of 6",
       coachTitle: "Review and approve",
       coachBody: "Someone other than the person who processed the pay run usually approves it — a second pair of eyes before real money moves.",
       render: function (root, done) {
@@ -749,8 +944,34 @@
       }
     },
     {
+      nav: "Payroll Wallet",
+      coachEyebrow: "Step 5 of 6",
+      coachTitle: "Fund the payroll wallet",
+      coachBody: "Payment is disbursed from this wallet, not straight from a bank account — so before you release a pay run, check there's enough in it and top it up if there isn't.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Payroll Wallet", "") +
+          '<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+          '<div><div class="muted" style="font-size:12px;">Current balance</div>' +
+          '<div id="walletBal" style="font-weight:700;font-size:16px;margin-top:2px;">' + money(32200) + '</div>' +
+          '<div class="muted" style="font-size:12px;margin-top:4px;">Needed for this pay run: ' + money(57800) + '</div></div>' +
+          '<button class="btn primary" id="topUpBtn">Top up wallet</button>' +
+          '</div>'
+        ));
+        root.querySelector("#topUpBtn").addEventListener("click", function (e) {
+          e.target.textContent = "Topping up…";
+          e.target.disabled = true;
+          setTimeout(function () {
+            root.querySelector("#walletBal").textContent = money(90000);
+            toast("Wallet topped up — enough to cover this pay run.");
+            done();
+          }, 700);
+        });
+      }
+    },
+    {
       nav: "Payroll",
-      coachEyebrow: "Step 5 of 5",
+      coachEyebrow: "Step 6 of 6",
       coachTitle: "Release payment",
       coachBody: "Marking a pay run paid sends real money to every employee's mobile money or bank account automatically — there's no separate step to pay each person one by one.",
       render: function (root, done) {
@@ -779,6 +1000,7 @@
     "Checked the payroll dashboard",
     "Calculated a pay run",
     "Approved it (a separate step from processing)",
+    "Topped up the payroll wallet",
     "Released payment to all employees"
   ];
   payrollRole.extraStep = {
@@ -984,15 +1206,18 @@
     {
       nav: "Reports",
       coachEyebrow: "Step 4 of 4",
-      coachTitle: "Review the Statutory Remittance report",
-      coachBody: "You can also check what's been paid to SSNIT and the tax authority each period — a second set of eyes on it, even though submitting it isn't your job.",
+      coachTitle: "Review the Trial Balance",
+      coachBody: "This is where you confirm the books actually balance — every account's debits against its credits — before anyone reports the numbers further.",
       render: function (root, done) {
         root.appendChild(el(
-          screenHead("Statutory Remittance", "GH · GHS · 42 payslips") +
-          '<div class="tile-grid">' +
-          '<div class="tile"><span class="tile-label">Paid to SSNIT</span><span class="tile-value">' + money(6244) + '</span></div>' +
-          '<div class="tile"><span class="tile-label">Paid to the tax authority (PAYE)</span><span class="tile-value">' + money(5390) + '</span></div>' +
-          '</div>' +
+          screenHead("Trial Balance", "As at 31 Dec 2026") +
+          '<div class="table-wrap"><table><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>' +
+          '<tr><td>Cash and bank</td><td>' + money(212000) + '</td><td>—</td></tr>' +
+          '<tr><td>Accounts receivable</td><td>' + money(4200) + '</td><td>—</td></tr>' +
+          '<tr><td>Accounts payable</td><td>—</td><td>' + money(3250) + '</td></tr>' +
+          '<tr><td>Revenue</td><td>—</td><td>' + money(48200) + '</td></tr>' +
+          '<tr><td><strong>Totals</strong></td><td><strong>' + money(216200) + '</strong></td><td><strong>' + money(216200) + '</strong></td></tr>' +
+          '</tbody></table></div>' +
           '<button class="btn primary" id="finish" style="margin-top:14px;">Finish</button>'
         ));
         root.querySelector("#finish").addEventListener("click", done);
@@ -1002,7 +1227,7 @@
   accountantRole.recap = [
     "Checked the read-only finance dashboard",
     "Reviewed the Profit & Loss report",
-    "Reviewed the Statutory Remittance report"
+    "Reviewed the Trial Balance"
   ];
 
   /* ---------------- CEO / Owner role ---------------- */
@@ -1027,7 +1252,7 @@
       nav: "Dashboard",
       coachEyebrow: "Step 2 of 5",
       coachTitle: "Your CEO dashboard",
-      coachBody: "One screen for the whole company — revenue, headcount, cash, and anything waiting on your approval. Everyone else's dashboard only shows their own corner of the business; yours shows all of it.",
+      coachBody: "One screen for the whole company — revenue, headcount, cash, and anything waiting on your approval. Everyone else's dashboard only shows their own corner of the business; yours shows all of it. (If you own one company rather than the whole group, your real equivalent of this screen is Company Workspace, up next.)",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("CEO Dashboard", "Sunrise Home Care · all organizations") +
@@ -1045,7 +1270,7 @@
       nav: "Company Workspace",
       coachEyebrow: "Step 3 of 5",
       coachTitle: "Check the Company Workspace",
-      coachBody: "A deeper snapshot than the dashboard — finance, KPIs, and outstanding invoices/bills for the whole company in one place, for when you want more than a glance.",
+      coachBody: "A deeper snapshot than the dashboard — finance, KPIs, and outstanding invoices/bills for your company in one place. If you own a single company inside a larger group, this page (not CEO Dashboard) is the one you'll actually land on.",
       render: function (root, done) {
         root.appendChild(el(
           screenHead("Company Workspace", "") +

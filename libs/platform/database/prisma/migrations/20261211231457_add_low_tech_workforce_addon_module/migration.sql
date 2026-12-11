@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "AddOnModule" ADD VALUE 'LOW_TECH_WORKFORCE';

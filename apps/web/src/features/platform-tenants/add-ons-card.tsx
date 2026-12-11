@@ -33,9 +33,22 @@ const ADD_ON_LABEL: Record<AddOnModule, { title: string; description: string }> 
     title: 'Intranet',
     description: 'Policies, announcements, and weekly reports.',
   },
+  LOW_TECH_WORKFORCE: {
+    title: 'Low-tech workforce',
+    description:
+      "For organizations whose staff mostly don't have smartphones or may have limited literacy (e.g. manufacturing). Hides the KPI Scorecards self-service UI and surfaces payslip delivery via SMS/WhatsApp on the employee form instead.",
+  },
 };
 
-const ALL_ADD_ONS: AddOnModule[] = ['INVOICING', 'RECRUITMENT', 'PERFORMANCE', 'FINANCE', 'INVENTORY', 'INTRANET'];
+const ALL_ADD_ONS: AddOnModule[] = [
+  'INVOICING',
+  'RECRUITMENT',
+  'PERFORMANCE',
+  'FINANCE',
+  'INVENTORY',
+  'INTRANET',
+  'LOW_TECH_WORKFORCE',
+];
 
 export function AddOnsCard({ tenant }: { tenant: Tenant }) {
   const updateAddOn = useUpdateTenantAddOn(tenant.id);

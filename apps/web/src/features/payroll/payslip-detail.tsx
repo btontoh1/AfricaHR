@@ -4,6 +4,7 @@ import { ListPlus, MessageSquare, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePayslip, useRemovePayslipLineItem, useSendPayslipMessage } from './queries';
 import { AddLineItemForm } from './add-line-item-form';
+import { useMyTenant } from '@/features/settings/queries';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/format-currency';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,10 @@ export function PayslipDetail({ tenantId, payslipId }: { tenantId: string; paysl
   const { data: payslip, isLoading, isError, error } = usePayslip(tenantId, payslipId);
   const removeLineItem = useRemovePayslipLineItem(tenantId, payslipId);
   const sendMessage = useSendPayslipMessage(tenantId, payslipId);
+  // Same reasoning as the employee forms: only tenants with the
+  // LOW_TECH_WORKFORCE add-on use SMS/WhatsApp payslip delivery.
+  const { data: tenant } = useMyTenant({ enabled: Boolean(tenantId) });
+  const hasLowTechWorkforceAddOn = Boolean(tenant?.enabledAddOns.includes('LOW_TECH_WORKFORCE'));
 
   async function handleRemove(lineItemId: string) {
     try {
@@ -73,14 +78,16 @@ export function PayslipDetail({ tenantId, payslipId }: { tenantId: string; paysl
         backHref={`/payroll/${payslip.payRunId}`}
         action={
           <div className="flex items-center gap-3 print:hidden">
-            <Button
-              variant="outline"
-              onClick={handleSendMessage}
-              disabled={sendMessage.isPending}
-            >
-              <MessageSquare className="size-4" />
-              {sendMessage.isPending ? 'Sending…' : 'Resend via SMS/WhatsApp'}
-            </Button>
+            {hasLowTechWorkforceAddOn && (
+              <Button
+                variant="outline"
+                onClick={handleSendMessage}
+                disabled={sendMessage.isPending}
+              >
+                <MessageSquare className="size-4" />
+                {sendMessage.isPending ? 'Sending…' : 'Resend via SMS/WhatsApp'}
+              </Button>
+            )}
             {/* The browser's own print dialog offers "Save as PDF", so this one
                 button covers both printing and downloading a PDF copy - no
                 server-side PDF rendering needed. */}

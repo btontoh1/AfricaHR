@@ -5,6 +5,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useSession } from '@/app/(app)/session-provider';
+import { useMyTenant } from '@/features/settings/queries';
 import { useCreateEmployee } from './queries';
 import {
   employeeFormSchema,
@@ -41,6 +42,11 @@ export function CreateEmployeeForm() {
   const session = useSession();
   const tenantId = session.tenantId as string;
   const createEmployee = useCreateEmployee(tenantId);
+  // Payslip delivery via SMS/WhatsApp is reserved for tenants with the
+  // LOW_TECH_WORKFORCE add-on - everyone else already gets payslips through
+  // the portal/email, so the extra fields would just be clutter.
+  const { data: tenant } = useMyTenant({ enabled: Boolean(tenantId) });
+  const hasLowTechWorkforceAddOn = Boolean(tenant?.enabledAddOns.includes('LOW_TECH_WORKFORCE'));
   // An org admin only ever creates employees within their own organization
   // - the picker below is locked to it rather than offered as a tenant-wide
   // dropdown (the backend enforces this regardless; this just keeps the
@@ -315,35 +321,37 @@ export function CreateEmployeeForm() {
                 </FormItem>
               )}
             />
-            <div className="space-y-2">
-              <FormField
-                control={form.control}
-                name="payslipSmsEnabled"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2 pb-2">
-                    <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Send payslip via SMS</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="payslipWhatsappEnabled"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2 pb-2">
-                    <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Send payslip via WhatsApp</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <p className="text-xs text-muted-foreground">
-                Requires a phone number in international format (e.g. +233241234567).
-              </p>
-            </div>
+            {hasLowTechWorkforceAddOn && (
+              <div className="space-y-2">
+                <FormField
+                  control={form.control}
+                  name="payslipSmsEnabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center gap-2 pb-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="!mt-0">Send payslip via SMS</FormLabel>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="payslipWhatsappEnabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center gap-2 pb-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="!mt-0">Send payslip via WhatsApp</FormLabel>
+                    </FormItem>
+                  )}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Requires a phone number in international format (e.g. +233241234567).
+                </p>
+              </div>
+            )}
             <FormField
               control={form.control}
               name="personalEmail"

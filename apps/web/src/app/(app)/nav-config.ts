@@ -197,6 +197,11 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
   // gate on hasInventoryAddOn + isEmployeeSelfService instead, same pattern
   // as Performance/Recruitment above.
   const hasInventoryAddOn = enabledAddOns.includes('INVENTORY');
+  // Workforce-type toggle (not a paid module) - tenants whose staff mostly
+  // lack smartphones or have limited literacy, where KPI self-tracking
+  // doesn't fit. Hides just the KPI-specific nav items below, not the rest
+  // of Performance (Goals/Reviews stay available).
+  const hasLowTechWorkforceAddOn = enabledAddOns.includes('LOW_TECH_WORKFORCE');
   const hasInventoryAccess = isTenantMember && user.role === 'TENANT_ADMIN' && hasInventoryAddOn;
   // Intranet (Policies/Announcements/Weekly Reports) - gated the same way
   // as Performance/Recruitment/Inventory above: the backend now blocks
@@ -532,16 +537,16 @@ export function buildNavGroups(user: SessionUser, enabledAddOns: string[] = []):
             ...(hasPerformanceAdminAccess
               ? [{ label: 'All Reviews', href: '/performance/reviews/all', icon: ClipboardList }]
               : []),
-            ...(hasPerformanceAdminAccess
+            ...(hasPerformanceAdminAccess && !hasLowTechWorkforceAddOn
               ? [{ label: 'KPI Scorecards', href: '/performance/kpi-scorecards', icon: Gauge }]
               : []),
-            ...(isEmployeeSelfService
+            ...(isEmployeeSelfService && !hasLowTechWorkforceAddOn
               ? [{ label: 'My KPI Results', href: '/performance/my-kpi-results', icon: ClipboardCheck }]
               : []),
-            ...(hasKpiResultReviewAccess
+            ...(hasKpiResultReviewAccess && !hasLowTechWorkforceAddOn
               ? [{ label: 'KPI Results', href: '/performance/kpi-results', icon: ListChecks }]
               : []),
-            ...(hasKpiResultReviewAccess
+            ...(hasKpiResultReviewAccess && !hasLowTechWorkforceAddOn
               ? [{ label: 'KPI Dashboard', href: '/performance/kpi-dashboard', icon: TrendingUp }]
               : []),
           ],

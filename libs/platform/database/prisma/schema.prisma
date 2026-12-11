@@ -70,6 +70,15 @@ enum AddOnModule {
   /// migration, and TenantService.create) and a platform admin opts a
   /// tenant OUT rather than in.
   INTRANET
+  /// Not a paid feature module like the others above - a workforce-type
+  /// toggle for tenants whose staff are mostly without smartphones and/or
+  /// have limited literacy (e.g. manufacturing floor workers), reusing the
+  /// same enabledAddOns/AddOnGuard plumbing for convenience. Opt-in, off by
+  /// default (same convention as INVOICING/FINANCE/INVENTORY). When
+  /// enabled: payslip delivery via SMS/WhatsApp becomes available on the
+  /// employee form, and the KPI Scorecards self-service UI is hidden
+  /// (digital self-tracking doesn't suit this workforce).
+  LOW_TECH_WORKFORCE
 }
 
 /// The SaaS account. Platform-root table — no tenantId, no RLS.

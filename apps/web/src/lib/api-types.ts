@@ -5710,7 +5710,7 @@ export interface components {
             logoUrl?: string;
             /** @enum {string} */
             performanceFramework: "STANDARD" | "BALANCED_SCORECARD";
-            enabledAddOns: ("INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET")[];
+            enabledAddOns: ("INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET" | "LOW_TECH_WORKFORCE")[];
         };
         UpdatePerformanceFrameworkDto: {
             /** @enum {string} */
@@ -5760,7 +5760,7 @@ export interface components {
             currency: string;
             timezone: string;
             logoStorageKey?: string | null;
-            enabledAddOns: ("INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET")[];
+            enabledAddOns: ("INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET" | "LOW_TECH_WORKFORCE")[];
             createdAt: string;
             updatedAt: string;
             deletedAt?: string | null;
@@ -5797,7 +5797,7 @@ export interface components {
         };
         UpdateTenantAddOnDto: {
             /** @enum {string} */
-            module: "INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET";
+            module: "INVOICING" | "RECRUITMENT" | "PERFORMANCE" | "FINANCE" | "INVENTORY" | "INTRANET" | "LOW_TECH_WORKFORCE";
             enabled: boolean;
         };
         OrganizationResponseDto: {

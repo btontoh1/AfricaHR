@@ -351,11 +351,25 @@
     return "GHS " + n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function pnlBarsHtml() {
+    var months = [["Oct", 42000, 31000], ["Nov", 45500, 33000], ["Dec", 48200, 34500]];
+    var max = 48200;
+    var bars = months.map(function (m) {
+      var rh = Math.round((m[1] / max) * 100);
+      var eh = Math.round((m[2] / max) * 100);
+      return '<div class="bar-group"><div class="bar-pair"><div class="bar revenue" style="height:' + rh + 'px"></div><div class="bar expense" style="height:' + eh + 'px"></div></div><span class="muted">' + m[0] + '</span></div>';
+    }).join("");
+    return '<div class="panel"><div class="bars">' + bars + '</div>' +
+      '<div class="legend"><span><i style="background:var(--accent)"></i>Revenue</span><span><i style="background:var(--warning-fg);opacity:.55"></i>Expenses</span></div></div>';
+  }
+
   var ROLE_OPTIONS = [
     { key: "EMPLOYEE", name: "Employee", desc: "Self-service only – own profile, leave, payslips" },
     { key: "HR_MANAGER", name: "HR Manager", desc: "Manages employees, leave, performance, and recruitment" },
+    { key: "PAYROLL_MANAGER", name: "Payroll Manager", desc: "Prepares, approves, and releases payroll" },
     { key: "PAYROLL_OFFICER", name: "Payroll Officer", desc: "Prepares payroll, but cannot approve or release payment" },
-    { key: "FINANCE_MANAGER", name: "Finance Manager", desc: "Manages Finance, Accounts Payable, and Invoicing" }
+    { key: "ACCOUNTANT", name: "Accountant", desc: "Read-only view of Finance reports, across all organizations" },
+    { key: "FINANCE_MANAGER", name: "Finance Manager", desc: "Manages Finance, Accounts Payable, and Invoicing, across all organizations" }
   ];
 
   function toast(msg) {
@@ -609,7 +623,7 @@
           '<button class="btn primary" id="createBtn">Create</button>' +
           '</div>' +
           '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Name</th><th>Role</th></tr></thead>' +
-          '<tbody id="teamRows"><tr><td>Ama Serwaa</td><td>Employee</td></tr><tr><td>Yaw Boateng</td><td>Payroll Officer</td></tr></tbody></table></div>'
+          '<tbody id="teamRows"><tr><td>Ama Serwaa</td><td>Employee</td></tr><tr><td>Yaw Boateng</td><td>Payroll Manager</td></tr></tbody></table></div>'
         ));
         root.querySelector("#openCreate").addEventListener("click", function () {
           root.querySelector("#createForm").hidden = false;
@@ -657,14 +671,14 @@
 
   var payrollRole = {
     key: "payroll",
-    label: "Payroll Officer",
-    initials: "PR",
+    label: "Payroll Manager",
+    initials: "PM",
     color: "#b45309",
-    subtitle: "Run payroll and check what's owed to SSNIT and GRA",
-    detail: "Prepares and processes every pay run.",
+    subtitle: "Run payroll, approve it, and release payment",
+    detail: "The only role that can approve and release a pay run.",
     nav: payrollNav,
     user: { name: "Yaw Boateng", email: "yaw.boateng@sunrisehomecare.test", initials: "YB" },
-    company: "Sunrise Home Care · Payroll Officer",
+    company: "Sunrise Home Care · Payroll Manager",
     steps: []
   };
   payrollRole.steps = [
@@ -906,17 +920,9 @@
     coachTitle: "Read the Profit & Loss report",
     coachBody: "This is the one report to check regularly — revenue against expenses, month by month, so you always know where the business stands.",
     render: function (root, done) {
-      var months = [["Oct", 42000, 31000], ["Nov", 45500, 33000], ["Dec", 48200, 34500]];
-      var max = 48200;
-      var bars = months.map(function (m) {
-        var rh = Math.round((m[1] / max) * 100);
-        var eh = Math.round((m[2] / max) * 100);
-        return '<div class="bar-group"><div class="bar-pair"><div class="bar revenue" style="height:' + rh + 'px"></div><div class="bar expense" style="height:' + eh + 'px"></div></div><span class="muted">' + m[0] + '</span></div>';
-      }).join("");
       root.appendChild(el(
         screenHead("Profit & Loss", "Last 3 months") +
-        '<div class="panel"><div class="bars">' + bars + '</div>' +
-        '<div class="legend"><span><i style="background:var(--accent)"></i>Revenue</span><span><i style="background:var(--warning-fg);opacity:.55"></i>Expenses</span></div></div>' +
+        pnlBarsHtml() +
         '<button class="btn primary" id="finish" style="margin-top:14px;">Finish</button>'
       ));
       root.querySelector("#finish").addEventListener("click", done);
@@ -925,7 +931,184 @@
   financeRole.steps.push(financeRole.extraStep);
   financeRole.recap.push("Read the Profit & Loss report");
 
-  var ROLES = [employeeRole, hrRole, payrollRole, financeRole];
+  /* ---------------- Accountant role ---------------- */
+
+  var accountantNav = ["Dashboard", "Reports"];
+
+  var accountantRole = {
+    key: "accountant",
+    label: "Accountant",
+    initials: "AC",
+    color: "#6d28d9",
+    subtitle: "Review Finance reports — read-only, across all organizations",
+    detail: "Checks the books independently of whoever enters the transactions.",
+    nav: accountantNav,
+    user: { name: "Adwoa Darko", email: "adwoa.darko@sunrisehomecare.test", initials: "AD" },
+    company: "Sunrise Home Care · Accountant",
+    steps: []
+  };
+  accountantRole.steps = [
+    loginStep({ total: 4, who: "Adwoa", email: accountantRole.user.email, company: accountantRole.company }),
+    {
+      nav: "Dashboard",
+      coachEyebrow: "Step 2 of 4",
+      coachTitle: "Your dashboard",
+      coachBody: "Notice there's nothing to create or edit here — Accountant is a read-only role on purpose, so the same person checking the books isn't the one who entered them.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Dashboard", "Sunrise Home Care") +
+          '<div class="tile-grid">' +
+          '<div class="tile"><span class="tile-label">Monthly revenue</span><span class="tile-value">' + money(48200) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Outstanding invoices</span><span class="tile-value">' + money(4200) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Unpaid bills</span><span class="tile-value">' + money(3250) + '</span></div>' +
+          '</div>' +
+          '<button class="btn primary" id="cont" style="margin-top:14px;">Continue</button>'
+        ));
+        root.querySelector("#cont").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "Reports",
+      coachEyebrow: "Step 3 of 4",
+      coachTitle: "Review the Profit & Loss report",
+      coachBody: "Open this every month and check it against what you'd expect — if a number looks off, it's easier to catch here than after it's been reported somewhere else.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Profit & Loss", "Last 3 months") +
+          pnlBarsHtml() +
+          '<button class="btn primary" id="next" style="margin-top:14px;">Next report</button>'
+        ));
+        root.querySelector("#next").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "Reports",
+      coachEyebrow: "Step 4 of 4",
+      coachTitle: "Review the Statutory Remittance report",
+      coachBody: "You can also check what's been paid to SSNIT and the tax authority each period — a second set of eyes on it, even though submitting it isn't your job.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Statutory Remittance", "GH · GHS · 42 payslips") +
+          '<div class="tile-grid">' +
+          '<div class="tile"><span class="tile-label">Paid to SSNIT</span><span class="tile-value">' + money(6244) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Paid to the tax authority (PAYE)</span><span class="tile-value">' + money(5390) + '</span></div>' +
+          '</div>' +
+          '<button class="btn primary" id="finish" style="margin-top:14px;">Finish</button>'
+        ));
+        root.querySelector("#finish").addEventListener("click", done);
+      }
+    }
+  ];
+  accountantRole.recap = [
+    "Checked the read-only finance dashboard",
+    "Reviewed the Profit & Loss report",
+    "Reviewed the Statutory Remittance report"
+  ];
+
+  /* ---------------- CEO / Owner role ---------------- */
+
+  var ceoNav = ["Dashboard", "Company Workspace", "Approvals", "Announcements"];
+
+  var ceoRole = {
+    key: "ceo",
+    label: "CEO / Owner",
+    initials: "CEO",
+    color: "#1d4ed8",
+    subtitle: "See the big picture and sign off on what needs you",
+    detail: "The company-wide view for whoever owns the business.",
+    nav: ceoNav,
+    user: { name: "Kojo Antwi", email: "kojo.antwi@sunrisehomecare.test", initials: "KA" },
+    company: "Sunrise Home Care · Founder & CEO",
+    steps: []
+  };
+  ceoRole.steps = [
+    loginStep({ total: 5, who: "Kojo", email: ceoRole.user.email, company: ceoRole.company }),
+    {
+      nav: "Dashboard",
+      coachEyebrow: "Step 2 of 5",
+      coachTitle: "Your CEO dashboard",
+      coachBody: "One screen for the whole company — revenue, headcount, cash, and anything waiting on your approval. Everyone else's dashboard only shows their own corner of the business; yours shows all of it.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("CEO Dashboard", "Sunrise Home Care · all organizations") +
+          '<div class="tile-grid">' +
+          '<div class="tile"><span class="tile-label">Monthly revenue</span><span class="tile-value">' + money(48200) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Active employees</span><span class="tile-value">42</span></div>' +
+          '<div class="tile"><span class="tile-label">Cash position</span><span class="tile-value">' + money(212000) + '</span></div>' +
+          '<button class="tile action" id="goApprovals"><span class="tile-label">Waiting on you</span><span class="tile-value">1 approval</span></button>' +
+          '</div>'
+        ));
+        root.querySelector("#goApprovals").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "Company Workspace",
+      coachEyebrow: "Step 3 of 5",
+      coachTitle: "Check the Company Workspace",
+      coachBody: "A deeper snapshot than the dashboard — finance, KPIs, and outstanding invoices/bills for the whole company in one place, for when you want more than a glance.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Company Workspace", "") +
+          '<div class="tile-grid">' +
+          '<div class="tile"><span class="tile-label">Net profit (MTD)</span><span class="tile-value">' + money(13700) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Average KPI score</span><span class="tile-value">87%</span></div>' +
+          '<div class="tile"><span class="tile-label">Overdue invoices</span><span class="tile-value">' + money(4200) + '</span></div>' +
+          '<div class="tile"><span class="tile-label">Open HR cases</span><span class="tile-value">1</span></div>' +
+          '</div>' +
+          '<button class="btn primary" id="cont" style="margin-top:14px;">Continue</button>'
+        ));
+        root.querySelector("#cont").addEventListener("click", done);
+      }
+    },
+    {
+      nav: "Approvals",
+      coachEyebrow: "Step 4 of 5",
+      coachTitle: "Approve what's above everyone else's limit",
+      coachBody: "Every role has an authority limit for spending — anything above it lands here, on your desk, instead of going through unchecked.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Approvals", "") +
+          '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Amount</th><th>Status</th><th></th></tr></thead>' +
+          '<tbody><tr><td>Vendor payment to BuildRight Construction Ltd (above Yaw’s limit)</td><td>' + money(15000) + '</td>' +
+          '<td id="apprStatus"><span class="pill warning">Pending</span></td><td><button class="btn small" id="apprBtn">Approve</button></td></tr></tbody></table></div>'
+        ));
+        root.querySelector("#apprBtn").addEventListener("click", function (e) {
+          root.querySelector("#apprStatus").innerHTML = '<span class="pill success">Approved</span>';
+          e.target.remove();
+          toast("Approved — BuildRight Construction Ltd will be paid in the next payment run.");
+          done();
+        });
+      }
+    },
+    {
+      nav: "Announcements",
+      coachEyebrow: "Step 5 of 5",
+      coachTitle: "Send a company-wide update",
+      coachBody: "Anything every employee needs to hear from you directly — a holiday notice, a results update — goes out from here to every member of staff at once.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Announcements", "") +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Title</label><input value="A strong finish to the year"></div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:12px;"><label>Message</label><input value="Thank you all for a great year — see you at the year-end gathering on 20 December."></div>' +
+          '<button class="btn primary" id="sendAnn">Send to all staff</button>'
+        ));
+        root.querySelector("#sendAnn").addEventListener("click", function () {
+          toast("Sent to 42 staff members.");
+          done();
+        });
+      }
+    }
+  ];
+  ceoRole.recap = [
+    "Checked the CEO dashboard",
+    "Reviewed the Company Workspace",
+    "Approved a payment above a manager's authority limit",
+    "Sent a company-wide announcement"
+  ];
+
+  var ROLES = [employeeRole, hrRole, payrollRole, accountantRole, financeRole, ceoRole];
 
   /* ---------------- role-select widget (used in HR's Create account step) ---------------- */
 

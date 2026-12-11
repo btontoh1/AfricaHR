@@ -1136,7 +1136,47 @@
 
   /* ---------------- state + rendering ---------------- */
 
+  // Maps a real ParotHR SystemRole (passed in as ?role=... by
+  // apps/web/src/app/(app)/training/page.tsx, from the signed-in user's
+  // real session) to the one track they're allowed to see here. Everyone
+  // not in this map sees every track, unmodified - this is a UX
+  // convenience, not a security boundary, since nothing here ever touches
+  // real data regardless of which track is open. TENANT_ADMIN and
+  // HR_MANAGER are deliberately left unmapped (full access): they're the
+  // ones onboarding and supporting everyone else, so they need to see (and
+  // be able to demo) every role's workflow, not just one slice of it.
+  var ROLE_TO_TRACK = {
+    EMPLOYEE: "employee",
+    PAYROLL_MANAGER: "payroll",
+    // No separate Payroll Officer track exists yet - Payroll Manager is
+    // the closest available (it's the fuller superset: calculate, approve,
+    // AND release, where Payroll Officer can only calculate).
+    PAYROLL_OFFICER: "payroll",
+    ACCOUNTANT: "accountant",
+    FINANCE_MANAGER: "finance",
+    // ORG_ADMIN's real equivalent of CEO Dashboard is Company Workspace
+    // (see nav-config.ts), which the CEO track's step 3 already covers.
+    ORG_ADMIN: "ceo"
+  };
+
+  function getAllowedTrackKey() {
+    try {
+      var role = new URLSearchParams(location.search).get("role");
+      return (role && ROLE_TO_TRACK[role]) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var ALLOWED_TRACK_KEY = getAllowedTrackKey();
+
   var state = { view: "landing", roleKey: null, stepIndex: 0 };
+  // Skip the picker entirely when we already know which one track this
+  // signed-in user is allowed to see - there's nothing to pick.
+  if (ALLOWED_TRACK_KEY) {
+    state.view = "simulation";
+    state.roleKey = ALLOWED_TRACK_KEY;
+  }
 
   function completedRoles() {
     try { return JSON.parse(localStorage.getItem("parothr-training-done") || "[]"); }
@@ -1169,13 +1209,17 @@
     roleChip.style.display = "none";
     practiceBanner.hidden = true;
     var done = completedRoles();
+    var visibleRoles = ALLOWED_TRACK_KEY ? ROLES.filter(function (r) { return r.key === ALLOWED_TRACK_KEY; }) : ROLES;
     appEl.innerHTML = "";
     appEl.appendChild(el(
-      '<div class="landing-intro"><h1>Get your team ready before go-live</h1>' +
-      '<p>Pick a role below and practice the real tasks that role does in ParotHR — on a safe copy of the app. Nothing you do here touches real data.</p></div>'
+      ALLOWED_TRACK_KEY
+        ? '<div class="landing-intro"><h1>Your training</h1>' +
+          '<p>Practice the real tasks your role does in ParotHR — on a safe copy of the app. Nothing you do here touches real data.</p></div>'
+        : '<div class="landing-intro"><h1>Get your team ready before go-live</h1>' +
+          '<p>Pick a role below and practice the real tasks that role does in ParotHR — on a safe copy of the app. Nothing you do here touches real data.</p></div>'
     ));
     var grid = el('<div class="role-grid"></div>');
-    ROLES.forEach(function (role) {
+    visibleRoles.forEach(function (role) {
       var card = el(
         '<div class="role-card">' +
         (done.indexOf(role.key) > -1 ? '<span class="role-done-tag">Completed</span>' : '') +

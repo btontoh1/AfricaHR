@@ -9,7 +9,11 @@ import {
   PlatformBillingRepository,
   SubscriptionRepository,
 } from '@africahr/billing-data-access';
-import { InvoiceService, PAYSTACK_TRANSFER_UPDATED_EVENT } from './invoice.service';
+import {
+  BILLING_INVOICE_GENERATED_EVENT,
+  InvoiceService,
+  PAYSTACK_TRANSFER_UPDATED_EVENT,
+} from './invoice.service';
 import { PaystackClient } from './paystack-client';
 import { PaystackClientRegistry } from './paystack-client-registry';
 import { TenantPayrollWalletService } from './tenant-payroll-wallet.service';
@@ -84,6 +88,7 @@ describe('InvoiceService', () => {
     employeeCounts = { countActive: jest.fn() } as unknown as jest.Mocked<BillingEmployeeCountRepository>;
     tenantContacts = {
       findAdminEmail: jest.fn(),
+      findAdminUserId: jest.fn().mockResolvedValue('admin-user-1'),
       findName: jest.fn().mockResolvedValue('Acme Co'),
     } as unknown as jest.Mocked<BillingTenantContactRepository>;
     platformBilling = {
@@ -139,6 +144,36 @@ describe('InvoiceService', () => {
       );
       expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'billing.invoice.generated' }),
+      );
+      expect(eventEmitter.emit).toHaveBeenCalledWith(BILLING_INVOICE_GENERATED_EVENT, {
+        tenantId: 'tenant-1',
+        adminUserId: 'admin-user-1',
+        invoiceId: 'inv-1',
+        amount: 200,
+        currency: 'GHS',
+        dueDate: baseInvoice.dueDate.toISOString(),
+        checkoutUrl: 'https://checkout.paystack.com/abc',
+      });
+    });
+
+    it('skips the notification event when the tenant has no admin to notify', async () => {
+      subscriptions.findByTenant.mockResolvedValue(activeSubscription);
+      invoices.findPendingForTenant.mockResolvedValue(null);
+      employeeCounts.countActive.mockResolvedValue(20);
+      tenantContacts.findAdminEmail.mockResolvedValue('admin@acme.com');
+      tenantContacts.findAdminUserId.mockResolvedValue(null);
+      paystack.initializeTransaction.mockResolvedValue({
+        authorizationUrl: 'https://checkout.paystack.com/abc',
+        accessCode: 'code',
+        reference: 'ref-123',
+      });
+      invoices.create.mockResolvedValue(baseInvoice);
+
+      await service.generate('tenant-1');
+
+      expect(eventEmitter.emit).not.toHaveBeenCalledWith(
+        BILLING_INVOICE_GENERATED_EVENT,
+        expect.anything(),
       );
     });
 

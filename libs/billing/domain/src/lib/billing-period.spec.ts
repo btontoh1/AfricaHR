@@ -1,4 +1,4 @@
-import { isExpiringSoon, nextBillingPeriod } from './billing-period';
+import { isDueForInvoicing, isExpiringSoon, nextBillingPeriod } from './billing-period';
 
 describe('nextBillingPeriod', () => {
   it('advances the period by one calendar month by default', () => {
@@ -32,5 +32,21 @@ describe('isExpiringSoon', () => {
 
   it('is false once the period has already lapsed', () => {
     expect(isExpiringSoon(new Date('2026-07-25T00:00:00.000Z'), now, 7)).toBe(false);
+  });
+});
+
+describe('isDueForInvoicing', () => {
+  const now = new Date('2026-08-01T00:00:00.000Z');
+
+  it('is false while the period is still open', () => {
+    expect(isDueForInvoicing(new Date('2026-08-05T00:00:00.000Z'), now)).toBe(false);
+  });
+
+  it('is true the moment the period ends', () => {
+    expect(isDueForInvoicing(new Date('2026-08-01T00:00:00.000Z'), now)).toBe(true);
+  });
+
+  it('is true once the period has already lapsed', () => {
+    expect(isDueForInvoicing(new Date('2026-07-25T00:00:00.000Z'), now)).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ import { SetKioskPinControl } from '@/features/attendance/set-kiosk-pin-control'
 import { KpiScorecardAssignmentDialog } from '@/features/kpi-scorecards/kpi-scorecard-assignment-dialog';
 import { useKpiScorecardAssignments } from '@/features/kpi-scorecards/queries';
 import { useSession } from '@/app/(app)/session-provider';
+import { useMyTenant } from '@/features/settings/queries';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/format-currency';
 import { Button } from '@/components/ui/button';
@@ -71,7 +72,16 @@ export function EmployeeDetail({ tenantId, employeeId }: { tenantId: string; emp
     session.role === 'TENANT_ADMIN' || session.role === 'HR_MANAGER' || session.role === 'ORG_ADMIN';
   // Mirrors KPI_SCORECARD_MANAGE in system-role.ts - UNIT_ADMIN holds the
   // permission but is blocked at the service layer, so it's excluded here too.
-  const hasPerformanceAdminAccess = session.role === 'TENANT_ADMIN' || session.role === 'HR_MANAGER';
+  // Also requires the PERFORMANCE add-on (the backend already enforces this
+  // via @RequireAddOn on KpiScorecardAssignmentController - this just keeps
+  // the card from showing, and then 403ing, for a tenant without it), and
+  // excludes tenants with LOW_TECH_WORKFORCE enabled, where KPI
+  // self-tracking doesn't suit the workforce.
+  const { data: tenant } = useMyTenant({ enabled: Boolean(session.tenantId) });
+  const hasPerformanceAdminAccess =
+    (session.role === 'TENANT_ADMIN' || session.role === 'HR_MANAGER') &&
+    Boolean(tenant?.enabledAddOns.includes('PERFORMANCE')) &&
+    !tenant?.enabledAddOns.includes('LOW_TECH_WORKFORCE');
   const { data: employee, isLoading, isError, error } = useEmployee(tenantId, employeeId);
   // Employee only carries organizationId/organizationUnitId/managerId -
   // resolve them to display names here rather than showing raw UUIDs in the

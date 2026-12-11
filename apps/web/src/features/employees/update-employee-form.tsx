@@ -4,6 +4,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useUpdateEmployee } from './queries';
+import { useMyTenant } from '@/features/settings/queries';
 import {
   UPDATE_COMPENSATION_TYPE_OPTIONS,
   UPDATE_EMPLOYMENT_TYPE_OPTIONS,
@@ -36,6 +37,10 @@ function toOptional(value: string | undefined): string | undefined {
 
 export function UpdateEmployeeForm({ tenantId, employee }: { tenantId: string; employee: Employee }) {
   const updateEmployee = useUpdateEmployee(tenantId, employee.id);
+  // Same reasoning as CreateEmployeeForm: only show SMS/WhatsApp payslip
+  // delivery for tenants with the LOW_TECH_WORKFORCE add-on.
+  const { data: tenant } = useMyTenant({ enabled: Boolean(tenantId) });
+  const hasLowTechWorkforceAddOn = Boolean(tenant?.enabledAddOns.includes('LOW_TECH_WORKFORCE'));
 
   const form = useForm<UpdateEmployeeFormValues>({
     resolver: zodResolver(updateEmployeeFormSchema),
@@ -213,35 +218,37 @@ export function UpdateEmployeeForm({ tenantId, employee }: { tenantId: string; e
             </FormItem>
           )}
         />
-        <div className="space-y-2 sm:col-span-2">
-          <FormField
-            control={form.control}
-            name="payslipSmsEnabled"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center gap-2 pb-2">
-                <FormControl>
-                  <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-                <FormLabel className="!mt-0">Send payslip via SMS</FormLabel>
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="payslipWhatsappEnabled"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center gap-2 pb-2">
-                <FormControl>
-                  <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-                <FormLabel className="!mt-0">Send payslip via WhatsApp</FormLabel>
-              </FormItem>
-            )}
-          />
-          <p className="text-xs text-muted-foreground">
-            Requires a phone number in international format (e.g. +233241234567).
-          </p>
-        </div>
+        {hasLowTechWorkforceAddOn && (
+          <div className="space-y-2 sm:col-span-2">
+            <FormField
+              control={form.control}
+              name="payslipSmsEnabled"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center gap-2 pb-2">
+                  <FormControl>
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormLabel className="!mt-0">Send payslip via SMS</FormLabel>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="payslipWhatsappEnabled"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center gap-2 pb-2">
+                  <FormControl>
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormLabel className="!mt-0">Send payslip via WhatsApp</FormLabel>
+                </FormItem>
+              )}
+            />
+            <p className="text-xs text-muted-foreground">
+              Requires a phone number in international format (e.g. +233241234567).
+            </p>
+          </div>
+        )}
         <FormField
           control={form.control}
           name="personalEmail"

@@ -37,6 +37,23 @@ export function usePayrollCostReport(
   });
 }
 
+export function useStatutoryRemittanceReport(
+  tenantId: string,
+  filters: { organizationId?: string; from: string; to: string },
+) {
+  return useQuery({
+    queryKey: ['reports', 'statutory-remittance', tenantId, filters.organizationId ?? '', filters.from, filters.to],
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET('/api/tenants/{tenantId}/reports/statutory-remittance', {
+        params: { path: { tenantId }, query: filters },
+      });
+      if (error) throw error;
+      return data;
+    },
+    enabled: Boolean(filters.from && filters.to),
+  });
+}
+
 export function useLeaveUtilizationReport(
   tenantId: string,
   filters: { organizationId?: string; leaveTypeId?: string; year?: string } = {},

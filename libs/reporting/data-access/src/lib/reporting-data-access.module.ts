@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '@africahr/platform-database';
 import { HeadcountReportRepository } from './headcount-report.repository';
 import { PayrollCostReportRepository } from './payroll-cost-report.repository';
+import { StatutoryRemittanceReportRepository } from './statutory-remittance-report.repository';
 import { LeaveUtilizationReportRepository } from './leave-utilization-report.repository';
 import { AttendanceReportRepository } from './attendance-report.repository';
 import { RecruitmentPipelineReportRepository } from './recruitment-pipeline-report.repository';
@@ -15,6 +16,7 @@ import { AssetRegisterReportRepository } from './asset-register-report.repositor
   providers: [
     HeadcountReportRepository,
     PayrollCostReportRepository,
+    StatutoryRemittanceReportRepository,
     LeaveUtilizationReportRepository,
     AttendanceReportRepository,
     RecruitmentPipelineReportRepository,
@@ -26,6 +28,7 @@ import { AssetRegisterReportRepository } from './asset-register-report.repositor
   exports: [
     HeadcountReportRepository,
     PayrollCostReportRepository,
+    StatutoryRemittanceReportRepository,
     LeaveUtilizationReportRepository,
     AttendanceReportRepository,
     RecruitmentPipelineReportRepository,

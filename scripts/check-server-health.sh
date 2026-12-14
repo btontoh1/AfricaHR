@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks disk usage, swap pressure, and container health, alerting by email
+# Checks disk usage, RAM usage, swap pressure, and container health, alerting by email
 # via SendGrid's HTTP API directly — not through the app itself, since an
 # app that's down or unreachable should still be able to page someone.
 #
@@ -12,6 +12,7 @@ STATE_DIR="${STATE_DIR:-$HOME/.server-health-state}"
 ALERT_EMAIL="${ALERT_EMAIL:-btontoh1876@gmail.com}"
 DISK_THRESHOLD="${DISK_THRESHOLD:-85}"     # percent used on /
 SWAP_THRESHOLD="${SWAP_THRESHOLD:-50}"     # percent of swap used
+MEM_THRESHOLD="${MEM_THRESHOLD:-85}"       # percent of RAM used (excl. reclaimable cache)
 ALERT_COOLDOWN_SECONDS="${ALERT_COOLDOWN_SECONDS:-14400}" # 4 hours
 
 if [ ! -f "$ENV_FILE" ]; then
@@ -99,6 +100,18 @@ if [ "$SWAP_PCT" -ge "$SWAP_THRESHOLD" ]; then
   check "swap" true "Swap usage is ${SWAP_PCT}% (threshold ${SWAP_THRESHOLD}%) — the server may be under memory pressure."
 else
   check "swap" false ""
+fi
+
+# --- RAM usage — based on MemAvailable (accounts for reclaimable buff/cache,
+# same reasoning as the swap check above: raw "used" looks scary on a
+# healthy box because Linux uses spare RAM for disk cache). ---
+MEM_TOTAL_KB=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+MEM_AVAILABLE_KB=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+MEM_USED_PCT=$(( (MEM_TOTAL_KB - MEM_AVAILABLE_KB) * 100 / MEM_TOTAL_KB ))
+if [ "$MEM_USED_PCT" -ge "$MEM_THRESHOLD" ]; then
+  check "memory" true "RAM usage is ${MEM_USED_PCT}% (threshold ${MEM_THRESHOLD}%) — the server may be under memory pressure."
+else
+  check "memory" false ""
 fi
 
 # --- Container health ---

@@ -631,7 +631,8 @@
 
   var hrNav = [
     "Dashboard", "Employees", "Organizations", "Team Members", "Delegation of Authority",
-    "HR Case Records", "Leave Types", "Leave Requests", "Announcements", "Reports"
+    "HR Case Records", "Attendance Records", "Benefit Enrollments", "Leave Types",
+    "Leave Requests", "Announcements", "Reports"
   ];
 
   var hrRole = {
@@ -647,10 +648,10 @@
     steps: []
   };
   hrRole.steps = [
-    loginStep({ total: 9, who: "Efua", email: hrRole.user.email, company: hrRole.company }),
+    loginStep({ total: 11, who: "Efua", email: hrRole.user.email, company: hrRole.company }),
     {
       nav: "Dashboard",
-      coachEyebrow: "Step 2 of 9",
+      coachEyebrow: "Step 2 of 11",
       coachTitle: "Your dashboard",
       coachBody: "<strong>Click the \"Continue\" box in the middle of the screen.</strong><br>As HR Manager, your Dashboard is the first thing you see every time you sign in. It shows what needs your attention — headcount, open positions, and anything waiting for approval.",
       render: function (root, done) {
@@ -668,7 +669,7 @@
     },
     {
       nav: "Employees",
-      coachEyebrow: "Step 3 of 9",
+      coachEyebrow: "Step 3 of 11",
       coachTitle: "Add a new employee record",
       coachBody: "<strong>Click \"Employees\" in the left menu, then click the \"Add employee\" button.</strong> A form opens with the details already filled in for this practice — click the \"Save employee\" button at the bottom to finish.<br>Every new hire starts here, as an HR record with Employment Status set to Active. This alone does not give them access to the system yet — that is a separate step, right after this one.",
       render: function (root, done) {
@@ -698,7 +699,7 @@
     },
     {
       nav: "Team Members",
-      coachEyebrow: "Step 4 of 9",
+      coachEyebrow: "Step 4 of 11",
       coachTitle: "Grant portal access",
       coachBody: "<strong>Click \"Team Members\" in the left menu, then click the \"Create account\" button.</strong> A form opens already filled in — click the \"Create\" button at the bottom to finish.<br>This is the step that actually lets Kwasi into the system. It sends a temporary password by email, which Kwasi must change the first time they sign in. Without this step, the employee record you just created cannot sign in at all — both steps are required.",
       render: function (root, done) {
@@ -733,7 +734,7 @@
     },
     {
       nav: "Organizations",
-      coachEyebrow: "Step 5 of 9",
+      coachEyebrow: "Step 5 of 11",
       coachTitle: "Manage your organizations",
       coachBody: "<strong>Click \"Organizations\" in the left menu, then click the \"Add organization\" button.</strong> A form opens already filled in — click the \"Save\" button to finish.<br>If the business runs more than one branch, each one is set up here as its own organization. This lets you run payroll and reports separately per branch, while still seeing everyone together as HR Manager.",
       render: function (root, done) {
@@ -759,7 +760,7 @@
     },
     {
       nav: "Delegation of Authority",
-      coachEyebrow: "Step 6 of 9",
+      coachEyebrow: "Step 6 of 11",
       coachTitle: "Check spending and approval limits",
       coachBody: "<strong>Click \"Delegation of Authority\" in the left menu, then click the \"Continue\" button.</strong><br>This table shows how much each role can approve on their own before it needs to go up to the CEO. For example, a Payroll Manager can approve vendor payments up to a set limit — anything above that is sent up automatically.",
       render: function (root, done) {
@@ -776,7 +777,7 @@
     },
     {
       nav: "HR Case Records",
-      coachEyebrow: "Step 7 of 9",
+      coachEyebrow: "Step 7 of 11",
       coachTitle: "Log a confidential HR case",
       coachBody: "<strong>Click \"HR Case Records\" in the left menu, then click the \"New case\" button.</strong> A form opens already filled in — click the \"Save case\" button to finish.<br>Grievances, conduct issues, and other sensitive matters go here instead of anywhere else in the system. Only the people you specifically choose can see it — not every HR Manager automatically.",
       render: function (root, done) {
@@ -802,8 +803,58 @@
       }
     },
     {
+      nav: "Attendance Records",
+      coachEyebrow: "Step 8 of 11",
+      coachTitle: "Review today's attendance",
+      coachBody: "<strong>Click \"Attendance Records\" in the left menu, then click the \"Fix\" button next to Kwame's row.</strong><br>If someone forgets to clock in — or clocks in late because the app was slow — you can correct their record here so payroll still works out right.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Attendance Records", "Friday, 2 January 2026") +
+          '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Clock in</th><th>Status</th><th></th></tr></thead>' +
+          '<tbody><tr><td>Ama Serwaa</td><td>8:01 AM</td><td><span class="pill success">On time</span></td><td><button class="btn small" disabled>Fix</button></td></tr>' +
+          '<tr id="kwameRow"><td>Kwame Owusu</td><td id="kwameTime">—</td><td id="kwameStatus"><span class="pill warning">Missed clock-in</span></td><td><button class="btn small" id="fixBtn">Fix</button></td></tr></tbody></table></div>' +
+          '<div class="panel" id="fixForm" hidden style="margin-top:14px;">' +
+          '<div class="form-grid"><div class="field"><label>Clock-in time</label><input value="8:05 AM"></div></div>' +
+          '<button class="btn primary" id="saveFix">Save correction</button></div>'
+        ));
+        root.querySelector("#fixBtn").addEventListener("click", function () { root.querySelector("#fixForm").hidden = false; });
+        root.querySelector("#saveFix").addEventListener("click", function () {
+          root.querySelector("#kwameTime").textContent = "8:05 AM";
+          root.querySelector("#kwameStatus").innerHTML = '<span class="pill success">Corrected</span>';
+          toast("Attendance corrected for Kwame Owusu.");
+          done();
+        });
+      }
+    },
+    {
+      nav: "Benefit Enrollments",
+      coachEyebrow: "Step 9 of 11",
+      coachTitle: "Enroll an employee in a benefit",
+      coachBody: "<strong>Click \"Benefit Enrollments\" in the left menu, then click the \"Enroll\" button.</strong> A form opens already filled in — click the \"Save\" button to finish.<br>Once a benefit plan exists (health cover, a pension top-up), this is where you actually sign a specific employee up for it.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Benefit Enrollments", "") +
+          '<button class="btn primary" id="openEnroll" style="margin-bottom:12px;">Enroll</button>' +
+          '<div class="panel" id="enrollForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Employee</label><input value="Kwame Owusu"></div>' +
+          '<div class="field"><label>Plan</label><select><option>Sunrise Health Cover</option></select></div>' +
+          '</div><button class="btn primary" id="saveEnroll">Save</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Employee</th><th>Plan</th></tr></thead>' +
+          '<tbody id="enrollRows"><tr><td>Ama Serwaa</td><td>Sunrise Health Cover</td></tr></tbody></table></div>'
+        ));
+        root.querySelector("#openEnroll").addEventListener("click", function () { root.querySelector("#enrollForm").hidden = false; });
+        root.querySelector("#saveEnroll").addEventListener("click", function () {
+          root.querySelector("#enrollRows").insertAdjacentHTML("beforeend",
+            "<tr><td>Kwame Owusu</td><td>Sunrise Health Cover</td></tr>");
+          toast("Kwame Owusu is enrolled — it'll show up on his Benefits page and his next payslip.");
+          done();
+        });
+      }
+    },
+    {
       nav: "Leave Types",
-      coachEyebrow: "Step 8 of 9",
+      coachEyebrow: "Step 10 of 11",
       coachTitle: "Set up a leave policy",
       coachBody: "<strong>Click \"Leave Types\" in the left menu, then click the \"Add leave type\" button.</strong> A form opens already filled in — click the \"Save\" button to finish.<br>Before anyone can request time off, the kinds of leave they can take — Annual, Sick, Maternity — need to exist here, along with how many days each gives.",
       render: function (root, done) {
@@ -830,7 +881,7 @@
     },
     {
       nav: "Leave Requests",
-      coachEyebrow: "Step 9 of 9",
+      coachEyebrow: "Step 11 of 11",
       coachTitle: "Approve a leave request",
       coachBody: "<strong>Click \"Leave Requests\" in the left menu, then click the \"Approve\" button next to Ama Serwaa's request.</strong><br>Every pending request lands here. Approving — or declining — one tells the employee right away.",
       render: function (root, done) {
@@ -856,6 +907,8 @@
     "Created a new employee account with a role",
     "Checked Delegation of Authority approval limits",
     "Logged a confidential HR case",
+    "Corrected an attendance record",
+    "Enrolled an employee in a benefit plan",
     "Set up a leave policy",
     "Approved a pending leave request"
   ];
@@ -1025,7 +1078,7 @@
 
   /* ---------------- Finance role ---------------- */
 
-  var financeNav = ["Dashboard", "Vendor Bills", "Vendor Payments", "Invoices", "Reports"];
+  var financeNav = ["Dashboard", "Vendor Bills", "Vendor Payments", "Invoices", "Journal Entries", "Reports"];
 
   var financeRole = {
     key: "finance",
@@ -1040,10 +1093,10 @@
     steps: []
   };
   financeRole.steps = [
-    loginStep({ total: 5, who: "Abena", email: financeRole.user.email, company: financeRole.company }),
+    loginStep({ total: 6, who: "Abena", email: financeRole.user.email, company: financeRole.company }),
     {
       nav: "Dashboard",
-      coachEyebrow: "Step 2 of 5",
+      coachEyebrow: "Step 2 of 6",
       coachTitle: "Your dashboard",
       coachBody: "<strong>Click the \"Continue\" box in the middle of the screen.</strong><br>Your Dashboard shows what is owed to you and what you owe — outstanding invoices and unpaid bills, all at a glance.",
       render: function (root, done) {
@@ -1060,7 +1113,7 @@
     },
     {
       nav: "Vendor Bills",
-      coachEyebrow: "Step 3 of 5",
+      coachEyebrow: "Step 3 of 6",
       coachTitle: "Record a vendor bill",
       coachBody: "<strong>Click \"Vendor Bills\" in the left menu, then click the \"New bill\" button.</strong> A form opens already filled in — click the \"Save bill\" button to finish.<br>Every supplier invoice you receive gets logged here first, so it is tracked before it is paid.",
       render: function (root, done) {
@@ -1086,7 +1139,7 @@
     },
     {
       nav: "Vendor Payments",
-      coachEyebrow: "Step 4 of 5",
+      coachEyebrow: "Step 4 of 6",
       coachTitle: "Approve and pay a bill",
       coachBody: "<strong>Click \"Vendor Payments\" in the left menu, then click the \"Approve &amp; pay\" button.</strong><br>Once a bill is due, approve and pay it from here. Like payroll, whoever entered the bill is usually not the only one who signs off on paying it.",
       render: function (root, done) {
@@ -1106,7 +1159,7 @@
     },
     {
       nav: "Invoices",
-      coachEyebrow: "Step 5 of 5",
+      coachEyebrow: "Step 5 of 6",
       coachTitle: "Send a customer invoice",
       coachBody: "<strong>Click \"Invoices\" in the left menu, then click the \"New invoice\" button.</strong> A form opens already filled in — click the \"Send invoice\" button to finish.<br>Invoices you send to your own customers are tracked here, with a payment link emailed to them automatically.",
       render: function (root, done) {
@@ -1128,13 +1181,41 @@
           done();
         });
       }
+    },
+    {
+      nav: "Journal Entries",
+      coachEyebrow: "Step 6 of 6",
+      coachTitle: "Record a journal entry",
+      coachBody: "<strong>Click \"Journal Entries\" in the left menu, then click the \"New entry\" button.</strong> A form opens already filled in — click the \"Post entry\" button to finish.<br>Not everything is a bill or an invoice — office supplies bought with cash, a correction, a transfer between accounts. This is where you record it directly, debit on one side and credit on the other, so the books always balance.",
+      render: function (root, done) {
+        root.appendChild(el(
+          screenHead("Journal Entries", "") +
+          '<button class="btn primary" id="openJe" style="margin-bottom:12px;">New entry</button>' +
+          '<div class="panel" id="jeForm" hidden>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Debit account</label><input value="Office Supplies Expense"></div>' +
+          '<div class="field"><label>Credit account</label><input value="Cash and bank"></div>' +
+          '<div class="field"><label>Amount</label><input value="' + money(500) + '"></div>' +
+          '<div class="field"><label>Memo</label><input value="Printer paper and toner"></div>' +
+          '</div><button class="btn primary" id="postJe">Post entry</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Memo</th><th>Amount</th><th>Status</th></tr></thead><tbody id="jeRows"></tbody></table></div>'
+        ));
+        root.querySelector("#openJe").addEventListener("click", function () { root.querySelector("#jeForm").hidden = false; });
+        root.querySelector("#postJe").addEventListener("click", function () {
+          root.querySelector("#jeRows").insertAdjacentHTML("beforeend",
+            "<tr><td>Printer paper and toner</td><td>" + money(500) + '</td><td><span class="pill success">Posted</span></td></tr>');
+          toast("Journal entry posted — the Chart of Accounts updates right away.");
+          done();
+        });
+      }
     }
   ];
   financeRole.recap = [
     "Checked the finance dashboard",
     "Recorded a vendor bill",
     "Approved and paid a bill",
-    "Sent a customer invoice"
+    "Sent a customer invoice",
+    "Posted a journal entry"
   ];
   financeRole.extraStep = {
     nav: "Reports",
@@ -1232,7 +1313,7 @@
 
   /* ---------------- CEO / Owner role ---------------- */
 
-  var ceoNav = ["Dashboard", "Company Workspace", "Approvals", "Announcements"];
+  var ceoNav = ["Dashboard", "Company Workspace", "Approvals", "Action Register"];
 
   var ceoRole = {
     key: "ceo",
@@ -1306,21 +1387,26 @@
       }
     },
     {
-      nav: "Announcements",
+      nav: "Action Register",
       coachEyebrow: "Step 5 of 5",
-      coachTitle: "Send a company-wide update",
-      coachBody: "<strong>Click \"Announcements\" in the left menu.</strong> The Title and Message boxes are already filled in for this practice — click the \"Send to all staff\" button to finish.<br>Anything every employee needs to hear from you directly — a holiday notice, a results update — goes out from here to everyone at once.",
+      coachTitle: "Track a company-wide follow-up",
+      coachBody: "<strong>Click \"Action Register\" in the left menu, then click the \"New action\" button.</strong> A form opens already filled in — click the \"Save action\" button to finish.<br>Anything with a deadline and an owner across the whole company — a board follow-up, a decision from a leadership meeting — goes here so it doesn't get lost in someone's inbox.",
       render: function (root, done) {
         root.appendChild(el(
-          screenHead("Announcements", "") +
+          screenHead("Action Register", "") +
+          '<button class="btn primary" id="openAction" style="margin-bottom:12px;">New action</button>' +
+          '<div class="panel" id="actionForm" hidden>' +
           '<div class="form-grid">' +
-          '<div class="field"><label>Title</label><input value="A strong finish to the year"></div>' +
-          '</div>' +
-          '<div class="field" style="margin-bottom:12px;"><label>Message</label><input value="Thank you all for a great year — see you at the year-end gathering on 20 December."></div>' +
-          '<button class="btn primary" id="sendAnn">Send to all staff</button>'
+          '<div class="field"><label>Title</label><input value="Review Q4 results with department heads"></div>' +
+          '<div class="field"><label>Due date</label><input value="2027-01-15"></div>' +
+          '</div><button class="btn primary" id="saveAction">Save action</button></div>' +
+          '<div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>Action</th><th>Due</th><th>Status</th></tr></thead><tbody id="actionRows"></tbody></table></div>'
         ));
-        root.querySelector("#sendAnn").addEventListener("click", function () {
-          toast("Sent to 42 staff members.");
+        root.querySelector("#openAction").addEventListener("click", function () { root.querySelector("#actionForm").hidden = false; });
+        root.querySelector("#saveAction").addEventListener("click", function () {
+          root.querySelector("#actionRows").insertAdjacentHTML("beforeend",
+            '<tr><td>Review Q4 results with department heads</td><td>15 Jan</td><td><span class="pill warning">Open</span></td></tr>');
+          toast("Action saved — tracked across the whole company.");
           done();
         });
       }
@@ -1330,7 +1416,7 @@
     "Checked the CEO dashboard",
     "Reviewed the Company Workspace",
     "Approved a payment above a manager's authority limit",
-    "Sent a company-wide announcement"
+    "Tracked a company-wide follow-up action"
   ];
 
   var ROLES = [employeeRole, hrRole, payrollRole, accountantRole, financeRole, ceoRole];

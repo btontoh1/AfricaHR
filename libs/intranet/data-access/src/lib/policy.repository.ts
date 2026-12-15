@@ -84,6 +84,16 @@ export class PolicyRepository {
     );
   }
 
+  softDelete(tenantId: string, id: string, actorId?: string): Promise<PolicyWithOwner> {
+    return this.prisma.withTenantContext(tenantId, (tx) =>
+      tx.policy.update({
+        where: { id },
+        data: { deletedAt: new Date(), updatedBy: actorId },
+        include: INCLUDE_OWNER,
+      }),
+    );
+  }
+
   findById(tenantId: string, id: string): Promise<PolicyWithOwner | null> {
     return this.prisma.withTenantContext(tenantId, (tx) =>
       tx.policy.findFirst({ where: { id, tenantId, deletedAt: null }, include: INCLUDE_OWNER }),

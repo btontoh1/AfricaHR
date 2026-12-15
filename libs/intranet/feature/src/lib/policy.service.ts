@@ -157,6 +157,24 @@ export class PolicyService {
     return this.toDto(updated);
   }
 
+  async delete(tenantId: string, id: string, actorId?: string): Promise<void> {
+    const existing = await this.policies.findById(tenantId, id);
+    if (!existing) {
+      throw new NotFoundException(`Policy "${id}" not found`);
+    }
+
+    await this.policies.softDelete(tenantId, id, actorId);
+
+    await this.audit.record({
+      tenantId,
+      actorUserId: actorId ?? null,
+      action: 'intranet.policy_deleted',
+      resourceType: 'Policy',
+      resourceId: id,
+      metadata: { title: existing.title },
+    });
+  }
+
   async listAll(tenantId: string): Promise<PolicyResponseDto[]> {
     const rows = await this.policies.listAll(tenantId);
     return rows.map((row) => this.toDto(row));

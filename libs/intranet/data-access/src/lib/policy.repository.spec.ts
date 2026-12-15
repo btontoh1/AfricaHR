@@ -96,6 +96,20 @@ describe('PolicyRepository', () => {
     });
   });
 
+  describe('softDelete', () => {
+    it('sets deletedAt and updatedBy, with the owner include', async () => {
+      policyDelegate.update.mockResolvedValue({ id: 'policy-1' });
+
+      await repository.softDelete('tenant-1', 'policy-1', 'actor-1');
+
+      expect(policyDelegate.update).toHaveBeenCalledWith({
+        where: { id: 'policy-1' },
+        data: { deletedAt: expect.any(Date), updatedBy: 'actor-1' },
+        include: OWNER_INCLUDE,
+      });
+    });
+  });
+
   describe('employeeExistsInTenant', () => {
     it('returns true when found under that tenant context', async () => {
       employeeDelegate.findFirst.mockResolvedValue({ id: 'employee-1' });

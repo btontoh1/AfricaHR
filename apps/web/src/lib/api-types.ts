@@ -5037,7 +5037,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["PolicyController_delete"];
         options?: never;
         head?: never;
         patch: operations["PolicyController_update"];
@@ -19390,6 +19390,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PolicyResponseDto"];
                 };
+            };
+        };
+    };
+    PolicyController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

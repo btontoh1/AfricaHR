@@ -278,6 +278,6 @@ export class TenantService {
     if (!tenant.logoStorageKey) {
       return null;
     }
-    return this.storage.getViewUrl(tenant.logoStorageKey, 60 * 60);
+    return this.storage.getViewUrl(tenant.logoStorageKey, { expiresInSeconds: 60 * 60 });
   }
 }

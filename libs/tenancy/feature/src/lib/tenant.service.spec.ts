@@ -309,7 +309,7 @@ describe('TenantService', () => {
       await expect(
         service.getLogoUrl({ ...baseTenant, logoStorageKey: 'tenant-logos/tenant-1/uuid-logo.png' }),
       ).resolves.toBe('https://storage.example/view?sig=xyz');
-      expect(storage.getViewUrl).toHaveBeenCalledWith('tenant-logos/tenant-1/uuid-logo.png', 60 * 60);
+      expect(storage.getViewUrl).toHaveBeenCalledWith('tenant-logos/tenant-1/uuid-logo.png', { expiresInSeconds: 60 * 60 });
     });
   });
 

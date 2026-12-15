@@ -290,7 +290,7 @@ export class OrganizationService {
     if (!organization.logoStorageKey) {
       return null;
     }
-    return this.storage.getViewUrl(organization.logoStorageKey, 60 * 60);
+    return this.storage.getViewUrl(organization.logoStorageKey, { expiresInSeconds: 60 * 60 });
   }
 
   // Mirrors requestLogoUpload/removeLogo/getLogoUrl exactly - a second,
@@ -342,6 +342,6 @@ export class OrganizationService {
     if (!organization.secondaryLogoStorageKey) {
       return null;
     }
-    return this.storage.getViewUrl(organization.secondaryLogoStorageKey, 60 * 60);
+    return this.storage.getViewUrl(organization.secondaryLogoStorageKey, { expiresInSeconds: 60 * 60 });
   }
 }

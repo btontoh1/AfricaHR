@@ -14,7 +14,8 @@ import {
 } from '@africahr/platform-auth';
 import { PolicyService } from './policy.service';
 import { CreatePolicyDto } from './dto/create-policy.dto';
-import { CreatePolicyResponseDto } from './dto/create-policy-response.dto';
+import { RequestPolicyUploadUrlDto } from './dto/request-policy-upload-url.dto';
+import { PolicyUploadUrlResponseDto } from './dto/policy-upload-url-response.dto';
 import { UpdatePolicyDto } from './dto/update-policy.dto';
 import { PolicyResponseDto } from './dto/policy-response.dto';
 import { PolicyViewUrlResponseDto } from './dto/policy-view-url-response.dto';
@@ -36,8 +37,19 @@ import { PolicyAcknowledgementResponseDto } from './dto/policy-acknowledgement-r
 export class PolicyController {
   constructor(private readonly policies: PolicyService) {}
 
+  @Post('upload-url')
+  @ApiOkResponse({ type: PolicyUploadUrlResponseDto })
+  createUploadUrl(
+    @Param('tenantId') tenantId: string,
+    @Body() dto: RequestPolicyUploadUrlDto,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    assertTenantScope(actor, tenantId);
+    return this.policies.createUploadUrl(tenantId, dto);
+  }
+
   @Post()
-  @ApiOkResponse({ type: CreatePolicyResponseDto })
+  @ApiOkResponse({ type: PolicyResponseDto })
   create(
     @Param('tenantId') tenantId: string,
     @Body() dto: CreatePolicyDto,

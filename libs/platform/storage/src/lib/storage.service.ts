@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -45,13 +46,46 @@ export class StorageService {
     return getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
   }
 
-  getViewUrl(key: string, expiresInSeconds = DEFAULT_EXPIRY_SECONDS): Promise<string> {
-    const command = new GetObjectCommand({ Bucket: this.bucket, Key: key });
-    return getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
+  /**
+   * fileName, when given, sets ResponseContentDisposition so the browser
+   * (and any PDF viewer it opens the response in) shows/suggests that name
+   * instead of the object key - which is prefixed with a randomUUID() to
+   * guarantee uniqueness (see e.g. PolicyService.createUploadUrl) and so
+   * is never something a person should see.
+   */
+  getViewUrl(key: string, options?: { expiresInSeconds?: number; fileName?: string }): Promise<string> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      ResponseContentDisposition: options?.fileName ? `inline; filename="${options.fileName}"` : undefined,
+    });
+    return getSignedUrl(this.client, command, { expiresIn: options?.expiresInSeconds ?? DEFAULT_EXPIRY_SECONDS });
   }
 
   async deleteObject(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+  }
+
+  /**
+   * Confirms an object the browser was asked to PUT actually landed in the
+   * bucket, before a caller commits to anything that assumes it's there
+   * (e.g. a DB row with no other way to tell "uploaded" from "never
+   * uploaded" apart - see PolicyService.create). Any error other than "not
+   * found" (network blip, permissions) is rethrown rather than treated as
+   * false, since silently reporting those as "missing" would be just as
+   * misleading as not checking at all.
+   */
+  async objectExists(key: string): Promise<boolean> {
+    try {
+      await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
+      return true;
+    } catch (error) {
+      const statusCode = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+      if (statusCode === 404) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   async getObjectBytes(key: string): Promise<Buffer> {

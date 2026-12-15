@@ -4995,6 +4995,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenantId}/policies/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PolicyController_createUploadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenantId}/policies": {
         parameters: {
             query?: never;
@@ -9230,6 +9246,17 @@ export interface components {
         PolicyViewUrlResponseDto: {
             viewUrl: string;
         };
+        RequestPolicyUploadUrlDto: {
+            /** @example annual-leave-policy.pdf */
+            fileName: string;
+            /** @enum {string} */
+            contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        };
+        PolicyUploadUrlResponseDto: {
+            uploadUrl: string;
+            /** @description Pass this back to POST /policies once the PUT to uploadUrl succeeds */
+            storageKey: string;
+        };
         CreatePolicyDto: {
             /** @example Annual Leave Policy */
             title: string;
@@ -9240,8 +9267,8 @@ export interface components {
             folder: string;
             /** @example annual-leave-policy.pdf */
             fileName: string;
-            /** @enum {string} */
-            contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            /** @description The storageKey returned by POST /policies/upload-url - only send this after the PUT to its uploadUrl has succeeded. The server verifies the object actually exists in storage before publishing the policy. */
+            storageKey: string;
             /** @enum {string} */
             audienceScope: "TENANT" | "ORGANIZATION" | "ORGANIZATION_UNIT";
             /** @description Required when audienceScope is ORGANIZATION; rejected otherwise. */
@@ -9254,10 +9281,6 @@ export interface components {
             ownerEmployeeId?: string;
             /** @description When this policy is next due for review */
             reviewDate?: string;
-        };
-        CreatePolicyResponseDto: {
-            uploadUrl: string;
-            policyId: string;
         };
         UpdatePolicyDto: {
             /** @description Set to null to clear the owner */
@@ -19299,6 +19322,31 @@ export interface operations {
             };
         };
     };
+    PolicyController_createUploadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestPolicyUploadUrlDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyUploadUrlResponseDto"];
+                };
+            };
+        };
+    };
     PolicyController_listAll: {
         parameters: {
             query?: never;
@@ -19340,7 +19388,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreatePolicyResponseDto"];
+                    "application/json": components["schemas"]["PolicyResponseDto"];
                 };
             };
         };

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
-import { useCreatePolicy } from './queries';
+import { useCreatePolicy, useRequestPolicyUploadUrl } from './queries';
 import type { AudienceScope, Policy } from './types';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
@@ -63,6 +63,7 @@ export function UploadPolicyDialog({
   const [ownerEmployeeId, setOwnerEmployeeId] = useState('');
   const [reviewDate, setReviewDate] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const requestUploadUrl = useRequestPolicyUploadUrl(tenantId);
   const createPolicy = useCreatePolicy(tenantId);
 
   function reset() {
@@ -101,17 +102,9 @@ export function UploadPolicyDialog({
 
     setIsUploading(true);
     try {
-      const { uploadUrl } = await createPolicy.mutateAsync({
-        title: title.trim(),
-        folder: folder.trim(),
+      const { uploadUrl, storageKey } = await requestUploadUrl.mutateAsync({
         fileName: file.name,
         contentType: file.type,
-        audienceScope,
-        organizationId: audienceScope === 'ORGANIZATION' ? organizationId : undefined,
-        organizationUnitId: audienceScope === 'ORGANIZATION_UNIT' ? organizationUnitId : undefined,
-        supersedesId: supersedesId || undefined,
-        ownerEmployeeId: ownerEmployeeId || undefined,
-        reviewDate: reviewDate || undefined,
       });
 
       // Straight to storage, not through this app's own /api/* proxy - same
@@ -124,6 +117,23 @@ export function UploadPolicyDialog({
       if (!putResponse.ok) {
         throw new Error('Upload to storage failed');
       }
+
+      // Only now does the policy actually get published - the server
+      // re-confirms the upload landed in storage before writing the policy
+      // row, so the list never shows "published" ahead of the file really
+      // being there.
+      await createPolicy.mutateAsync({
+        title: title.trim(),
+        folder: folder.trim(),
+        fileName: file.name,
+        storageKey,
+        audienceScope,
+        organizationId: audienceScope === 'ORGANIZATION' ? organizationId : undefined,
+        organizationUnitId: audienceScope === 'ORGANIZATION_UNIT' ? organizationUnitId : undefined,
+        supersedesId: supersedesId || undefined,
+        ownerEmployeeId: ownerEmployeeId || undefined,
+        reviewDate: reviewDate || undefined,
+      });
 
       toast.success('Policy published');
       reset();

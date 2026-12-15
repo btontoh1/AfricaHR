@@ -1,16 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AudienceScope } from '@prisma/client';
-import { IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
-
-// Signed PUT URLs are scoped to a single Content-Type (part of what's
-// signed) - restricting it here to what an HR policy document reasonably
-// is doubles as the only file-type enforcement this flow gets, same
-// posture as RequestVerificationDocumentUploadDto.
-const ALLOWED_CONTENT_TYPES = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
+import { IsDateString, IsEnum, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 
 export class CreatePolicyDto {
   @ApiProperty({ example: 'Annual Leave Policy' })
@@ -28,9 +18,13 @@ export class CreatePolicyDto {
   @Length(1, 255)
   fileName!: string;
 
-  @ApiProperty({ enum: ALLOWED_CONTENT_TYPES })
-  @IsIn(ALLOWED_CONTENT_TYPES)
-  contentType!: string;
+  @ApiProperty({
+    description:
+      'The storageKey returned by POST /policies/upload-url - only send this after the PUT to its uploadUrl has succeeded. The server verifies the object actually exists in storage before publishing the policy.',
+  })
+  @IsString()
+  @Length(1, 500)
+  storageKey!: string;
 
   @ApiProperty({ enum: Object.values(AudienceScope) })
   @IsEnum(AudienceScope)

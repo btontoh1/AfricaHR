@@ -52,10 +52,60 @@ describe('StorageService', () => {
       expect(mockedGetSignedUrl).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          input: expect.objectContaining({ Bucket: 'test-bucket', Key: 'orgs/tenant-1/org-1/doc.pdf' }),
+          input: expect.objectContaining({
+            Bucket: 'test-bucket',
+            Key: 'orgs/tenant-1/org-1/doc.pdf',
+            ResponseContentDisposition: undefined,
+          }),
         }),
         { expiresIn: 15 * 60 },
       );
+    });
+
+    it('honours a custom expiry and sets ResponseContentDisposition when a fileName is given', async () => {
+      mockedGetSignedUrl.mockResolvedValue('https://storage.example/view');
+      const service = createService();
+
+      await service.getViewUrl('policies/tenant-1/abc-handbook.pdf', {
+        fileName: 'Employee Handbook.pdf',
+        expiresInSeconds: 3600,
+      });
+
+      expect(mockedGetSignedUrl).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          input: expect.objectContaining({
+            ResponseContentDisposition: 'inline; filename="Employee Handbook.pdf"',
+          }),
+        }),
+        { expiresIn: 3600 },
+      );
+    });
+  });
+
+  describe('objectExists', () => {
+    it('returns true when the HEAD request succeeds', async () => {
+      const send = jest.fn().mockResolvedValue({});
+      const service = createService({ send });
+
+      await expect(service.objectExists('policies/tenant-1/doc.pdf')).resolves.toBe(true);
+      expect(send.mock.calls[0][0].input).toMatchObject({ Bucket: 'test-bucket', Key: 'policies/tenant-1/doc.pdf' });
+    });
+
+    it('returns false on a 404 (object genuinely not there yet)', async () => {
+      const send = jest.fn().mockRejectedValue({ $metadata: { httpStatusCode: 404 } });
+      const service = createService({ send });
+
+      await expect(service.objectExists('policies/tenant-1/doc.pdf')).resolves.toBe(false);
+    });
+
+    it('rethrows any other error instead of reporting it as missing', async () => {
+      const send = jest.fn().mockRejectedValue({ $metadata: { httpStatusCode: 403 } });
+      const service = createService({ send });
+
+      await expect(service.objectExists('policies/tenant-1/doc.pdf')).rejects.toEqual({
+        $metadata: { httpStatusCode: 403 },
+      });
     });
   });
 

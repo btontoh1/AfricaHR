@@ -6,6 +6,7 @@ import { AlertTriangle, FileStack } from 'lucide-react';
 import { usePolicies, usePolicyViewUrl } from './queries';
 import { AudienceBadge } from './audience-badge';
 import { EditPolicyOwnershipDialog } from './edit-policy-ownership-dialog';
+import { DeletePolicyDialog } from './delete-policy-dialog';
 import { PolicyAcknowledgementsList } from './policy-acknowledgements-list';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
@@ -119,6 +120,7 @@ export function PoliciesTable({ tenantId }: { tenantId: string }) {
                             View
                           </Button>
                           <EditPolicyOwnershipDialog tenantId={tenantId} policy={policy} />
+                          <DeletePolicyDialog tenantId={tenantId} policy={policy} />
                         </div>
                       </TableCell>
                     </TableRow>

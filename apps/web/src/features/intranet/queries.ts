@@ -82,6 +82,21 @@ export function useUpdatePolicy(tenantId: string) {
   });
 }
 
+export function useDeletePolicy(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await apiClient.DELETE('/api/tenants/{tenantId}/policies/{id}', {
+        params: { path: { tenantId, id } },
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: policiesKey(tenantId) });
+    },
+  });
+}
+
 export function usePolicyViewUrl(tenantId: string) {
   return useMutation({
     mutationFn: async (policyId: string) => {

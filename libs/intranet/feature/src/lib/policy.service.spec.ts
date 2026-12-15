@@ -71,6 +71,7 @@ describe('PolicyService', () => {
     policies = {
       create: jest.fn(),
       update: jest.fn(),
+      softDelete: jest.fn(),
       findById: jest.fn(),
       listAll: jest.fn(),
       listVisibleTo: jest.fn(),
@@ -261,6 +262,27 @@ describe('PolicyService', () => {
       });
       expect(result.ownerName).toBe('Kwame Asante');
       expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'intranet.policy_updated' }));
+    });
+  });
+
+  describe('delete', () => {
+    it('throws when the policy does not exist', async () => {
+      policies.findById.mockResolvedValue(null);
+
+      await expect(service.delete('tenant-1', 'missing', 'actor-1')).rejects.toThrow(NotFoundException);
+      expect(policies.softDelete).not.toHaveBeenCalled();
+    });
+
+    it('soft-deletes the policy and records an audit entry', async () => {
+      policies.findById.mockResolvedValue(makePolicy());
+      policies.softDelete.mockResolvedValue(makePolicy({ deletedAt: new Date() }));
+
+      await service.delete('tenant-1', 'policy-1', 'actor-1');
+
+      expect(policies.softDelete).toHaveBeenCalledWith('tenant-1', 'policy-1', 'actor-1');
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'intranet.policy_deleted', resourceId: 'policy-1' }),
+      );
     });
   });
 

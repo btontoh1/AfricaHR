@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AddOnModule } from '@prisma/client';
 import {
@@ -76,6 +76,13 @@ export class PolicyController {
   ) {
     assertTenantScope(actor, tenantId);
     return this.policies.update(tenantId, id, dto, actor.sub);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('tenantId') tenantId: string, @Param('id') id: string, @CurrentUser() actor: RequestUser) {
+    assertTenantScope(actor, tenantId);
+    await this.policies.delete(tenantId, id, actor.sub);
   }
 
   @Get(':id/view-url')

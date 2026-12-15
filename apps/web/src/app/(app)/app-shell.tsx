@@ -102,13 +102,15 @@ function NavGroups({
 function BrandMark({
   logoUrl,
   tenantName,
+  logoLoading,
 }: {
   logoUrl?: string | null;
   tenantName?: string | null;
+  logoLoading?: boolean;
 }) {
   return (
     <div className="flex items-center gap-2 px-2">
-      <Logo className="size-8 rounded-lg" src={logoUrl} />
+      <Logo className="size-8 rounded-lg" src={logoUrl} loading={logoLoading} />
       <span className="truncate text-lg font-semibold tracking-tight">
         {tenantName ?? 'ParotHR'}
       </span>
@@ -127,7 +129,9 @@ export function AppShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const desktopNavRef = useRef<HTMLDivElement>(null);
-  const { data: tenant } = useMyTenant({ enabled: Boolean(user.tenantId) });
+  const { data: tenant, isLoading: tenantLoading } = useMyTenant({
+    enabled: Boolean(user.tenantId),
+  });
 
   // Scrolls the current page's own nav link into view within the sidebar
   // whenever the route changes - without this, a page far down a long nav
@@ -178,7 +182,11 @@ export function AppShell({
 
         {/* Desktop sidebar */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card px-3 py-5 lg:flex print:hidden">
-          <BrandMark logoUrl={tenant?.logoUrl} tenantName={brandName} />
+          <BrandMark
+            logoUrl={tenant?.logoUrl}
+            tenantName={brandName}
+            logoLoading={tenantLoading}
+          />
           <div ref={desktopNavRef} className="themed-scrollbar mt-6 flex-1 overflow-y-auto">
             <NavGroups groups={navGroups} pathname={pathname} />
           </div>
@@ -213,6 +221,7 @@ export function AppShell({
                     <BrandMark
                       logoUrl={tenant?.logoUrl}
                       tenantName={brandName}
+                      logoLoading={tenantLoading}
                     />
                     <div className="themed-scrollbar mt-6 min-h-0 flex-1 overflow-y-auto">
                       <NavGroups

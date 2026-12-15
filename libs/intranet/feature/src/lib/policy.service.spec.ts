@@ -61,7 +61,7 @@ describe('PolicyService', () => {
       title: 'Leave Policy',
       folder: 'Leave',
       fileName: 'leave.pdf',
-      contentType: 'application/pdf',
+      storageKey: 'policies/tenant-1/leave.pdf',
       audienceScope: 'TENANT' as AudienceScope,
       ...overrides,
     };
@@ -94,6 +94,7 @@ describe('PolicyService', () => {
     storage = {
       getUploadUrl: jest.fn().mockResolvedValue('https://storage.example.com/upload'),
       getViewUrl: jest.fn().mockResolvedValue('https://storage.example.com/view'),
+      objectExists: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<StorageService>;
 
     audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as jest.Mocked<AuditService>;
@@ -106,7 +107,7 @@ describe('PolicyService', () => {
       const dto = makeDto({ audienceScope: 'ORGANIZATION' as AudienceScope });
 
       await expect(service.create('tenant-1', dto, 'actor-1')).rejects.toThrow(BadRequestException);
-      expect(storage.getUploadUrl).not.toHaveBeenCalled();
+      expect(storage.objectExists).not.toHaveBeenCalled();
       expect(policies.create).not.toHaveBeenCalled();
     });
 
@@ -117,16 +118,23 @@ describe('PolicyService', () => {
       await expect(service.create('tenant-1', dto, 'actor-1')).rejects.toThrow(NotFoundException);
     });
 
-    it('mints a storage key, uploads URL, and creates version 1 with no supersedesId', async () => {
+    it('refuses to publish when the object was never actually uploaded to storage', async () => {
+      storage.objectExists.mockResolvedValue(false);
+
+      await expect(service.create('tenant-1', makeDto(), 'actor-1')).rejects.toThrow(BadRequestException);
+      expect(policies.create).not.toHaveBeenCalled();
+    });
+
+    it('confirms the upload landed in storage, then creates version 1 with no supersedesId', async () => {
       policies.create.mockResolvedValue(makePolicy());
 
       const result = await service.create('tenant-1', makeDto(), 'actor-1');
 
-      expect(storage.getUploadUrl).toHaveBeenCalledWith(expect.stringContaining('policies/tenant-1/'), 'application/pdf');
+      expect(storage.objectExists).toHaveBeenCalledWith('policies/tenant-1/leave.pdf');
       expect(policies.create).toHaveBeenCalledWith(
-        expect.objectContaining({ tenantId: 'tenant-1', version: 1, supersedesId: undefined }),
+        expect.objectContaining({ tenantId: 'tenant-1', storageKey: 'policies/tenant-1/leave.pdf', version: 1, supersedesId: undefined }),
       );
-      expect(result).toEqual({ uploadUrl: 'https://storage.example.com/upload', policyId: 'policy-1' });
+      expect(result).toEqual(expect.objectContaining({ id: 'policy-1', title: 'Leave Policy' }));
       expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'intranet.policy_published', resourceId: 'policy-1' }),
       );
@@ -171,6 +179,20 @@ describe('PolicyService', () => {
       expect(policies.create).toHaveBeenCalledWith(
         expect.objectContaining({ ownerEmployeeId: 'employee-1', reviewDate: new Date('2027-01-01') }),
       );
+    });
+  });
+
+  describe('createUploadUrl', () => {
+    it('mints a presigned URL keyed under the tenant, without writing anything to the database', async () => {
+      const result = await service.createUploadUrl('tenant-1', {
+        fileName: 'leave.pdf',
+        contentType: 'application/pdf',
+      });
+
+      expect(storage.getUploadUrl).toHaveBeenCalledWith(expect.stringContaining('policies/tenant-1/'), 'application/pdf');
+      expect(result.uploadUrl).toBe('https://storage.example.com/upload');
+      expect(result.storageKey).toContain('policies/tenant-1/');
+      expect(policies.create).not.toHaveBeenCalled();
     });
   });
 

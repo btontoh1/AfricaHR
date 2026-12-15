@@ -12,7 +12,8 @@ import {
 import { AuditService } from '@africahr/platform-audit';
 import { StorageService } from '@africahr/platform-storage';
 import { CreatePolicyDto } from './dto/create-policy.dto';
-import { CreatePolicyResponseDto } from './dto/create-policy-response.dto';
+import { RequestPolicyUploadUrlDto } from './dto/request-policy-upload-url.dto';
+import { PolicyUploadUrlResponseDto } from './dto/policy-upload-url-response.dto';
 import { UpdatePolicyDto } from './dto/update-policy.dto';
 import { PolicyResponseDto } from './dto/policy-response.dto';
 import { PolicyAcknowledgementResponseDto } from './dto/policy-acknowledgement-response.dto';
@@ -31,7 +32,7 @@ export class PolicyService {
     private readonly audit: AuditService,
   ) {}
 
-  async create(tenantId: string, dto: CreatePolicyDto, actorId?: string): Promise<CreatePolicyResponseDto> {
+  async create(tenantId: string, dto: CreatePolicyDto, actorId?: string): Promise<PolicyResponseDto> {
     const audienceError = validateAudience({
       audienceScope: dto.audienceScope,
       organizationId: dto.organizationId ?? null,
@@ -70,14 +71,24 @@ export class PolicyService {
       }
     }
 
-    const storageKey = `policies/${tenantId}/${randomUUID()}-${dto.fileName}`;
-    const uploadUrl = await this.storage.getUploadUrl(storageKey, dto.contentType);
+    // The object must actually be in storage before a policy that claims to
+    // point at it exists - otherwise "published" in the list and "the file
+    // is actually there" can disagree (see the NoSuchKey incident this
+    // guards against). createUploadUrl below hands out the key; this is the
+    // only place a Policy row gets written, and only once that key's object
+    // is confirmed present.
+    const exists = await this.storage.objectExists(dto.storageKey);
+    if (!exists) {
+      throw new BadRequestException(
+        'The file upload has not finished yet - please wait a moment and try publishing again.',
+      );
+    }
 
     const policy = await this.policies.create({
       tenantId,
       title: dto.title,
       folder: dto.folder,
-      storageKey,
+      storageKey: dto.storageKey,
       fileName: dto.fileName,
       version,
       supersedesId: dto.supersedesId,
@@ -98,7 +109,21 @@ export class PolicyService {
       metadata: { title: dto.title, audienceScope: dto.audienceScope, version },
     });
 
-    return { uploadUrl, policyId: policy.id };
+    return this.toDto(policy);
+  }
+
+  /**
+   * Step 1 of publishing a policy: mint a presigned PUT URL and the key it
+   * targets, but write nothing to the database yet - create() (step 2,
+   * above this comment in file order but called after the browser's PUT to
+   * uploadUrl succeeds) is the only place a Policy row is written, and only
+   * once that upload is confirmed. Keeping this a separate, DB-free call is
+   * what makes that ordering possible.
+   */
+  async createUploadUrl(tenantId: string, dto: RequestPolicyUploadUrlDto): Promise<PolicyUploadUrlResponseDto> {
+    const storageKey = `policies/${tenantId}/${randomUUID()}-${dto.fileName}`;
+    const uploadUrl = await this.storage.getUploadUrl(storageKey, dto.contentType);
+    return { uploadUrl, storageKey };
   }
 
   async update(tenantId: string, id: string, dto: UpdatePolicyDto, actorId?: string): Promise<PolicyResponseDto> {
@@ -162,7 +187,7 @@ export class PolicyService {
     if (!policy) {
       throw new NotFoundException(`Policy "${id}" not found`);
     }
-    return this.storage.getViewUrl(policy.storageKey);
+    return this.storage.getViewUrl(policy.storageKey, { fileName: policy.fileName });
   }
 
   async listAcknowledgements(tenantId: string, policyId: string): Promise<PolicyAcknowledgementResponseDto[]> {
@@ -196,7 +221,7 @@ export class PolicyService {
   async getViewUrlForSelf(tenantId: string, userId: string, policyId: string): Promise<string> {
     const employee = await this.requireEmployee(tenantId, userId);
     const policy = await this.requireVisiblePolicy(tenantId, policyId, employee);
-    return this.storage.getViewUrl(policy.storageKey);
+    return this.storage.getViewUrl(policy.storageKey, { fileName: policy.fileName });
   }
 
   async acknowledge(tenantId: string, userId: string, policyId: string): Promise<void> {

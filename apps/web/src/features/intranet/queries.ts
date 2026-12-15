@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import type { CreatePolicyInput, UpdatePolicyInput } from './types';
+import type { CreatePolicyInput, RequestPolicyUploadUrlInput, UpdatePolicyInput } from './types';
 
 function policiesKey(tenantId: string) {
   return ['intranet-policies', tenantId] as const;
@@ -29,6 +29,25 @@ export function usePolicies(tenantId: string) {
   });
 }
 
+// Step 1 of publishing a policy: mint a presigned upload URL. No DB row
+// exists yet, so nothing here should invalidate the policies list.
+export function useRequestPolicyUploadUrl(tenantId: string) {
+  return useMutation({
+    mutationFn: async (input: RequestPolicyUploadUrlInput) => {
+      const { data, error } = await apiClient.POST('/api/tenants/{tenantId}/policies/upload-url', {
+        params: { path: { tenantId } },
+        body: input,
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+// Step 2: call this only after the PUT to that upload URL has succeeded -
+// the server re-confirms the object is actually in storage before writing
+// the policy row, so a policy never shows up as "published" ahead of its
+// file actually being there (see UploadPolicyDialog).
 export function useCreatePolicy(tenantId: string) {
   const queryClient = useQueryClient();
   return useMutation({

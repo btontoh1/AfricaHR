@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Pulls latest main, rebuilds, and restarts the production stack - the one
-# command that should ever be used to deploy, instead of typing out
-# `docker compose ... up -d --build` by hand.
+# Pulls latest main, rebuilds, applies pending database migrations, and
+# restarts the production stack - the one command that should ever be used
+# to deploy, instead of typing out `docker compose ... up -d --build` by
+# hand.
 #
 # Exists because of a real incident: a bare `docker compose up -d --build`
 # run without --env-file left every secret (DB password, JWT keys, Redis
@@ -42,7 +43,21 @@ git pull origin main
 AFTER_COMMIT=$(git rev-parse --short HEAD)
 echo "deploy: $BEFORE_COMMIT -> $AFTER_COMMIT"
 
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --build
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build
+
+# Applied through the freshly built api image, against postgres/redis
+# (started here if not already up, per the api service's own depends_on
+# healthcheck conditions) - and deliberately before `up -d` below restarts
+# any container, so the new code never serves traffic against a schema it
+# wasn't written for. Before this, a migration only ran if someone
+# remembered to run `prisma migrate deploy` by hand afterward (see the
+# comment in apps/api/Dockerfile) - which is exactly the gap that once let
+# a deploy "complete" successfully while a new column/function from that
+# same deploy's migration stayed unapplied in production.
+echo "deploy: applying database migrations..."
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" run --rm api npx prisma migrate deploy
+
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
 
 # Give containers a moment to settle (healthchecks, startup) before judging
 # them - checking immediately after `up -d` returns would catch postgres/

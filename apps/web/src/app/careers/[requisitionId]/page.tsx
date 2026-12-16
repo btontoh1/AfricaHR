@@ -52,7 +52,7 @@ export default async function CareersJobPage({
         {requisition ? (
           <>
             <div className="space-y-2">
-              <p className="text-sm font-medium text-muted-foreground">{requisition.organizationName}</p>
+              <p className="text-base font-semibold text-primary">{requisition.organizationName}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold tracking-tight">{requisition.title}</h1>
                 <Badge variant="secondary">{requisition.employmentType.replace('_', ' ')}</Badge>

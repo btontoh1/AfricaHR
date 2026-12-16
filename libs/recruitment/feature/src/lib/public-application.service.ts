@@ -51,6 +51,7 @@ export class PublicApplicationService {
       title: requisition.title,
       description: requisition.description,
       employmentType: requisition.employmentType,
+      organizationName: requisition.organizationName,
     };
   }
 

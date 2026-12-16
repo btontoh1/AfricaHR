@@ -8068,6 +8068,7 @@ export interface components {
             description?: string | null;
             /** @enum {string} */
             employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN";
+            organizationName: string;
         };
         RequestPublicResumeUploadDto: {
             /** @example kwame-mensah-resume.pdf */

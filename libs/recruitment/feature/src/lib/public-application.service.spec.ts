@@ -1,6 +1,11 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { Candidate, JobRequisition } from '@prisma/client';
-import { ApplicationRepository, CandidateRepository, JobRequisitionRepository } from '@africahr/recruitment-data-access';
+import { Candidate } from '@prisma/client';
+import {
+  ApplicationRepository,
+  CandidateRepository,
+  JobRequisitionRepository,
+  OpenJobRequisitionForPublicApply,
+} from '@africahr/recruitment-data-access';
 import { StorageService } from '@africahr/platform-storage';
 import { ApplicationService } from './application.service';
 import { PublicApplicationService } from './public-application.service';
@@ -13,7 +18,9 @@ describe('PublicApplicationService', () => {
   let applicationRepository: jest.Mocked<ApplicationRepository>;
   let storage: jest.Mocked<StorageService>;
 
-  function makeRequisition(overrides: Partial<JobRequisition> = {}): JobRequisition {
+  function makeRequisition(
+    overrides: Partial<OpenJobRequisitionForPublicApply> = {},
+  ): OpenJobRequisitionForPublicApply {
     return {
       id: 'req-1',
       tenantId: 'tenant-1',
@@ -31,8 +38,9 @@ describe('PublicApplicationService', () => {
       deletedAt: null,
       createdBy: null,
       updatedBy: null,
+      organizationName: 'Acme Co',
       ...overrides,
-    } as JobRequisition;
+    } as OpenJobRequisitionForPublicApply;
   }
 
   function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
@@ -85,6 +93,7 @@ describe('PublicApplicationService', () => {
         title: 'Software Engineer',
         description: 'Build things',
         employmentType: 'FULL_TIME',
+        organizationName: 'Acme Co',
       });
       expect(result).not.toHaveProperty('tenantId');
       expect(result).not.toHaveProperty('organizationId');

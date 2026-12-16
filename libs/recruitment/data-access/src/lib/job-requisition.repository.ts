@@ -31,6 +31,11 @@ export interface ListJobRequisitionsParams {
   status?: JobRequisitionStatus;
 }
 
+export interface OpenJobRequisitionForPublicApply extends JobRequisition {
+  /** tradingName ?? legalName of the hiring organization - same choice OrganizationPublicController makes for the public login page. */
+  organizationName: string;
+}
+
 @Injectable()
 export class JobRequisitionRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -84,9 +89,9 @@ export class JobRequisitionRepository {
    * - same §5 pattern as OrganizationRepository.findByIdAcrossTenants (see
    * RLS_CONVENTION.md).
    */
-  async findOpenByIdAcrossTenants(id: string): Promise<JobRequisition | null> {
+  async findOpenByIdAcrossTenants(id: string): Promise<OpenJobRequisitionForPublicApply | null> {
     const rows = await this.prisma.$queryRaw<
-      JobRequisition[]
+      OpenJobRequisitionForPublicApply[]
     >`SELECT * FROM find_open_job_requisition_for_public_apply(${id})`;
     return rows[0] ?? null;
   }

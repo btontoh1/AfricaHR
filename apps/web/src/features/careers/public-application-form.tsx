@@ -177,8 +177,9 @@ export function PublicApplicationForm({ requisition }: { requisition: PublicJobR
           <CheckCircle2 className="size-10 text-primary" />
           <h2 className="text-lg font-semibold">Application received</h2>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Thanks for applying to <span className="font-medium">{requisition.title}</span>. The hiring team
-            will review your application and reach out if there&apos;s a match.
+            Thanks for applying to <span className="font-medium">{requisition.title}</span> at{' '}
+            <span className="font-medium">{requisition.organizationName}</span>. The hiring team will review
+            your application and reach out if there&apos;s a match.
           </p>
         </CardContent>
       </Card>

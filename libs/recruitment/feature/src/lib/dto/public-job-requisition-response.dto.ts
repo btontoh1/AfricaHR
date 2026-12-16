@@ -11,4 +11,6 @@ export class PublicJobRequisitionResponseDto {
   @ApiProperty() title!: string;
   @ApiPropertyOptional({ nullable: true }) description?: string | null;
   @ApiProperty({ enum: Object.values(EmploymentType) }) employmentType!: EmploymentType;
+  /** The hiring organization's own display name (tradingName, or legalName if it has none set) - so a candidate knows who they're applying to. */
+  @ApiProperty() organizationName!: string;
 }

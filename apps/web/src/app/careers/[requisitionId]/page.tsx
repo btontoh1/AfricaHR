@@ -19,11 +19,22 @@ export async function generateMetadata({
     return { title: 'Job posting', robots: { index: false, follow: false } };
   }
 
+  const title = `${requisition.title} at ${requisition.organizationName}`;
+  const description = requisition.description
+    ? requisition.description.slice(0, 160)
+    : `Apply for ${requisition.title} at ${requisition.organizationName} - ${requisition.employmentType.replace('_', ' ').toLowerCase()}.`;
+
+  // The root layout's openGraph/twitter blocks carry ParotHR's own generic
+  // marketing copy - Next.js metadata merging doesn't fall back to this
+  // segment's plain title/description for those, so without setting them
+  // here too, a link shared to WhatsApp/Slack/etc. previews as "ParotHR —
+  // HR, Payroll & Accounting Software for Africa" instead of the job and
+  // company a candidate is actually being sent to apply to.
   return {
-    title: `${requisition.title} at ${requisition.organizationName}`,
-    description: requisition.description
-      ? requisition.description.slice(0, 160)
-      : `Apply for ${requisition.title} at ${requisition.organizationName} - ${requisition.employmentType.replace('_', ' ').toLowerCase()}.`,
+    title,
+    description,
+    openGraph: { title, description, type: 'website' },
+    twitter: { card: 'summary', title, description },
   };
 }
 

@@ -2,26 +2,38 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Banknote,
+  Boxes,
   Briefcase,
   Calculator,
   CalendarDays,
+  CheckCheck,
   CheckCircle2,
+  FileBarChart,
   FileText,
+  FolderLock,
+  Gauge,
   HeartHandshake,
   KeyRound,
   Landmark,
+  LayoutDashboard,
+  ListChecks,
+  MessageCircle,
+  Newspaper,
+  NotebookPen,
   Package,
   Receipt,
   ScrollText,
   ShieldCheck,
   Target,
   Users,
+  Workflow,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DemoRequestDialog } from './demo-request-dialog';
 import { MarketingHeader } from './marketing-header';
 import { MarketingFooter } from './marketing-footer';
 import { StructuredData } from './structured-data';
+import { TrustedBy } from './trusted-by';
 
 const COUNTRIES = [
   {
@@ -110,6 +122,74 @@ const FEATURES = [
     title: 'Fixed assets',
     description:
       'Register equipment and property, run scheduled depreciation automatically, and record disposals - all reflected in your financial reports without manual journal entries.',
+  },
+];
+
+const GOVERNANCE_FEATURES = [
+  {
+    icon: Newspaper,
+    title: 'Company intranet',
+    description:
+      'Policies with read-acknowledgement tracking, company-wide announcements, and weekly team reports that roll up the org chart automatically.',
+  },
+  {
+    icon: Gauge,
+    title: 'KPI scorecards & goals',
+    description:
+      'Weighted scorecards with manager sign-off, plus a dashboard that tracks performance across every team in one place.',
+  },
+  {
+    icon: Workflow,
+    title: 'Delegation of Authority',
+    description:
+      'Define who can approve what, up to what financial limit, so spending controls scale with the organization instead of bottlenecking at one desk.',
+  },
+  {
+    icon: FolderLock,
+    title: 'HR case records',
+    description:
+      'Confidential case files for grievances, disciplinary matters, and investigations - visible only to the people who need to see them.',
+  },
+  {
+    icon: CheckCheck,
+    title: 'Multi-step approvals',
+    description:
+      'Vendor bills and invoices route through the right approval chain automatically, before anything posts to the ledger.',
+  },
+  {
+    icon: LayoutDashboard,
+    title: 'Executive dashboards',
+    description:
+      'A CEO Dashboard and Company Workspace that roll up headcount, payroll cost, and pending approvals into one screen leadership actually checks.',
+  },
+  {
+    icon: ListChecks,
+    title: 'Action register',
+    description:
+      'Track follow-ups from board meetings and leadership decisions through to completion, with an owner and a due date on every item.',
+  },
+  {
+    icon: NotebookPen,
+    title: 'Management reporting',
+    description:
+      'Meeting minutes, decisions, and formal correspondence logged and searchable - not buried in an email thread.',
+  },
+  {
+    icon: FileBarChart,
+    title: 'Statutory remittance reports',
+    description: 'A ready-to-file summary of what every pay run owes SSNIT, PAYE, and pension authorities.',
+  },
+  {
+    icon: Boxes,
+    title: 'Inventory & procurement',
+    description:
+      'Stock, warehouses, purchase orders, and company assets tracked alongside payroll and the rest of the business.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Built for low-connectivity teams',
+    description:
+      'A low-tech mode drops anything requiring a smartphone, with payslips delivered by SMS or WhatsApp instead of email.',
   },
 ];
 
@@ -246,6 +326,11 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* Social proof - right under the hero, before any detail about the
+            product itself, since "real businesses already run on this" is
+            the fastest trust signal for a skeptical first-time visitor. */}
+        <TrustedBy />
+
         {/* Country coverage - direct, substantive answer to "where do you
             operate," not just a badge: what payroll actually calculates in
             each market. */}
@@ -314,8 +399,41 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* Governance & operations - a lighter, grid-based follow-up to the
+            core Features list above, for everything a business reaches
+            for once it's past basic HR/payroll: policy sign-off, approval
+            chains, executive visibility, and field-operations tooling. */}
+        <section className="border-y border-border bg-muted/30 px-4 py-20 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-xl">
+              <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+                Governance &amp; operations
+              </p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+                Built for how growing teams actually operate
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                As a business grows past its first few hires, it needs more than payroll - it needs policy
+                sign-off, approval chains, and leadership visibility that don&apos;t collapse under their own
+                weight.
+              </p>
+            </div>
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {GOVERNANCE_FEATURES.map(({ icon: Icon, title, description }) => (
+                <div key={title} className="rounded-xl border border-border bg-card p-6">
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="mt-4 text-base font-semibold">{title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* How it works - connected timeline instead of a plain 3-col grid. */}
-        <section className="bg-muted/30 px-4 py-20 lg:px-8">
+        <section className="px-4 py-20 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="max-w-xl">
               <p className="text-sm font-semibold tracking-wide text-primary uppercase">How it works</p>

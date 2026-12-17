@@ -35,8 +35,9 @@ export function TestimonialsPage() {
               What businesses on ParotHR tell us
             </h1>
             <p className="mt-5 text-lg text-muted-foreground text-balance">
-              We&apos;re early - customer testimonials will be published here as businesses come on board.
-              In the meantime, here&apos;s what teams consistently ask ParotHR to fix for them.
+              A growing number of businesses across Ghana already run on ParotHR. Written testimonials will
+              be published here as customers share them - in the meantime, here&apos;s what teams
+              consistently ask ParotHR to fix for them.
             </p>
           </div>
         </section>

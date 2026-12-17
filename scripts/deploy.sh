@@ -83,4 +83,15 @@ if [ "$FAILED" -ne 0 ]; then
   exit 1
 fi
 
+# Every `build` above leaves its intermediate layers in the builder cache,
+# and nothing ever cleared it - after enough deploys that alone filled the
+# disk past our monitoring threshold. `until=24h` still lets same-day
+# re-deploys reuse cache for unchanged layers (base image, apt/npm installs)
+# while anything a full day stale gets reclaimed, so this can't silently
+# grow unbounded again. Never let a cleanup failure fail an otherwise
+# successful deploy.
+echo "deploy: pruning stale Docker images and build cache..."
+docker image prune -f >/dev/null || true
+docker builder prune -f --filter "until=24h" >/dev/null || true
+
 echo "deploy: $(date -Iseconds) - done, now running $AFTER_COMMIT"

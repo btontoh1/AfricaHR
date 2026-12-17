@@ -21,6 +21,16 @@ const FAQ_SECTIONS = [
         answer:
           'Yes. A single tenant can hold several organizations, each with its own admin if you need one, while payroll, employee records, and reporting stay scoped correctly to each organization.',
       },
+      {
+        question: "What if some of my staff don't have smartphones or reliable internet?",
+        answer:
+          'ParotHR has a low-tech workforce mode built in: it hides features that assume a smartphone (like self-service dashboards) for the employees who need it, and delivers payslips by SMS or WhatsApp instead of email - so field staff, drivers, and shop workers are covered, not just office-based employees.',
+      },
+      {
+        question: 'How do new users actually learn the system?',
+        answer:
+          "Every account includes an interactive training simulator tailored to each role - HR Manager, Payroll Officer, Accountant, and more - that walks a new user through the real actions they'll take day to day, rather than handing them a manual to read.",
+      },
     ],
   },
   {

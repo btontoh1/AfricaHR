@@ -68,7 +68,9 @@ export function AboutPage() {
               handled through our payment partner - by bank transfer or mobile money, so employees who
               rely on mobile money for everyday transactions can be paid that way too. For businesses that
               invoice their own customers, ParotHR also generates branded invoice PDFs carrying your
-              organization&apos;s own logo.
+              organization&apos;s own logo. As a business grows, the same platform adds policy sign-off,
+              delegated approval authority, executive dashboards, and governance tooling - so teams don&apos;t
+              outgrow it and move to something else.
             </p>
           </div>
         </section>

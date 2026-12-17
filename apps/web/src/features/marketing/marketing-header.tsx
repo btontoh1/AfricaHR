@@ -14,7 +14,7 @@ export function MarketingHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-sm supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 lg:px-8">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           <Logo className="size-8 rounded-lg" />
           <span className="text-lg font-semibold tracking-tight">ParotHR</span>
         </Link>
@@ -29,11 +29,17 @@ export function MarketingHeader() {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost">
+        <div className="flex shrink-0 items-center gap-2">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex">
             <Link href="/login">Login</Link>
           </Button>
-          <DemoRequestDialog trigger={<Button variant="outline">Book a demo</Button>} />
+          <DemoRequestDialog
+            trigger={
+              <Button variant="outline" className="hidden sm:inline-flex">
+                Book a demo
+              </Button>
+            }
+          />
           <Button asChild>
             <Link href="/login">Get started</Link>
           </Button>

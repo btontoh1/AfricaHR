@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useDeleteNotification, useMarkNotificationRead, useMyNotifications } from './queries';
 import { NotificationStatusBadge } from './notification-status-badge';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { linkifyText } from '@/lib/linkify-text';
 import { Button } from '@/components/ui/button';
 import { TableCard } from '@/components/table-card';
 import { EmptyState } from '@/components/empty-state';
@@ -78,7 +79,7 @@ export function MyNotificationsList({ tenantId }: { tenantId: string }) {
                 ) : (
                   <div className="font-medium">{notification.subject}</div>
                 )}
-                <div className="text-xs text-muted-foreground">{notification.body}</div>
+                <div className="text-xs text-muted-foreground">{linkifyText(notification.body)}</div>
               </TableCell>
               <TableCell className="text-muted-foreground">{notification.channel}</TableCell>
               <TableCell>
